@@ -6,19 +6,19 @@ import { Usuario } from '../models/usuario.model';
 @Injectable({ providedIn: 'root' })
 export class ClienteService {
 
-  private apiUrl = 'http://localhost:8080/api/usuarios';
+  private apiUrl = 'http://localhost:8081/api/v1/usuarios';
 
   constructor(private http: HttpClient) {}
 
-  getPerfil(): Observable<Usuario> {
-    return this.http.get<Usuario>(`${this.apiUrl}/perfil`);
+  getPerfil(id : number): Observable<Usuario> {
+    return this.http.get<Usuario>(`${this.apiUrl}/${id}`);
   }
 
-  actualizarPerfil(data: Partial<Usuario>): Observable<Usuario> {
-    return this.http.put<Usuario>(`${this.apiUrl}/perfil`, data);
+  actualizarPerfil(data: { nombre: string; apellido: string; telefono: string }): Observable<Usuario> {
+    return this.http.put<Usuario>(`${this.apiUrl}/actualizar-perfil`, data);
   }
 
-  cambiarPassword(data: { actual: string; nueva: string }): Observable<void> {
-    return this.http.put<void>(`${this.apiUrl}/password`, data);
+  cambiarPassword(): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/recuperar-contrasena`, {});
   }
 }

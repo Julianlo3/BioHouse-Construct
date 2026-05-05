@@ -17,8 +17,8 @@
         <div class="avatar-circle">
           {{ getInitials() }}
         </div>
-        <h2 class="avatar-name">{{ user.nombre }} {{ user.apellido }}</h2>
-        <p class="avatar-email">{{ user.correo }}</p>
+        <h2 class="avatar-name">{{ user?.nombre }} {{ user?.apellido }}</h2>
+        <p class="avatar-email">{{ user?.email }}</p>
         <span class="avatar-badge">Cliente</span>
       </div>
 
@@ -30,7 +30,7 @@
           <span class="stat-icon">📁</span>
           <div>
             <p class="stat-label">Proyectos creados</p>
-            <p class="stat-value">{{ user.proyectos }}</p>
+            <p class="stat-value">{{ 2 }}</p>
           </div>
         </div>
 
@@ -38,7 +38,7 @@
           <span class="stat-icon">📅</span>
           <div>
             <p class="stat-label">Fecha de registro</p>
-            <p class="stat-value">{{ user.fechaRegistro }}</p>
+            <p class="stat-value">{{ user?.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}</p>
           </div>
         </div>
 
@@ -46,7 +46,7 @@
           <span class="stat-icon">🕐</span>
           <div>
             <p class="stat-label">Última sesión</p>
-            <p class="stat-value">{{ user.ultimaSesion }}</p>
+            <p class="stat-value">{{ user?.ultimaSesion | date:'dd/MM/yyyy HH:mm' }}</p>
           </div>
         </div>
 
@@ -108,22 +108,30 @@
             </span>
           </div>
 
-          <!-- CORREO -->
+          <!-- CORREO — siempre readonly, viene de Auth0 -->
           <div class="form-group full-width">
-            <label class="form-label">Correo electrónico</label>
+            <label class="form-label">
+              Correo electrónico
+              <span style="
+                font-size: 10px;
+                background: #f0fdf4;
+                color: #16a34a;
+                border: 1px solid #bbf7d0;
+                border-radius: 20px;
+                padding: 2px 8px;
+                margin-left: 6px;
+                font-weight: 600;
+                text-transform: none;
+                letter-spacing: 0;
+              ">🔒</span>
+            </label>
             <input
               class="form-input"
-              [class.editable]="editMode"
-              [class.input-error]="errors['correo']"
-              [readonly]="!editMode"
-              [(ngModel)]="editData.correo"
-              maxlength="60"
+              [value]="user?.email"
+              readonly
               placeholder="tu@correo.com"
               type="email"
             />
-            <span class="error-msg" *ngIf="errors['correo']">
-              {{ errors['correo'] }}
-            </span>
           </div>
 
           <!-- TELÉFONO -->
@@ -154,7 +162,7 @@
 
       </div>
 
-      <!-- CAMBIAR CONTRASEÑA -->
+      <!-- SEGURIDAD — Recuperación de contraseña -->
       <div class="form-card">
 
         <div class="form-card-header">
@@ -162,71 +170,58 @@
             <h3 class="form-card-title">Seguridad</h3>
             <p class="form-card-subtitle">Cambia tu contraseña cuando quieras</p>
           </div>
-          <button class="btn-edit" *ngIf="!passwordMode" (click)="passwordMode = true">
+          <!-- 🔥 Botón solo visible si aún no se envió el correo -->
+          <button
+            class="btn-edit"
+            *ngIf="!passwordEmailSent"
+            (click)="sendPasswordReset()">
             🔒 Cambiar
           </button>
         </div>
 
-        <div *ngIf="passwordMode" class="form-grid">
-
-          <!-- CONTRASEÑA ACTUAL -->
-          <div class="form-group full-width">
-            <label class="form-label">Contraseña actual</label>
-            <input
-              class="form-input editable"
-              [class.input-error]="passwordErrors['actual']"
-              type="password"
-              [(ngModel)]="passwordData.actual"
-              maxlength="30"
-              placeholder="••••••••"
-            />
-            <span class="error-msg" *ngIf="passwordErrors['actual']">
-              {{ passwordErrors['actual'] }}
-            </span>
+        <!-- 🔥 Mensaje de confirmación después de enviar -->
+        <div *ngIf="passwordEmailSent" style="
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #f0fdf4;
+            border: 1.5px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 12px;
+          ">
+          <span style="font-size: 20px;">✅</span>
+          <div>
+            <p style="font-size: 14px; font-weight: 700; color: #15803d; margin: 0 0 4px;">
+              Correo enviado
+            </p>
+            <p style="font-size: 13px; color: #166534; margin: 0; line-height: 1.5;">
+              Te enviamos un enlace a <strong>{{ user?.email }}</strong> para cambiar tu contraseña.
+              Revisa tu bandeja de entrada.
+            </p>
+            <!-- Opción de reenviar -->
+            <button
+              (click)="passwordEmailSent = false"
+              style="
+                margin-top: 8px;
+                background: none;
+                border: none;
+                color: #16a34a;
+                font-size: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                padding: 0;
+                text-decoration: underline;
+              ">
+              Reenviar correo
+            </button>
           </div>
-
-          <!-- NUEVA CONTRASEÑA -->
-          <div class="form-group">
-            <label class="form-label">Nueva contraseña</label>
-            <input
-              class="form-input editable"
-              [class.input-error]="passwordErrors['nueva']"
-              type="password"
-              [(ngModel)]="passwordData.nueva"
-              maxlength="30"
-              placeholder="••••••••"
-            />
-            <span class="error-msg" *ngIf="passwordErrors['nueva']">
-              {{ passwordErrors['nueva'] }}
-            </span>
-          </div>
-
-          <!-- CONFIRMAR CONTRASEÑA -->
-          <div class="form-group">
-            <label class="form-label">Confirmar contraseña</label>
-            <input
-              class="form-input editable"
-              [class.input-error]="passwordErrors['confirmar']"
-              type="password"
-              [(ngModel)]="passwordData.confirmar"
-              maxlength="30"
-              placeholder="••••••••"
-            />
-            <span class="error-msg" *ngIf="passwordErrors['confirmar']">
-              {{ passwordErrors['confirmar'] }}
-            </span>
-          </div>
-
-          <!-- BOTONES CONTRASEÑA -->
-          <div class="form-actions full-width">
-            <button class="btn-cancel-edit" (click)="cancelPassword()">Cancelar</button>
-            <button class="btn-save" (click)="savePassword()">Actualizar contraseña</button>
-          </div>
-
         </div>
 
-        <p class="password-hint" *ngIf="!passwordMode">
-          🔐 Tu contraseña está protegida. Cámbiala regularmente para mayor seguridad.
+        <!-- Hint cuando no se ha enviado nada -->
+        <p class="password-hint" *ngIf="!passwordEmailSent">
+          🔐 Tu contraseña está protegida. Al hacer clic en "Cambiar" recibirás
+          un correo con un enlace seguro para actualizarla.
         </p>
 
       </div>

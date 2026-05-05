@@ -51,8 +51,12 @@
 
         <!-- INFO -->
         <div class="px-4 py-3 border-b border-gray-100">
-          <p class="text-sm font-bold text-gray-800">Admin BioHouse</p>
-          <p class="text-xs" style="color: #34a853">admin@biohouse.com</p>
+          <p class="text-sm font-bold text-gray-800">Administrador<br>
+            <span *ngIf="admin?.nombre">
+              {{ admin?.nombre }} {{ admin?.apellido }}
+            </span>
+          </p>
+          <p class="text-xs" style="color: #34a853">{{ admin?.email }}</p>
         </div>
 
         <!-- OPCIONES -->

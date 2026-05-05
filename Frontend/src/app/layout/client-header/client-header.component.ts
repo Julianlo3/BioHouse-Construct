@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import {ClienteService} from "../../core/services/cliente.service";
+import { Usuario } from '../../core/models/usuario.model';
 
 @Component({
   selector: 'app-client-header',
@@ -10,12 +12,30 @@ import { AuthService } from '../../core/services/auth.service';
   styleUrl: './client-header.component.css',
 })
 export class ClientHeaderComponent {
-menuOpen = false;
+  menuOpen = false;
   showLogoutModal = false;
+  user: Usuario | null = null;
 
   constructor(private router: Router,
+    private clienteService: ClienteService,
     private authService: AuthService
   ) {}
+
+    ngOnInit(): void {
+    const usuarioActual = this.authService.getUser();
+
+    if (!usuarioActual?.id) {
+      console.error('❌ No hay usuario logueado');
+      return;
+    }
+
+    this.clienteService.getPerfil(usuarioActual.id).subscribe({
+      next: (cliente) => {
+        this.user = cliente;
+      },
+      error: (err) => console.error('❌ Error cargando perfil:', err)
+    });
+  }
 
   toggleMenu() {
     this.menuOpen = !this.menuOpen;

@@ -1,76 +1,53 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-
-function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
-  const password = control.get('password');
-  const confirmPassword = control.get('confirmPassword');
-  if (password && confirmPassword && password.value !== confirmPassword.value) {
-    return { passwordMismatch: true };
-  }
-  return null;
-}
-
-import colombiaData from '../../../../assets/colombia.json';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
-    selector: 'app-register',
-    imports: [ReactiveFormsModule, CommonModule],
-    templateUrl: './register.component.html',
-    styleUrl: './register.component.css'
+  selector: 'app-register',
+  imports: [ReactiveFormsModule, CommonModule],
+  templateUrl: './register.component.html',
+  styleUrl: './register.component.css'
 })
-export class RegisterComponent {
+export class RegisterComponent implements OnInit {
 
-  registerForm: FormGroup;
-  showPassword = false;
-  showConfirmPassword = false;
-  rolSeleccionado: 'CLIENTE'  | null = null;
-  
-  departments: string[] = [];
-  cities: string[] = [];
+  registerForm!: FormGroup;
+  isGoogle = false;
 
-  colombiaData: any[] = colombiaData;
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private authService: AuthService
+  ) {}
 
-  constructor(private fb: FormBuilder, private router: Router) {
-    this.departments = this.colombiaData.map(d => d.departamento);
+  ngOnInit(): void {
+    this.isGoogle = this.authService.isGoogleUser();
+    const profile = this.authService.getAuth0Profile();
+
     this.registerForm = this.fb.group({
-      nombre: ['', [Validators.required, Validators.minLength(2)]],
-      apellido: ['', [Validators.required, Validators.minLength(2)]],
+      // Si es Google: precargado y deshabilitado
+      nombre: [
+        { value: this.isGoogle ? profile.nombre : '', disabled: this.isGoogle },
+        [Validators.required, Validators.minLength(2)]
+      ],
+      apellido: [
+        { value: this.isGoogle ? profile.apellido : '', disabled: this.isGoogle },
+        [Validators.required, Validators.minLength(2)]
+      ],
+      // Teléfono siempre editable
       telefono: ['', [Validators.required, Validators.pattern(/^[0-9+\s\-]{8,15}$/)]],
-      correo: ['', [Validators.required, Validators.email]],
-      departamento: ['', Validators.required],
-      municipio: ['', Validators.required],
-      password: ['', [Validators.required, Validators.minLength(8)]],
-      confirmPassword: ['', [Validators.required]],
       terms: [false, [Validators.requiredTrue]]
-    }, { validators: passwordMatchValidator });
+    });
   }
 
   get nombre() { return this.registerForm.get('nombre'); }
   get apellido() { return this.registerForm.get('apellido'); }
   get telefono() { return this.registerForm.get('telefono'); }
-  get correo() { return this.registerForm.get('correo'); }
-  get departamento() { return this.registerForm.get('departamento'); }
-  get municipio() { return this.registerForm.get('municipio'); }
-  get password() { return this.registerForm.get('password'); }
-  get confirmPassword() { return this.registerForm.get('confirmPassword'); }
   get terms() { return this.registerForm.get('terms'); }
 
-  togglePassword() { this.showPassword = !this.showPassword; }
-  toggleConfirmPassword() { this.showConfirmPassword = !this.showConfirmPassword; }
-
-  onDepartmentChange(): void {
-    const selectedDept = this.registerForm.get('departamento')?.value;
-    const deptInfo = this.colombiaData.find((d: any) => d.departamento === selectedDept);
-    this.cities = deptInfo ? deptInfo.ciudades : [];
-    this.registerForm.get('municipio')?.setValue('');
-  }
-
-  goToLogin() { this.router.navigate(['/login']); }
-  selectRol(rol: 'CLIENTE'): void {
-    this.rolSeleccionado = rol;
+  goToLogin() {
+    this.router.navigate(['/login']);
   }
 
   onSubmit() {
@@ -78,18 +55,18 @@ export class RegisterComponent {
       this.registerForm.markAllAsTouched();
       return;
     }
-  if (this.registerForm.invalid) {
-    this.registerForm.markAllAsTouched();
-    return;
-  }
 
-  const data = {
-    ...this.registerForm.value,
-    rol: this.rolSeleccionado
-  };
+    // getRawValue() incluye los campos disabled (nombre/apellido de Google)
+    const data = this.registerForm.getRawValue();
 
-  console.log('Datos de registro:', data);
-    console.log('Registro:', this.registerForm.value);
-    // aquí irá la llamada al microservicio de auth
+    this.authService.completarPerfil(data).subscribe({
+      next: (user) => {
+        console.log('✅ Perfil completado:', user);
+        this.authService.redirectByRole(user);
+      },
+      error: (err) => {
+        console.error('❌ Error al completar perfil:', err);
+      }
+    });
   }
 }

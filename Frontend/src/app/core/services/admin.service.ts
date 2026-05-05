@@ -8,9 +8,13 @@ import { Material } from '../models/material.model';
 @Injectable({ providedIn: 'root' })
 export class AdminService {
 
-  private apiUrl = 'http://localhost:8080/api/admin';
+  private apiUrl = 'http://localhost:8081/api/v1/usuarios';
 
   constructor(private http: HttpClient) {}
+
+  getPerfil(id : number): Observable<Usuario> {
+    return this.http.get<Usuario>(`${this.apiUrl}/${id}`);
+  }
 
   // STATS
   getStats(): Observable<any> {
@@ -22,12 +26,8 @@ export class AdminService {
     return this.http.get<Usuario[]>(`${this.apiUrl}/clientes`);
   }
 
-  getRecentClients(): Observable<Usuario[]> {
-    return this.http.get<Usuario[]>(`${this.apiUrl}/clientes/recientes`);
-  }
-
-  cambiarEstadoUsuario(id: number, estado: string): Observable<Usuario> {
-    return this.http.put<Usuario>(`${this.apiUrl}/clientes/${id}/estado`, { estado });
+  cambiarEstadoUsuario(id: number, estado: boolean): Observable<Usuario> {
+    return this.http.put<Usuario>(`${this.apiUrl}/${id}/estado?estado=${estado}`,{});
   }
 
   // COTIZACIONES
@@ -46,5 +46,14 @@ export class AdminService {
 
   actualizarPrecio(id: number, precio: number): Observable<Material> {
     return this.http.put<Material>(`${this.apiUrl}/materiales/${id}/precio`, { precio });
+  }
+
+  //ASESORES
+  getAsesores(): Observable<Usuario[]> {
+    return this.http.get<Usuario[]>(`${this.apiUrl}/asesores`);
+  }
+
+  crearAsesor(data: { nombre: string; apellido: string; email: string; telefono: string }): Observable<Usuario> {
+    return this.http.post<Usuario>(`${this.apiUrl}/registro-asesor`, data);
   }
 }

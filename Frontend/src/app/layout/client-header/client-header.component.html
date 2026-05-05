@@ -30,7 +30,7 @@
 
           <!-- Info -->
           <div class="hidden sm:block text-left">
-            <p class="text-sm font-semibold text-gray-800">Juan Pérez</p>
+            <p class="text-sm font-semibold text-gray-800">{{user?.nombre}} {{user?.apellido}}</p>
             <p class="text-xs text-gray-500">Panel de usuario</p>
           </div>
 
@@ -51,8 +51,8 @@
 
           <!-- INFO -->
           <div class="px-4 py-3 border-b border-gray-100">
-            <p class="text-sm font-bold text-gray-800">Juan Pérez</p>
-            <p class="text-xs text-[#34a853]">juan.perez@ejemplo.com</p>
+            <p class="text-sm font-bold text-gray-800">{{user?.nombre}} {{user?.apellido}}</p>
+            <p class="text-xs text-[#34a853]">{{user?.email}}</p>
           </div>
 
           <!-- OPCIONES -->
@@ -101,7 +101,7 @@
   <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 animate-fadeIn">
 
     <!-- Header verde -->
-    <div class="bg-gradient-to-r from-[#34a853] to-[#b4d435] 
+    <div class="bg-gradient-to-r from-[#34a853] to-[#b4d435]
                 rounded-xl p-4 text-white mb-4">
       <h2 class="text-lg font-bold">Cerrar sesión</h2>
     </div>

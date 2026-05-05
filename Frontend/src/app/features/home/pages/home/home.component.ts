@@ -1,7 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-
+import { AuthService } from '../../../../core/services/auth.service';
+import { Observable } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-home',
@@ -10,7 +12,10 @@ import { Router } from '@angular/router';
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
+
+  isLoading$!: Observable<boolean>;
+  errorMessage: string | null = null;
 
   features = [
     {
@@ -77,12 +82,26 @@ export class HomeComponent {
     'Cada casa usa 4 toneladas de plástico recuperado'
   ];
 
-  constructor(private router: Router) {}
-  goToLogin() {
-    this.router.navigate(['/login']);
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+    private route: ActivatedRoute
+  ) {}
+
+  ngOnInit(): void {
+    this.isLoading$ = this.authService.loading$;
+
+    // 🔥 Detectar error de email duplicado
+    this.route.queryParams.subscribe(params => {
+      if (params['error'] === 'email_duplicado') {
+        this.errorMessage = 'Este correo ya está registrado con otro método. Intenta iniciar sesión con Google o con tu contraseña.';
+        // Limpiar el param de la URL sin recargar
+        this.router.navigate([], { replaceUrl: true });
+      }
+    });
   }
 
-  goToRegister() {
-    //this.router.navigate(['/register']);
+  goToLogin() {
+    this.authService.login();
   }
 }

@@ -49,7 +49,7 @@ export class ClientDashboardComponent {
   }
 
   goToProfile() {
-    this.router.navigate(['/profile']);
+    this.router.navigate(['client/profile']);
   }
-  
+
 }

@@ -1,6 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ClienteService } from '../../../../../core/services/cliente.service';
+import { AuthService } from '../../../../../core/services/auth.service';
+import { Usuario } from '../../../../../core/models/usuario.model';
 
 @Component({
   selector: 'app-profile',
@@ -8,55 +11,79 @@ import { FormsModule } from '@angular/forms';
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.css'
 })
-export class ProfileComponent {
+export class ProfileComponent implements OnInit {
 
-  editMode = false;
-  passwordMode = false;
+  editMode          = false;
+  passwordEmailSent = false; // 🔥 controla mensaje de confirmación
 
-  user = {
-    nombre: 'Juan',
-    apellido: 'Pérez',
-    correo: 'juan.perez@ejemplo.com',
-    telefono: '+57 300 123 4567',
-    proyectos: 3,
-    fechaRegistro: '01/01/2026',
-    ultimaSesion: '02/04/2026'
-  };
+  user: Usuario | null = null;
 
-  editData = { ...this.user };
-
-  passwordData = {
-    actual: '',
-    nueva: '',
-    confirmar: ''
+  editData = {
+    nombre:   '',
+    apellido: '',
+    telefono: ''
+    // ✅ email eliminado — siempre readonly, viene de Auth0
   };
 
   errors: { [key: string]: string } = {};
-  passwordErrors: { [key: string]: string } = {};
 
+  constructor(
+    private clienteService: ClienteService,
+    private authService: AuthService
+  ) {}
+
+  ngOnInit(): void {
+    const usuarioActual = this.authService.getUser();
+
+    if (!usuarioActual?.id) {
+      console.error('❌ No hay usuario logueado');
+      return;
+    }
+
+    this.clienteService.getPerfil(usuarioActual.id).subscribe({
+      next: (cliente) => {
+        this.user = cliente;
+        // 🔥 inicializa editData con datos reales (sin email)
+        this.editData = {
+          nombre:   cliente.nombre,
+          apellido: cliente.apellido,
+          telefono: cliente.telefono
+        };
+      },
+      error: (err) => console.error('❌ Error cargando perfil:', err)
+    });
+  }
+
+  // --------------------------------------------------
+  // HELPERS
+  // --------------------------------------------------
   getInitials(): string {
+    if (!this.user) return '';
     return `${this.user.nombre[0]}${this.user.apellido[0]}`.toUpperCase();
   }
 
+  // --------------------------------------------------
+  // EDICIÓN DE PERFIL
+  // --------------------------------------------------
   enableEdit(): void {
-    this.editData = { ...this.user };
-    this.errors = {};
+    if (!this.user) return;
+    this.editData = {
+      nombre:   this.user.nombre,
+      apellido: this.user.apellido,
+      telefono: this.user.telefono
+    };
+    this.errors   = {};
     this.editMode = true;
   }
 
   cancelEdit(): void {
-    this.editData = { ...this.user };
-    this.errors = {};
+    this.errors   = {};
     this.editMode = false;
   }
 
-  // ──────────────────────────────────────────
-  // VALIDACIONES PERFIL
-  // ──────────────────────────────────────────
   private validateProfile(): boolean {
     this.errors = {};
-    const soloLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
-    const correoRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const soloLetras    = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
     const telefonoRegex = /^[\d\s\+\-\(\)]{7,15}$/;
 
     if (!this.editData.nombre.trim()) {
@@ -79,14 +106,6 @@ export class ProfileComponent {
       this.errors['apellido'] = 'Máximo 30 caracteres.';
     }
 
-    if (!this.editData.correo.trim()) {
-      this.errors['correo'] = 'El correo es obligatorio.';
-    } else if (!correoRegex.test(this.editData.correo)) {
-      this.errors['correo'] = 'Ingresa un correo válido.';
-    } else if (this.editData.correo.length > 60) {
-      this.errors['correo'] = 'Máximo 60 caracteres.';
-    }
-
     if (!this.editData.telefono.trim()) {
       this.errors['telefono'] = 'El teléfono es obligatorio.';
     } else if (!telefonoRegex.test(this.editData.telefono)) {
@@ -97,48 +116,36 @@ export class ProfileComponent {
   }
 
   saveChanges(): void {
-    if (!this.validateProfile()) return;
-    this.user = { ...this.user, ...this.editData };
-    this.editMode = false;
-    this.errors = {};
+    if (!this.validateProfile() || !this.user) return;
+
+    this.clienteService.actualizarPerfil(this.editData).subscribe({
+      next: (updated) => {
+        this.user     = updated;
+        this.editData = {
+          nombre:   updated.nombre,
+          apellido: updated.apellido,
+          telefono: updated.telefono
+        };
+        this.editMode = false;
+        this.errors   = {};
+      },
+      error: (err) => console.error('❌ Error actualizando perfil:', err)
+    });
   }
 
-  // ──────────────────────────────────────────
-  // VALIDACIONES CONTRASEÑA
-  // ──────────────────────────────────────────
-  private validatePassword(): boolean {
-    this.passwordErrors = {};
+  // --------------------------------------------------
+  // 🔥 RECUPERACIÓN DE CONTRASEÑA — Opción A
+  // Llama a Auth0 directamente desde el frontend
+  // No necesita endpoint en el backend
+  // --------------------------------------------------
+  sendPasswordReset(): void {
+    if (!this.user?.email) return;
 
-    if (!this.passwordData.actual.trim()) {
-      this.passwordErrors['actual'] = 'Ingresa tu contraseña actual.';
-    }
-
-    if (!this.passwordData.nueva.trim()) {
-      this.passwordErrors['nueva'] = 'La nueva contraseña es obligatoria.';
-    } else if (this.passwordData.nueva.length < 8) {
-      this.passwordErrors['nueva'] = 'Mínimo 8 caracteres.';
-    } else if (this.passwordData.nueva.length > 30) {
-      this.passwordErrors['nueva'] = 'Máximo 30 caracteres.';
-    }
-
-    if (!this.passwordData.confirmar.trim()) {
-      this.passwordErrors['confirmar'] = 'Confirma tu nueva contraseña.';
-    } else if (this.passwordData.nueva !== this.passwordData.confirmar) {
-      this.passwordErrors['confirmar'] = 'Las contraseñas no coinciden.';
-    }
-
-    return Object.keys(this.passwordErrors).length === 0;
+    this.clienteService.cambiarPassword().subscribe({
+      next: () => {
+        this.passwordEmailSent = true;
+      },
+      error: (err) => console.error('Error enviando reset:', err)
+    });
   }
-
-  savePassword(): void {
-    if (!this.validatePassword()) return;
-    this.passwordData = { actual: '', nueva: '', confirmar: '' };
-    this.passwordErrors = {};
-    this.passwordMode = false;
-  }
-  cancelPassword(): void {
-  this.passwordData = { actual: '', nueva: '', confirmar: '' };
-  this.passwordErrors = {};
-  this.passwordMode = false;
-}
 }

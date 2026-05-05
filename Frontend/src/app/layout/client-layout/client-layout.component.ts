@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { RouterModule, RouterOutlet } from '@angular/router';
 import { FooterComponent } from '../footer/footer.component';
 import { ClientHeaderComponent } from '../client-header/client-header.component';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-client-layout',
@@ -11,7 +12,5 @@ import { ClientHeaderComponent } from '../client-header/client-header.component'
   styleUrl: './client-layout.component.css',
 })
 export class ClientLayoutComponent {
-
-  
 
 }

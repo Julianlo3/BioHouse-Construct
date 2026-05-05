@@ -19,7 +19,8 @@ public class UserMapper {
                 u.getImagenUrl(),
                 u.getRole(),
                 u.getFechaRegistro(),
-                u.getUltimaSesion()
+                u.getUltimaSesion(),
+                u.getEstado()
         );
     }
 

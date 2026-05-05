@@ -9,6 +9,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -30,7 +31,17 @@ public class UserRestController {
         String auth0Id = jwt.getSubject();
 
         // Roles desde el token (custom claim)
-        List<String> rolesAuth0 = jwt.getClaimAsStringList("https://BioHouse.com/roles");
+        Object claim = jwt.getClaim("https://Biohouse.com/roles");
+
+        List<String> rolesAuth0 = new ArrayList<>();
+
+        if (claim instanceof List<?> list) {
+            rolesAuth0 = list.stream()
+                    .map(Object::toString)
+                    .toList();
+        }
+
+        System.out.println(jwt.getClaims());
 
         if (rolesAuth0 == null) {
             rolesAuth0 = List.of();
@@ -107,6 +118,60 @@ public class UserRestController {
 
         UserResponseDTO response = userService.findByEmail(email);
 
+        return ResponseEntity.ok(response);
+    }
+
+    // ---------------------------
+    // Completar el registro correctamente
+    // ---------------------------
+    @PutMapping("/completar-perfil")
+    public ResponseEntity<UserResponseDTO> completarPerfil(
+            @RequestBody CompletarPerfilDTO dto,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        String auth0Id = jwt.getSubject();
+
+        UserResponseDTO response =
+                userService.completarPerfil(dto, auth0Id);
+
+        return ResponseEntity.ok(response);
+    }
+
+    // ---------------------------
+    // Cambiar el estado de un cliente
+    // ---------------------------
+    @PutMapping("/{id}/estado")
+    public ResponseEntity<UserResponseDTO> cambiarEstado(
+            @PathVariable Long id,
+            @RequestParam Boolean estado
+    ) {
+        UserResponseDTO actualizado = userService.cambiarEstado(id, estado);
+        return ResponseEntity.ok(actualizado);
+    }
+
+
+    // ---------------------------
+    // Cambiar la contraseña
+    // ---------------------------
+    @PostMapping("/recuperar-contrasena")
+    public ResponseEntity<Void> recuperarPassword(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        String auth0Id = jwt.getSubject();
+        userService.enviarCambioContrasena(auth0Id);
+        return ResponseEntity.ok().build();
+    }
+
+    // ---------------------------
+    // Actualizar el perfil de usuario
+    // ---------------------------
+    @PutMapping("/actualizar-perfil")
+    public ResponseEntity<UserResponseDTO> actualizarPerfil(
+            @RequestBody ActualizarPerfilDTO dto,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        String auth0Id = jwt.getSubject();
+        UserResponseDTO response = userService.actualizarPerfil(dto, auth0Id);
         return ResponseEntity.ok(response);
     }
 }

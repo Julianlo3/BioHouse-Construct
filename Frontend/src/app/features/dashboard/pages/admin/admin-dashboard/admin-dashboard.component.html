@@ -56,20 +56,20 @@
                     {{ client.nombre[0] }}
                   </div>
                   <div>
-                    <p class="client-name">{{ client.nombre }}</p>
-                    <p class="client-email">{{ client.correo }}</p>
+                    <p class="client-name">{{ client.nombre }} {{ client.apellido }}</p>
+                    <p class="client-email">{{ client.email }}</p>
                   </div>
                 </div>
               </td>
               <td>
-                <span class="project-count">{{ client.proyectos }}</span>
+                <span class="project-count">{{ 12 }}</span>
               </td>
               <td>
-                <span class="last-session">{{ client.ultimaSesion }}</span>
+                <span class="last-session">{{ client.ultimaSesion |date:'dd/MM/yyyy HH:mm'}}</span>
               </td>
               <td>
                 <span class="badge" [ngClass]="getEstadoBadge(client.estado)">
-                  {{ client.estado }}
+                  {{  client.estado ? 'Activo' : 'Inactivo' }}
                 </span>
               </td>
             </tr>
@@ -114,7 +114,7 @@
                 <span class="quote-value">{{ q.valor }}</span>
               </td>
               <td>
-                <span class="badge" [ngClass]="getEstadoBadge(q.estado)">
+                <span class="badge" [ngClass]="getCotizacionBadge(q.estado)">
                   {{ q.estado }}
                 </span>
               </td>

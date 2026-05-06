@@ -4,10 +4,8 @@ import co.edu.unicauca.microusuarios.capaAccesoADatos.modelos.Role;
 import co.edu.unicauca.microusuarios.capaAccesoADatos.modelos.User;
 import co.edu.unicauca.microusuarios.capaAccesoADatos.repositories.UserRepository;
 import co.edu.unicauca.microusuarios.fachadaServices.mappers.UserMapper;
-import co.edu.unicauca.microusuarios.fachadaServices.services.dtos.AsesorResponseDTO;
-import co.edu.unicauca.microusuarios.fachadaServices.services.dtos.RegistroAsesorDTO;
-import co.edu.unicauca.microusuarios.fachadaServices.services.dtos.RegistroUsuarioAuth0DTO;
-import co.edu.unicauca.microusuarios.fachadaServices.services.dtos.UserResponseDTO;
+import co.edu.unicauca.microusuarios.fachadaServices.services.dtos.*;
+import co.edu.unicauca.microusuarios.infra.clients.Auth0Client;
 import co.edu.unicauca.microusuarios.infra.exceptions.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,14 +19,17 @@ public class UserServiceImpl implements UserService{
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final Auth0Client auth0Client;
     //private final AsesorClient asesorClient;
 
     public UserServiceImpl(
             UserRepository userRepository,
-            UserMapper userMapper
+            UserMapper userMapper,
+            Auth0Client auth0Client
     ) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
+        this.auth0Client = auth0Client;
     }
 
     // ----------------------------------------------------
@@ -135,9 +136,9 @@ public class UserServiceImpl implements UserService{
         // encontrará este registro y le pegará el Auth0Id.
         User asesor = User.builder()
                 .nombre(dto.getNombre())
+                .apellido(dto.getApellido())
                 .email(dto.getEmail())
                 .telefono(dto.getTelefono())
-                .imagenUrl(dto.getImagenUrl())
                 .role(Role.ASESOR)
                 .estado(true)
                 .build();
@@ -210,4 +211,71 @@ public class UserServiceImpl implements UserService{
         // 2. Mapeamos a DTO
         return UsuarioToDto;
     }
+
+    @Override
+    @Transactional
+    public UserResponseDTO completarPerfil(CompletarPerfilDTO dto, String auth0Id) {
+
+        User user = userRepository.findByAuth0Id(auth0Id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+
+        // 🔥 Actualizamos SOLO lo que venga
+        if (dto.getNombre() != null && !dto.getNombre().isBlank()) {
+            user.setNombre(dto.getNombre());
+        }
+
+        if (dto.getApellido() != null && !dto.getApellido().isBlank()) {
+            user.setApellido(dto.getApellido());
+        }
+
+        if (dto.getTelefono() != null && !dto.getTelefono().isBlank()) {
+            user.setTelefono(dto.getTelefono());
+        }
+
+        User saved = userRepository.save(user);
+
+        return userMapper.toUserResponseDTO(saved);
+    }
+
+    @Override
+    @Transactional
+    public UserResponseDTO cambiarEstado(Long id, Boolean estado) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Usuario con ID " + id + " no existe"));
+
+        user.setEstado(estado);
+
+        User saved = userRepository.save(user);
+
+        return userMapper.toUserResponseDTO(saved);
+    }
+
+    @Override
+    public void enviarCambioContrasena(String auth0Id) {
+        User user = userRepository.findByAuth0Id(auth0Id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+
+        auth0Client.enviarResetPassword(user.getEmail());
+    }
+    @Override
+    @Transactional
+    public UserResponseDTO actualizarPerfil(ActualizarPerfilDTO dto, String auth0Id) {
+        User user = userRepository.findByAuth0Id(auth0Id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+
+        if (dto.getNombre() != null && !dto.getNombre().isBlank()) {
+            user.setNombre(dto.getNombre());
+        }
+        if (dto.getApellido() != null && !dto.getApellido().isBlank()) {
+            user.setApellido(dto.getApellido());
+        }
+        if (dto.getTelefono() != null && !dto.getTelefono().isBlank()) {
+            user.setTelefono(dto.getTelefono());
+        }
+
+        User saved = userRepository.save(user);
+        return userMapper.toUserResponseDTO(saved);
+    }
+
 }

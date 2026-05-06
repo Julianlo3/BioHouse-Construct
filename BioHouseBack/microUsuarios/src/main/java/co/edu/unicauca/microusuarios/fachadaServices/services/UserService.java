@@ -1,9 +1,6 @@
 package co.edu.unicauca.microusuarios.fachadaServices.services;
 
-import co.edu.unicauca.microusuarios.fachadaServices.services.dtos.AsesorResponseDTO;
-import co.edu.unicauca.microusuarios.fachadaServices.services.dtos.RegistroAsesorDTO;
-import co.edu.unicauca.microusuarios.fachadaServices.services.dtos.RegistroUsuarioAuth0DTO;
-import co.edu.unicauca.microusuarios.fachadaServices.services.dtos.UserResponseDTO;
+import co.edu.unicauca.microusuarios.fachadaServices.services.dtos.*;
 
 import java.util.List;
 
@@ -15,4 +12,8 @@ public interface UserService {
     public List<UserResponseDTO> listarAsesor();
     public List<UserResponseDTO> listarClientes();
     public UserResponseDTO findByEmail(String email);
+    public UserResponseDTO completarPerfil(CompletarPerfilDTO dto, String auth0Id);
+    public UserResponseDTO cambiarEstado(Long id, Boolean estado);
+    public void enviarCambioContrasena(String email);
+    UserResponseDTO actualizarPerfil(ActualizarPerfilDTO dto, String auth0Id);
 }

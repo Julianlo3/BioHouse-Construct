@@ -36,7 +36,6 @@
         <option value="">Todos los estados</option>
         <option value="Activo">Activo</option>
         <option value="Inactivo">Inactivo</option>
-        <option value="Bloqueado">Bloqueado</option>
       </select>
     </div>
   </div>
@@ -76,49 +75,49 @@
                 </div>
                 <div>
                   <p class="client-name">{{ cliente.nombre }} {{ cliente.apellido }}</p>
-                  <p class="client-email">{{ cliente.correo }}</p>
+                  <p class="client-email">{{ cliente.email }}</p>
                 </div>
               </div>
             </td>
 
             <!-- TELÉFONO -->
             <td>
-              <span class="cell-text">{{ cliente.telefono }}</span>
+              <span class="cell-text">{{ "+57 "+ cliente.telefono }}</span>
             </td>
 
             <!-- REGIÓN -->
             <td>
-              <span class="cell-text" *ngIf="cliente.departamento">{{ cliente.municipio }}, {{ cliente.departamento }}</span>
+             <!-- <span class="cell-text" *ngIf="cliente.departamento">{{ cliente.municipio }}, {{ cliente.departamento }}</span>
               <span class="cell-text text-gray-400" *ngIf="!cliente.departamento">Sin región</span>
             </td>
 
             <!-- PROYECTOS -->
             <td>
               <div class="proyectos-cell">
-                <span class="proyectos-count">{{ cliente.proyectos }}</span>
+                <!-- <span class="proyectos-count">{{ cliente.proyectos }}</span>-->
                 <span class="proyectos-label">proyectos</span>
               </div>
             </td>
 
             <!-- ASESOR -->
             <td>
-              <span class="cell-text">{{ getAsesorNombre(cliente.asesorId) }}</span>
+              <!-- <span class="cell-text">{{ getAsesorNombre(cliente.asesorId) }}</span> -->
             </td>
 
             <!-- FECHA REGISTRO -->
             <td>
-              <span class="cell-text">{{ cliente.fechaRegistro }}</span>
+              <span class="cell-text">{{ cliente.fechaRegistro | date:'dd/MM/yyyy HH:mm'}}</span>
             </td>
 
             <!-- ÚLTIMA SESIÓN -->
             <td>
-              <span class="cell-text muted">{{ cliente.ultimaSesion }}</span>
+              <span class="cell-text muted">{{ cliente.ultimaSesion | date:'dd/MM/yyyy HH:mm' }}</span>
             </td>
 
             <!-- ESTADO -->
             <td>
               <span class="badge" [ngClass]="getEstadoBadge(cliente.estado)">
-                {{ cliente.estado }}
+                {{ cliente.estado ? 'Activo' : 'Inactivo' }}
               </span>
             </td>
 
@@ -142,7 +141,6 @@
                 </button>
               </div>
             </td>
-
           </tr>
         </tbody>
       </table>
@@ -168,33 +166,33 @@
           {{ selectedCliente.nombre }} {{ selectedCliente.apellido }}
         </h3>
         <span class="badge" [ngClass]="getEstadoBadge(selectedCliente.estado)">
-          {{ selectedCliente.estado }}
+          {{ selectedCliente.estado ? 'Activo' : 'Inactivo' }}
         </span>
 
         <div class="detail-grid">
           <div class="detail-item">
             <span class="detail-label">Correo</span>
-            <span class="detail-value">{{ selectedCliente.correo }}</span>
+            <span class="detail-value">{{ selectedCliente.email }}</span>
           </div>
           <div class="detail-item">
             <span class="detail-label">Teléfono</span>
-            <span class="detail-value">{{ selectedCliente.telefono }}</span>
+            <span class="detail-value">{{ "+57 " + selectedCliente.telefono }}</span>
           </div>
           <div class="detail-item">
             <span class="detail-label">Proyectos creados</span>
-            <span class="detail-value">{{ selectedCliente.proyectos }}</span>
+            <!--<span class="detail-value">{{ selectedCliente.proyectos }}</span> -->
           </div>
           <div class="detail-item">
             <span class="detail-label">Fecha de registro</span>
-            <span class="detail-value">{{ selectedCliente.fechaRegistro }}</span>
+            <span class="detail-value">{{ selectedCliente.fechaRegistro | date:'dd/MM/yyyy HH:mm'}}</span>
           </div>
           <div class="detail-item">
             <span class="detail-label">Última sesión</span>
-            <span class="detail-value">{{ selectedCliente.ultimaSesion }}</span>
+            <span class="detail-value">{{ selectedCliente.ultimaSesion | date:'dd/MM/yyyy HH:mm' }}</span>
           </div>
           <div class="detail-item">
             <span class="detail-label">Asesor asignado</span>
-            <span class="detail-value">{{ getAsesorNombre(selectedCliente.asesorId) }}</span>
+           <!-- <span class="detail-value">{{ getAsesorNombre(selectedCliente.asesorId) }}</span> -->
           </div>
         </div>
 
@@ -222,20 +220,15 @@
         </p>
 
         <div class="estado-options">
-          <label class="estado-option" [class.selected]="newEstado === 'Activo'">
-            <input type="radio" [(ngModel)]="newEstado" value="Activo" />
+          <label class="estado-option" [class.selected]="newEstado === true">
+            <input type="radio" [(ngModel)]="newEstado" [value]="true" />
             <span class="estado-dot dot-activo"></span>
             Activo
           </label>
-          <label class="estado-option" [class.selected]="newEstado === 'Inactivo'">
-            <input type="radio" [(ngModel)]="newEstado" value="Inactivo" />
+          <label class="estado-option" [class.selected]="newEstado === false">
+            <input type="radio" [(ngModel)]="newEstado" [value]="false" />
             <span class="estado-dot dot-inactivo"></span>
             Inactivo
-          </label>
-          <label class="estado-option" [class.selected]="newEstado === 'Bloqueado'">
-            <input type="radio" [(ngModel)]="newEstado" value="Bloqueado" />
-            <span class="estado-dot dot-bloqueado"></span>
-            Bloqueado
           </label>
         </div>
 
@@ -277,7 +270,7 @@
 
       <div class="modal-footer">
         <button class="btn-cancel-modal" (click)="closeAsesorModal()">Cancelar</button>
-        <button class="btn-save-modal" (click)="saveAsesor()">Guardar Cambios</button>
+         <!--<button class="btn-save-modal" (click)="saveAsesor()">Guardar Cambios</button> -->
       </div>
 
     </div>

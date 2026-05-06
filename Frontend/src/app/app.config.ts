@@ -23,9 +23,13 @@ export const appConfig: ApplicationConfig = {
       domain: 'dev-vq65v0hxzkvb44f0.us.auth0.com',
       clientId: 'iijzpeh7WOAYa4eHNc7QNSfgoGCn7Nvb',
 
+      useRefreshTokens: true,
+      cacheLocation: 'localstorage',
+
       authorizationParams: {
         redirect_uri: window.location.origin,
-        audience: 'https://BioHouse.com'
+        audience: 'https://BioHouse.com',
+        scope: 'openid profile email'
       },
 
       // 🔥 IMPORTANTE: permitir que el interceptor adjunte el token
@@ -43,12 +47,5 @@ export const appConfig: ApplicationConfig = {
       }
     }),
 
-    // 🔥 IMPORTANTE: fuerza inicialización del SDK
-    {
-      provide: APP_INITIALIZER,
-      useFactory: authInitializer,
-      deps: [], // 👈 importante en standalone
-      multi: true
-    }
   ]
 };

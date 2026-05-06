@@ -51,11 +51,11 @@ export const routes: Routes = [
   {
     path: 'client',
     component: ClientLayoutComponent,
-    //canActivate: [authGuard, clienteGuard],
+    canActivate: [authGuard, clienteGuard],
     children: [
       { path: 'dashboard', component: ClientDashboardComponent },
-      { path: 'projects', component: MyProjectsComponent }, 
-      { path: 'profile', component: ProfileComponent }, 
+      { path: 'projects', component: MyProjectsComponent },
+      { path: 'profile', component: ProfileComponent },
       { path: 'new-project', component: PageWelcome  },
       //{ path: 'new-project/start', component: Start },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
@@ -65,7 +65,7 @@ export const routes: Routes = [
   {
   path: 'admin',
   component: AdminLayoutComponent,
-  //canActivate: [authGuard, adminGuard],
+  canActivate: [authGuard, adminGuard],
   children: [
     { path: 'dashboard', component: AdminDashboardComponent },
     // futuras rutas:
@@ -77,18 +77,19 @@ export const routes: Routes = [
        { path: 'precios', component: AdminPreciosComponent },
     { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
   ]
-},   
+},
 {
   path: 'asesor',
   component: AsesorLayoutComponent,
+  canActivate: [authGuard],
   children: [
     { path: 'dashboard',    component: AsesorDashboardComponent    },
     { path: 'clientes',     component: AsesorClientesComponent     },
     { path: 'cotizaciones', component: AsesorCotizacionesComponent },
-   
+
     { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
   ]
-},       
+},
   //  404
   { path: '**', redirectTo: '' }
 ];

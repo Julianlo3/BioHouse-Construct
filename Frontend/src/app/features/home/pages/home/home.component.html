@@ -38,7 +38,7 @@
       </p>
 
       <div class="flex items-center justify-center gap-4 mb-14">
-        <button (click)="goToRegister()"
+        <button (click)="goToLogin()"
                 style="padding:14px 30px;border-radius:12px;background:white;
                        color:#2d9547;font-weight:800;font-size:15px;border:none;
                        cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.15);
@@ -259,15 +259,6 @@
         Sin complicaciones, sin cálculos manuales.
       </p>
       <div class="flex items-center justify-center gap-4">
-        <button (click)="goToRegister()"
-                style="display:flex;align-items:center;gap:8px;
-                       padding:15px 30px;border-radius:12px;border:none;
-                       background:white;color:#2d9547;font-size:15px;
-                       font-weight:800;cursor:pointer;
-                       box-shadow:0 8px 24px rgba(0,0,0,0.15);
-                       transition:all 0.2s;" class="btn-hero-white">
-          Crear cuenta gratis →
-        </button>
         <button (click)="goToLogin()"
                 style="padding:15px 30px;border-radius:12px;
                        border:1px solid rgba(255,255,255,0.4);
@@ -279,5 +270,38 @@
       </div>
     </div>
   </section>
+
+  <!-- 🔥 Toast error email duplicado -->
+<div *ngIf="errorMessage" style="
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    background: white;
+    border-left: 4px solid #ef4444;
+    border-radius: 12px;
+    padding: 14px 20px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 480px;
+    width: 90%;
+  ">
+  <svg width="20" height="20" fill="none" stroke="#ef4444" stroke-width="2"
+       viewBox="0 0 24 24" style="flex-shrink:0">
+    <circle cx="12" cy="12" r="10"/>
+    <path stroke-linecap="round" d="M12 8v4m0 4h.01"/>
+  </svg>
+  <p style="font-size:13.5px;color:#374151;margin:0;line-height:1.5;">
+    {{ errorMessage }}
+  </p>
+  <button (click)="errorMessage = null"
+          style="margin-left:auto;background:none;border:none;
+                 cursor:pointer;color:#9ca3af;font-size:18px;line-height:1;">
+    ×
+  </button>
+</div>
 
 </div>

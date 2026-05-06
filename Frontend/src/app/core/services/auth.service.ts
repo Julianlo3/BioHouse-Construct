@@ -16,6 +16,9 @@ export class AuthService {
   private userSubject = new BehaviorSubject<Usuario | null>(null);
   user$ = this.userSubject.asObservable();
 
+  private loadingSubject = new BehaviorSubject<boolean>(true);
+loading$ = this.loadingSubject.asObservable();
+
   constructor(
     private http: HttpClient,
     private auth0: Auth0Service,
@@ -28,26 +31,34 @@ export class AuthService {
   // 🔥 FLUJO AUTOMÁTICO (ESTO ES LA CLAVE)
   // --------------------------------------------------
 private initAuthFlow() {
-  this.auth0.isAuthenticated$
-    .pipe(
-      filter(isAuth => isAuth === true),
-      take(1),
-      switchMap(() => this.sincronizarUsuario())
-    )
-    .subscribe({
-      next: (user) => {
-        this.userSubject.next(user);
-
-        console.log('✅ Usuario sincronizado automáticamente:', user);
-
-        // 🔥 REDIRECCIÓN AQUÍ
+  this.auth0.isAuthenticated$.pipe(
+    filter(isAuth => isAuth === true),
+    take(1),
+    switchMap(() => this.sincronizarUsuario())
+  ).subscribe({
+    next: (user) => {
+      this.userSubject.next(user);
+      this.loadingSubject.next(false);
+      if (!user.nombre || !user.apellido || !user.telefono) {
+        this.router.navigate(['/register']);
+      } else {
         this.redirectByRole(user);
-
-      },
-      error: (err) => {
-        console.error('❌ Error en sincronización:', err);
       }
-    });
+    },
+    error: (err) => {
+      this.loadingSubject.next(false);
+
+      // 🔥 Manejo del conflicto de email duplicado
+      if (err.status === 409) {
+        // Cerramos sesión en Auth0 para limpiar el usuario duplicado
+        this.auth0.logout({
+          logoutParams: { returnTo: window.location.origin + '?error=email_duplicado' }
+        });
+      } else {
+        this.router.navigate(['/']);
+      }
+    }
+  });
 }
 
   // --------------------------------------------------
@@ -59,12 +70,13 @@ private initAuthFlow() {
       take(1),
       switchMap(user => {
 
-        const dto = {
-          email: user?.email,
-          nombre: user?.name,
-          apellido: user?.family_name,
-          imagenUrl: user?.picture
-        };
+      const dto = {
+        email: user?.email || user?.name,
+        nombre: user?.given_name || user?.nickname || '',
+        apellido: user?.family_name || '',
+        imagenUrl: user?.picture,
+        telefono: user?.phone_number || null
+      };
 
         return this.http.post<Usuario>(`${this.apiUrl}/sincronizar`, dto);
       }),
@@ -101,16 +113,15 @@ private initAuthFlow() {
   // --------------------------------------------------
 logout() {
   this.userSubject.next(null);
-  sessionStorage.clear();
-  localStorage.clear();
-
   this.auth0.logout({
     logoutParams: {
-      returnTo: window.location.origin
+      returnTo: window.location.origin // regresa a tu app limpio
     }
   });
 }
-  private redirectByRole(user: any) {
+
+
+  public redirectByRole(user: any) {
   if (user.role === 'ADMIN') {
     this.router.navigate(['/admin/dashboard']);
   } else if (user.role === 'ASESOR') {
@@ -118,6 +129,38 @@ logout() {
   } else {
     this.router.navigate(['/client/dashboard']);
   }
+}
+
+completarPerfil(data: any) {
+  return this.http.put<Usuario>(`${this.apiUrl}/completar-perfil`, data)
+    .pipe(
+      tap(user => {
+        // 🔥 actualiza estado global
+        this.userSubject.next(user);
+      })
+    );
+}
+
+login() {
+  this.auth0.loginWithRedirect({
+  });
+}
+
+// Expón si el usuario es de Google
+isGoogleUser(): boolean {
+  // El sub de Auth0 para Google empieza con 'google-oauth2|'
+  return this.userSubject.value?.auth0Id?.startsWith('google-oauth2|') ?? false;
+}
+
+// Expón los datos de Auth0 directamente (nombre, apellido ya resueltos)
+getAuth0Profile(): { nombre: string; apellido: string } {
+  const u = this.auth0; // ya lo tienes inyectado
+  // Los guardaste en sincronizarUsuario(), pero también los tienes en el Usuario sincronizado
+  const user = this.userSubject.value;
+  return {
+    nombre: user?.nombre ?? '',
+    apellido: user?.apellido ?? ''
+  };
 }
 
 }

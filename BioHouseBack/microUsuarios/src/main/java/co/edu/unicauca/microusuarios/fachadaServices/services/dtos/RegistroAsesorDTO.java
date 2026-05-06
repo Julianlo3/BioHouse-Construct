@@ -12,5 +12,4 @@ public class RegistroAsesorDTO {
     String apellido;
     String email;
     String telefono;
-    String imagenUrl;
 }

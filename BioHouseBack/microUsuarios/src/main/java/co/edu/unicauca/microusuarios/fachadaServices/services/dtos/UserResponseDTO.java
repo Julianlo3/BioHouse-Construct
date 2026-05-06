@@ -21,4 +21,5 @@ public class UserResponseDTO {
     Role role;
     LocalDateTime fechaRegistro;
     LocalDateTime ultimaSesion;
+    Boolean estado;
 }

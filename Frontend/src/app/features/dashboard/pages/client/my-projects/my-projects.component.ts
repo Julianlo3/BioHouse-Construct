@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { PdfService } from '../../../../../core/services/pdf.service';
 
 interface Project {
   id: number;
@@ -20,7 +21,7 @@ interface Project {
   styleUrl: './my-projects.component.css'
 })
 export class MyProjectsComponent {
-  constructor(private router: Router) {}
+  constructor(private router: Router, private pdfService: PdfService) {}
 
 goToNewProject(): void {
   this.router.navigate(['/client/new-project']);
@@ -69,6 +70,10 @@ deleteProject(): void {
   }
   this.showDeleteModal = false;
   this.projectToDelete = null;
+}
+
+exportToPDF(project: Project): void {
+  this.pdfService.exportToPDF(project, 'Proyecto');
 }
 
 }

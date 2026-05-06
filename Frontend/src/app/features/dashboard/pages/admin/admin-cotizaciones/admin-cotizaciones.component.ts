@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { PdfService } from '../../../../../core/services/pdf.service';
 
 interface Cotizacion {
   id: number;
@@ -20,6 +21,8 @@ interface Cotizacion {
   styleUrl: './admin-cotizaciones.component.css'
 })
 export class AdminCotizacionesComponent {
+
+  constructor(private pdfService: PdfService) {}
 
   searchTerm = '';
   selectedEstado = '';
@@ -104,5 +107,10 @@ export class AdminCotizacionesComponent {
       this.cotizacionToEdit.estado = this.newEstado;
     }
     this.closeEstadoModal();
+  }
+
+  // EXPORTAR A PDF
+  exportToPDF(cotizacion: Cotizacion): void {
+    this.pdfService.exportToPDF(cotizacion, 'Cotizacion');
   }
 }

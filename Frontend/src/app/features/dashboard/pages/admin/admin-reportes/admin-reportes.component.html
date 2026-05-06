@@ -1,0 +1,89 @@
+<div class="p-6">
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800">Panel de Reportes</h1>
+    <p class="text-gray-500 mt-1">Análisis de ventas, clientes y proyecciones de proyectos.</p>
+  </div>
+
+  <!-- KPIs -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 transition hover:shadow-md">
+      <div class="w-14 h-14 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center text-2xl">
+        💰
+      </div>
+      <div>
+        <p class="text-sm text-gray-500 font-medium">Ingresos Estimados</p>
+        <p class="text-2xl font-bold text-gray-800">${{ kpis.totalIngresos | number }}</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 transition hover:shadow-md">
+      <div class="w-14 h-14 rounded-full bg-green-50 text-green-500 flex items-center justify-center text-2xl">
+        👥
+      </div>
+      <div>
+        <p class="text-sm text-gray-500 font-medium">Clientes Activos</p>
+        <p class="text-2xl font-bold text-gray-800">{{ kpis.activos }}</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 transition hover:shadow-md">
+      <div class="w-14 h-14 rounded-full bg-purple-50 text-purple-500 flex items-center justify-center text-2xl">
+        📁
+      </div>
+      <div>
+        <p class="text-sm text-gray-500 font-medium">Total Proyectos</p>
+        <p class="text-2xl font-bold text-gray-800">{{ kpis.totalProyectos }}</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 transition hover:shadow-md">
+      <div class="w-14 h-14 rounded-full bg-gray-50 text-gray-400 flex items-center justify-center text-2xl">
+        😴
+      </div>
+      <div>
+        <p class="text-sm text-gray-500 font-medium">Clientes Inactivos</p>
+        <p class="text-2xl font-bold text-gray-800">{{ kpis.inactivos }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+    <!-- Embudo Ventas -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+      <h3 class="text-lg font-bold text-gray-800 mb-4">Cotizaciones por Estado (Embudo)</h3>
+      <div class="h-64 flex items-center justify-center">
+        <canvas baseChart
+          [data]="doughnutChartData"
+          [options]="doughnutChartOptions"
+          [type]="doughnutChartType">
+        </canvas>
+      </div>
+    </div>
+
+    <!-- Distribución Geográfica -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+      <h3 class="text-lg font-bold text-gray-800 mb-4">Distribución Geográfica de Clientes</h3>
+      <div class="h-64 flex items-center justify-center">
+        <canvas baseChart
+          [data]="pieChartData"
+          [options]="pieChartOptions"
+          [type]="pieChartType">
+        </canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2 -->
+  <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+    <h3 class="text-lg font-bold text-gray-800 mb-4">Proyectos Más Cotizados</h3>
+    <div class="h-80 w-full">
+      <canvas baseChart
+        [data]="barChartData"
+        [options]="barChartOptions"
+        [type]="barChartType">
+      </canvas>
+    </div>
+  </div>
+
+</div>

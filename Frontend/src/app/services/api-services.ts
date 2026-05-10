@@ -27,7 +27,6 @@ export class Model3dService {
    */
   saveModel(model: Model3DResponse): Observable<Model3DResponse> {
     return this.http.post<Model3DResponse>(`${this.API_URL}/save`, model);
-    console.log('Modelo para guardar');
   }
 
   /**

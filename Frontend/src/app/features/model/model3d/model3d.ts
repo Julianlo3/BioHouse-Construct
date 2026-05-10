@@ -5,7 +5,8 @@ import {
   ViewChild,
   ChangeDetectorRef,
   OnInit,
-  OnDestroy
+  OnDestroy,
+  Input
 } from '@angular/core';
 import * as THREE from 'three';
 import { CommonModule } from '@angular/common';
@@ -21,6 +22,7 @@ import { DecorationService } from '../../../services/decoration';
 import { OverlayService } from '../../../services/overlay';
 import { ModelStateService } from '../../../services/ModelStateService';
 import { FloorManagerService } from '../../../services/floor-manager';
+import { Model3dService } from '../../../services/api-services';
 
 @Component({
   selector: 'app-model3d',
@@ -29,6 +31,8 @@ import { FloorManagerService } from '../../../services/floor-manager';
   styleUrl: './model3d.css',
 })
 export class Model3d implements AfterViewInit, OnInit, OnDestroy {
+  @Input() modelId: number | null = null;
+
   // ─── Referencia al contenedor DOM ────────────────────────────────────────
   @ViewChild('modelado', { static: false })
   private container!: ElementRef;
@@ -44,7 +48,8 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     private decorationService: DecorationService,
     private overlayService: OverlayService,
     private modelStateService: ModelStateService,
-    private floorManager: FloorManagerService
+    private floorManager: FloorManagerService,
+    private model3dService: Model3dService
   ) { }
 
   // ─── Estado general ───────────────────────────────────────────────────────
@@ -73,7 +78,6 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   // =========================================================================
 
   ngOnInit(): void {
-    this.setupSubscriptions();
   }
 
   ngAfterViewInit(): void {
@@ -124,9 +128,14 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
 
     // Cargar el modelo del bloque
     this.blockBuilder.loadBlockModel(() => {
-      this.blockBuilder.buildCube(0, 0, 'full', 1, true);
-      // Marcar retroactivamente muros del piso 1
-      this.floorManager.markExistingWallsAsFloor1(this.sceneService.getWalls());
+      // Si hay un modelId, cargar modelo guardado; si no, empezar vacío
+      if (this.modelId && this.modelId > 0) {
+        this.loadModelById(this.modelId);
+      } else {
+        this.blockBuilder.buildCube(0, 0, 'full', 1, true);
+        this.floorManager.markExistingWallsAsFloor1(this.sceneService.getWalls());
+      }
+      this.setupSubscriptions();
       this.animate();
     });
   }
@@ -164,6 +173,12 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     this.subscription.add(
       this.cubeSelectionService.saveModel$.subscribe(() => {
         this.saveModel();
+      })
+    );
+
+    this.subscription.add(
+      this.cubeSelectionService.loadModel$.subscribe((modelData) => {
+        this.loadModel(modelData);
       })
     );
 
@@ -206,15 +221,11 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
         cubeHit.object
       );
       this.selectionService.selectCube(selectedGroup);
-      
-      // Actualización de la posición de los botones del overlay.
-      this.updateButtonPosition();
 
-      if (
-        this.decorationService.isAddingDecorationMode() &&
-        this.cubeSelectionService.isRaycasterActive()
-      ) {
+      if (this.decorationService.isAddingDecorationMode()) {
         this.decorationService.updateDecorationTarget(selectedGroup);
+      } else {
+        this.updateButtonPosition();
       }
     }
   }
@@ -407,13 +418,11 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
       this.sceneService.getControls()
     );
 
-    // Listener para la tecla L (agregar decoración)
     const keyListener = (event: KeyboardEvent) => {
       if ((event.key === 'l' || event.key === 'L') && this.decorationService.isAddingDecorationMode()) {
         this.addDecorationToScene(modelType);
       }
     };
-
 
     window.addEventListener('keydown', keyListener);
     (this as any).decorationKeyListener = keyListener;
@@ -424,12 +433,15 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     this.overlayService.clearButtons();
     this.decorationService.addDecorationToScene(modelType, selectedCube);
 
+    this.selectionService.deselectCube();
+    this.updateButtonPosition();
+
     if ((this as any).decorationKeyListener) {
       window.removeEventListener('keydown', (this as any).decorationKeyListener);
+      (this as any).decorationKeyListener = null;
     }
 
     this.cubeSelectionService.setDecorationActive(false);
-    this.cubeSelectionService.setRaycasterActive(false);
     document.body.classList.remove('mouse-red-cursor');
   }
 
@@ -448,7 +460,6 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   // =========================================================================
 
   saveModel() {
-    // Obtenemos los objetos que representan la casa (bloques, ventanas, etc.)
     const houseElements = this.sceneService.getScene().children.filter(
       obj => obj.userData['isModelElement'] === true
     );
@@ -456,10 +467,49 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     this.modelStateService.save(houseElements).subscribe({
       next: (response) => {
         console.log('Modelo guardado con éxito', response);
-        // Actualizar ID local si es un modelo nuevo
+        if (this.modelStateService.getCurrentModel().id === 0 && response.id) {
+          this.modelStateService.getCurrentModel().id = response.id;
+        }
+        window.alert('Modelo guardado correctamente');
       },
       error: (err) => console.error('Error al guardar', err)
     });
+  }
+
+  // =========================================================================
+  // CARGA DE MODELO
+  // =========================================================================
+
+  private loadModelById(id: number): void {
+    this.model3dService.findModel({ id, title: '', description: '' }).subscribe({
+      next: (modelData) => {
+        this.loadModel(modelData);
+      },
+      error: (err) => console.error('Error al cargar modelo:', err)
+    });
+  }
+
+  loadModel(modelData: any): void {
+    this.sceneService.clearModelElements();
+    this.blockBuilder.resetBlockCount();
+    this.modelStateService.loadModel(modelData);
+    this.floorManager.resetFloors();
+
+    this.blockBuilder.loadModelFromData(modelData.materials);
+
+    if (!modelData.materials || modelData.materials.length === 0) {
+      this.blockBuilder.buildCube(0, 0, 'full', 1, true);
+      this.floorManager.markExistingWallsAsFloor1(this.sceneService.getWalls());
+    }
+
+    this.floorManager.loadFloorsFromData(modelData.materials);
+
+    if (this.sceneService.getWalls(1).length >= 3) {
+      this.blockBuilder.buildGroundFloor();
+    }
+
+    this.floorManager.setActiveFloor(1);
+    this.cubeSelectionService.setFloorLevel(1);
   }
 
 }

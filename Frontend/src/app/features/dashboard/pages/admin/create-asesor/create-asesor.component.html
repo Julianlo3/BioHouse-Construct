@@ -188,6 +188,45 @@
           </div>
         </div>
 
+                <!-- Email -->
+        <div class="mb-4">
+          <label class="block mb-2" style="
+              font-size: 12px;
+              font-weight: 700;
+              color: #2d9547;
+              letter-spacing: 0.5px;
+              text-transform: uppercase;
+            ">
+            Email <span style="color: #ef4444">*</span>
+          </label>
+          <div class="flex items-center input-field" [class.input-error]="email?.invalid && email?.touched" style="
+              border: 1.5px solid #c8e6c8;
+              border-radius: 14px;
+              padding: 0 16px;
+              height: 48px;
+              background: #f4fbf4;
+              gap: 10px;
+            ">
+            <svg width="14" height="14" fill="none" stroke="#34a853" stroke-width="2" viewBox="0 0 24 24"
+              style="flex-shrink: 0">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <input type="email" formControlName="email" placeholder="email@ejemplo.com"
+              class="w-full bg-transparent outline-none text-gray-700" style="font-size: 14px; border: none" />
+          </div>
+          @if (email?.invalid && email?.touched) {
+          <div class="mt-1">
+            @if (email?.errors?.["required"]) {
+            <p class="error-msg">✕ El email es obligatorio</p>
+            }
+            @if (email?.errors?.["email"]) {
+            <p class="error-msg">✕ Ingresa un email válido</p>
+            }
+          </div>
+          }
+        </div>
+
         <!-- Teléfono -->
         <div class="mb-4">
           <label class="block mb-2" style="
@@ -227,234 +266,8 @@
           }
         </div>
 
-        <!-- Correo -->
-        <div class="mb-4">
-          <label class="block mb-2" style="
-              font-size: 12px;
-              font-weight: 700;
-              color: #2d9547;
-              letter-spacing: 0.5px;
-              text-transform: uppercase;
-            ">
-            Correo Electrónico <span style="color: #ef4444">*</span>
-          </label>
-          <div class="flex items-center input-field" [class.input-error]="correo?.invalid && correo?.touched" style="
-              border: 1.5px solid #c8e6c8;
-              border-radius: 14px;
-              padding: 0 16px;
-              height: 48px;
-              background: #f4fbf4;
-              gap: 10px;
-            ">
-            <svg width="14" height="14" fill="none" stroke="#34a853" stroke-width="2" viewBox="0 0 24 24"
-              style="flex-shrink: 0">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-            <input type="email" formControlName="correo" placeholder="correo@ejemplo.com"
-              class="w-full bg-transparent outline-none text-gray-700" style="font-size: 14px; border: none" />
-          </div>
-          @if (correo?.invalid && correo?.touched) {
-          <div class="mt-1">
-            @if (correo?.errors?.["required"]) {
-            <p class="error-msg">✕ El correo es obligatorio</p>
-            }
-            @if (correo?.errors?.["email"]) {
-            <p class="error-msg">✕ Ingresa un correo válido</p>
-            }
-          </div>
-          }
-        </div>
 
-        <!-- Región (Departamento y Municipio) -->
-        <div class="grid grid-cols-1 gap-4 mb-4" style="grid-template-columns: 1fr 1fr">
-          <!-- Departamento -->
-          <div>
-            <label class="block mb-2" style="
-                font-size: 12px;
-                font-weight: 700;
-                color: #2d9547;
-                letter-spacing: 0.5px;
-                text-transform: uppercase;
-              ">
-              Departamento <span style="color: #ef4444">*</span>
-            </label>
-            <div class="flex items-center input-field" [class.input-error]="departamento?.invalid && departamento?.touched" style="
-                border: 1.5px solid #c8e6c8;
-                border-radius: 14px;
-                padding: 0 14px;
-                height: 48px;
-                background: #f4fbf4;
-                gap: 10px;
-              ">
-              <svg width="14" height="14" fill="none" stroke="#34a853" stroke-width="2" viewBox="0 0 24 24"
-                style="flex-shrink: 0">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z" />
-              </svg>
-              <select formControlName="departamento" (change)="onDepartmentChange()"
-                class="w-full bg-transparent outline-none text-gray-700" style="font-size: 14px; border: none; appearance: none;">
-                <option value="" disabled selected>Selecciona un departamento</option>
-                <option *ngFor="let dep of departments" [value]="dep">{{ dep }}</option>
-              </select>
-            </div>
-            @if (departamento?.invalid && departamento?.touched) {
-            <div class="mt-1">
-              <p class="error-msg">✕ Campo obligatorio</p>
-            </div>
-            }
-          </div>
-
-          <!-- Municipio -->
-          <div>
-            <label class="block mb-2" style="
-                font-size: 12px;
-                font-weight: 700;
-                color: #2d9547;
-                letter-spacing: 0.5px;
-                text-transform: uppercase;
-              ">
-              Ciudad/Municipio <span style="color: #ef4444">*</span>
-            </label>
-            <div class="flex items-center input-field" [class.input-error]="municipio?.invalid && municipio?.touched" style="
-                border: 1.5px solid #c8e6c8;
-                border-radius: 14px;
-                padding: 0 14px;
-                height: 48px;
-                background: #f4fbf4;
-                gap: 10px;
-              ">
-              <svg width="14" height="14" fill="none" stroke="#34a853" stroke-width="2" viewBox="0 0 24 24"
-                style="flex-shrink: 0">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16M9 21v-4a2 2 0 012-2h2a2 2 0 012 2v4" />
-              </svg>
-              <select formControlName="municipio"
-                class="w-full bg-transparent outline-none text-gray-700" style="font-size: 14px; border: none; appearance: none;">
-                <option value="" disabled selected>Selecciona un municipio</option>
-                <option *ngFor="let city of cities" [value]="city">{{ city }}</option>
-              </select>
-            </div>
-            @if (municipio?.invalid && municipio?.touched) {
-            <div class="mt-1">
-              <p class="error-msg">✕ Campo obligatorio</p>
-            </div>
-            }
-          </div>
-        </div>
-
-        <!-- Contraseña y Confirmar -->
-        <div class="grid grid-cols-1 gap-4 mb-4" style="grid-template-columns: 1fr 1fr">
-          <!-- Contraseña -->
-          <div>
-            <label class="block mb-2" style="
-                font-size: 12px;
-                font-weight: 700;
-                color: #2d9547;
-                letter-spacing: 0.5px;
-                text-transform: uppercase;
-              ">
-              Contraseña <span style="color: #ef4444">*</span>
-            </label>
-            <div class="flex items-center input-field" [class.input-error]="password?.invalid && password?.touched"
-              style="
-                border: 1.5px solid #c8e6c8;
-                border-radius: 14px;
-                padding: 0 14px;
-                height: 48px;
-                background: #f4fbf4;
-                gap: 10px;
-              ">
-              <svg width="14" height="14" fill="none" stroke="#34a853" stroke-width="2" viewBox="0 0 24 24"
-                style="flex-shrink: 0">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M7 11V7a5 5 0 0110 0v4" />
-              </svg>
-              <input [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="••••••••"
-                class="w-full bg-transparent outline-none text-gray-700" style="font-size: 14px; border: none" />
-              <button type="button" (click)="togglePassword()" style="line-height: 0; flex-shrink: 0">
-                @if (!showPassword) {
-                <svg width="16" height="16" fill="none" stroke="#aaa" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                }
-                @if (showPassword) {
-                <svg width="16" height="16" fill="none" stroke="#aaa" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.477 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 4.411m0 0L21 21" />
-                </svg>
-                }
-              </button>
-            </div>
-            @if (password?.invalid && password?.touched) {
-            <div class="mt-1">
-              @if (password?.errors?.["required"]) {
-              <p class="error-msg">✕ La contraseña es obligatoria</p>
-              }
-              @if (password?.errors?.["minlength"]) {
-              <p class="error-msg">✕ Mínimo 8 caracteres</p>
-              }
-            </div>
-            }
-          </div>
-
-          <!-- Confirmar Contraseña -->
-          <div>
-            <label class="block mb-2" style="
-                font-size: 12px;
-                font-weight: 700;
-                color: #2d9547;
-                letter-spacing: 0.5px;
-                text-transform: uppercase;
-              ">
-              Confirmar <span style="color: #ef4444">*</span>
-            </label>
-            <div class="flex items-center input-field" [class.input-error]="
-                (confirmPassword?.touched &&
-                  createAsesorForm.errors?.['passwordMismatch']) ||
-                (confirmPassword?.invalid && confirmPassword?.touched)
-              " style="
-                border: 1.5px solid #c8e6c8;
-                border-radius: 14px;
-                padding: 0 14px;
-                height: 48px;
-                background: #f4fbf4;
-                gap: 10px;
-              ">
-              <svg width="14" height="14" fill="none" stroke="#34a853" stroke-width="2" viewBox="0 0 24 24"
-                style="flex-shrink: 0">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M7 11V7a5 5 0 0110 0v4" />
-              </svg>
-              <input [type]="showConfirmPassword ? 'text' : 'password'" formControlName="confirmPassword"
-                placeholder="••••••••" class="w-full bg-transparent outline-none text-gray-700"
-                style="font-size: 14px; border: none" />
-              <button type="button" (click)="toggleConfirmPassword()" style="line-height: 0; flex-shrink: 0">
-                @if (!showConfirmPassword) {
-                <svg width="16" height="16" fill="none" stroke="#aaa" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                </svg>
-                }
-                @if (showConfirmPassword) {
-                <svg width="16" height="16" fill="none" stroke="#aaa" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.477 0 8.268 2.943 9.542 7a10.025 10.025 0 01-4.132 4.411m0 0L21 21" />
-                </svg>
-                }
-              </button>
-            </div>
-            @if (
-            confirmPassword?.touched &&
-            createAsesorForm.errors?.["passwordMismatch"]
-            ) {
-            <div class="mt-1">
-              <p class="error-msg">✕ Las contraseñas no coinciden</p>
-            </div>
-            }
-          </div>
-        </div>
+        <!-- REGIONES -->
 
         <!-- Términos -->
         <div class="mb-4 flex items-start gap-3" style="
@@ -531,3 +344,91 @@
     </div>
   </div>
 </div>
+
+<!-- MODAL -->
+@if(showModal){
+
+<div
+  class="fixed inset-0 flex items-center justify-center z-50"
+  style="background: rgba(0,0,0,0.45); backdrop-filter: blur(3px);"
+>
+
+  <div
+    class="bg-white"
+    style="
+      width: 100%;
+      max-width: 400px;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      text-align: center;
+    "
+  >
+
+    <!-- ICON -->
+    <div
+      [style.background]="modalType === 'success' ? '#ecfdf3' : '#fef2f2'"
+      style="
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        margin: 0 auto 18px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size: 32px;
+      "
+    >
+      {{ modalType === 'success' ? '✅' : '❌' }}
+    </div>
+
+    <!-- TITLE -->
+    <h2
+      [style.color]="modalType === 'success' ? '#166534' : '#b91c1c'"
+      style="
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 10px;
+      "
+    >
+      {{ modalType === 'success' ? 'Éxito' : 'Error' }}
+    </h2>
+
+    <!-- MESSAGE -->
+    <p
+      style="
+        font-size: 15px;
+        color: #555;
+        margin-bottom: 24px;
+        line-height: 1.5;
+      "
+    >
+      {{ modalMessage }}
+    </p>
+
+    <!-- BUTTON -->
+    <button
+      (click)="handleModalAction()"
+      [style.background]="
+        modalType === 'success'
+          ? 'linear-gradient(135deg,#34a853,#b4d435)'
+          : 'linear-gradient(135deg,#ef4444,#dc2626)'
+      "
+      style="
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        color: white;
+      "
+    >
+      OK
+    </button>
+
+  </div>
+
+</div>
+}

@@ -9,6 +9,7 @@ import { Material } from '../models/material.model';
 export class AdminService {
 
   private apiUrl = 'http://localhost:8081/api/v1/usuarios';
+   private apiUrlAsesor = 'http://localhost:8081/api/v1/asesores';
 
   constructor(private http: HttpClient) {}
 
@@ -50,7 +51,7 @@ export class AdminService {
 
   //ASESORES
   getAsesores(): Observable<Usuario[]> {
-    return this.http.get<Usuario[]>(`${this.apiUrl}/asesores`);
+    return this.http.get<Usuario[]>(`${this.apiUrlAsesor}/listarAsesores`);
   }
 
   crearAsesor(data: { nombre: string; apellido: string; email: string; telefono: string }): Observable<Usuario> {

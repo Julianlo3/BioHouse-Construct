@@ -1,18 +1,15 @@
 import { Component } from '@angular/core';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
-import { Router } from '@angular/router';
-import { AsesorService, Asesor } from '../../../../../core/services/asesor.service';
-import { CommonModule } from '@angular/common';
-import colombiaRaw from '../../../../../assets/colombia.json'; // ← renombrado
+import {
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators
+} from '@angular/forms';
 
-function passwordMatchValidator(control: AbstractControl): ValidationErrors | null {
-  const password = control.get('password');
-  const confirmPassword = control.get('confirmPassword');
-  if (password && confirmPassword && password.value !== confirmPassword.value) {
-    return { passwordMismatch: true };
-  }
-  return null;
-}
+import { Router } from '@angular/router';
+import { CommonModule } from '@angular/common';
+
+import { AdminService } from '../../../../../core/services/admin.service';
 
 @Component({
   selector: 'app-create-asesor',
@@ -23,72 +20,136 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
 export class CreateAsesorComponent {
 
   createAsesorForm: FormGroup;
-  showPassword = false;
-  showConfirmPassword = false;
+  showModal = false;
+  modalType: 'success' | 'error' = 'success';
+  modalMessage = '';
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private adminService: AdminService
+  ) {
 
-  departments: string[] = [];
-  cities: string[] = [];
-  colombiaData: any[] = colombiaRaw; // ← ahora SÍ usa el JSON
-
-  constructor(private fb: FormBuilder, private router: Router, private asesorService: AsesorService) {
-    this.departments = this.colombiaData.map(d => d.departamento); // ← igual que register
     this.createAsesorForm = this.fb.group({
-      nombre: ['', [Validators.required, Validators.minLength(2)]],
-      apellido: ['', [Validators.required, Validators.minLength(2)]],
-      telefono: ['', [Validators.required, Validators.pattern(/^[0-9+\s\-]{8,15}$/)]],
-      correo: ['', [Validators.required, Validators.email]],
-      departamento: ['', Validators.required],
-      municipio: ['', Validators.required],
-      password: ['', [Validators.required, Validators.minLength(8)]],
-      confirmPassword: ['', [Validators.required]],
-      terms: [false, [Validators.requiredTrue]]
-    }, { validators: passwordMatchValidator });
+
+      nombre: [
+        '',
+        [Validators.required, Validators.minLength(2)]
+      ],
+
+      apellido: [
+        '',
+        [Validators.required, Validators.minLength(2)]
+      ],
+
+      telefono: [
+        '',
+        [
+          Validators.required,
+          Validators.pattern(/^[0-9+\s\-]{8,15}$/)
+        ]
+      ],
+
+      email: [
+        '',
+        [
+          Validators.required,
+          Validators.email
+        ]
+      ],
+
+      terms: [
+        false,
+        [Validators.requiredTrue]
+      ]
+    });
   }
 
-  get nombre() { return this.createAsesorForm.get('nombre'); }
-  get apellido() { return this.createAsesorForm.get('apellido'); }
-  get telefono() { return this.createAsesorForm.get('telefono'); }
-  get correo() { return this.createAsesorForm.get('correo'); }
-  get departamento() { return this.createAsesorForm.get('departamento'); }
-  get municipio() { return this.createAsesorForm.get('municipio'); }
-  get password() { return this.createAsesorForm.get('password'); }
-  get confirmPassword() { return this.createAsesorForm.get('confirmPassword'); }
-  get terms() { return this.createAsesorForm.get('terms'); }
+  // GETTERS
 
-  togglePassword() { this.showPassword = !this.showPassword; }
-  toggleConfirmPassword() { this.showConfirmPassword = !this.showConfirmPassword; }
-
-  onDepartmentChange(): void {
-    const selectedDept = this.createAsesorForm.get('departamento')?.value;
-    const deptInfo = this.colombiaData.find((d: any) => d.departamento === selectedDept); // ← igual que register
-    this.cities = deptInfo ? deptInfo.ciudades : [];
-    this.createAsesorForm.get('municipio')?.setValue('');
+  get nombre() {
+    return this.createAsesorForm.get('nombre');
   }
 
-  goBack() { this.router.navigate(['/admin/asesores']); }
+  get apellido() {
+    return this.createAsesorForm.get('apellido');
+  }
+
+  get telefono() {
+    return this.createAsesorForm.get('telefono');
+  }
+
+  get email() {
+    return this.createAsesorForm.get('email');
+  }
+
+  get terms() {
+    return this.createAsesorForm.get('terms');
+  }
+
+  // VOLVER
+
+  goBack() {
+    this.router.navigate(['/admin/asesores']);
+  }
+
+  // SUBMIT
 
   onSubmit() {
+
     if (this.createAsesorForm.invalid) {
+
       this.createAsesorForm.markAllAsTouched();
       return;
     }
 
     const formValue = this.createAsesorForm.value;
 
-    const nuevoAsesor: Asesor = {
+    const nuevoAsesor = {
+
       id: 0,
+
       nombre: formValue.nombre,
+
       apellido: formValue.apellido,
+
+      email: formValue.email,
+
       telefono: formValue.telefono,
-      correo: formValue.correo,
-      departamento: formValue.departamento,
-      municipio: formValue.municipio,
-      estado: 'activo',
-      clientes: []
+
+      estado: true
     };
 
-    this.asesorService.addAsesor(nuevoAsesor);
-    console.log('Nuevo asesor creado:', nuevoAsesor);
+this.adminService.crearAsesor(nuevoAsesor)
+  .subscribe({
+
+    next: (response) => {
+
+      this.modalType = 'success';
+      this.modalMessage = 'Asesor creado exitosamente';
+      this.showModal = true;
+
+      console.log('✅ Asesor creado:', response);
+    },
+
+    error: (err) => {
+
+      this.modalType = 'error';
+      this.modalMessage = 'El correo ya está registrado';
+      this.showModal = true;
+
+      console.error('❌ Error al crear asesor:', err);
+    }
+  });
+  }
+
+  handleModalAction() {
+
+  this.showModal = false;
+
+  if (this.modalType === 'success') {
     this.goBack();
   }
 }
+}
+
+

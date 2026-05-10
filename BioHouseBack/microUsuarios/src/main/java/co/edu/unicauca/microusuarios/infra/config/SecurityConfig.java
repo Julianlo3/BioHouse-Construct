@@ -20,7 +20,7 @@ public class SecurityConfig {
                         // .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers("/api/v1/usuarios/buscar").permitAll()
                         .requestMatchers("/api/v1/usuarios/{id}").permitAll()
-                        .requestMatchers("/api/v1/usuarios/asesores").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/usuarios/registro-asesor").hasRole("ADMIN")
                         .requestMatchers("/api/v1/usuarios/clientes").hasAnyRole("ADMIN","ASESOR")
                         .anyRequest().authenticated()
                 )

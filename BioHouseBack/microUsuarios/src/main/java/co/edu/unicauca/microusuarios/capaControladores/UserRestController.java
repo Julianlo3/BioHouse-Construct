@@ -77,28 +77,6 @@ public class UserRestController {
     }
 
     // ---------------------------
-    //  DESACTIVAR USUARIO
-    // ---------------------------
-    @PatchMapping("/{id}/desactivar")
-    public ResponseEntity<Void> desactivar(@PathVariable Long id) {
-
-        userService.desactivarUsuario(id);
-
-        return ResponseEntity.noContent().build();
-    }
-
-    // ---------------------------
-    // LISTAR ASESORES
-    // ---------------------------
-    @GetMapping("/asesores")
-    public ResponseEntity<List<UserResponseDTO>> listarAsesores() {
-
-        List<UserResponseDTO> asesores = userService.listarAsesor();
-
-        return ResponseEntity.ok(asesores);
-    }
-
-    // ---------------------------
     //  LISTAR CLIENTES
     // ---------------------------
     @GetMapping("/clientes")

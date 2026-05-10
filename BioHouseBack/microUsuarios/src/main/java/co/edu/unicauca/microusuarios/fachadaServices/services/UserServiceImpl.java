@@ -5,6 +5,7 @@ import co.edu.unicauca.microusuarios.capaAccesoADatos.modelos.User;
 import co.edu.unicauca.microusuarios.capaAccesoADatos.repositories.UserRepository;
 import co.edu.unicauca.microusuarios.fachadaServices.mappers.UserMapper;
 import co.edu.unicauca.microusuarios.fachadaServices.services.dtos.*;
+import co.edu.unicauca.microusuarios.infra.clients.AsesorClient;
 import co.edu.unicauca.microusuarios.infra.clients.Auth0Client;
 import co.edu.unicauca.microusuarios.infra.exceptions.*;
 import org.springframework.stereotype.Service;
@@ -20,16 +21,18 @@ public class UserServiceImpl implements UserService{
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final Auth0Client auth0Client;
-    //private final AsesorClient asesorClient;
+    private final AsesorClient asesorClient;
 
     public UserServiceImpl(
             UserRepository userRepository,
             UserMapper userMapper,
-            Auth0Client auth0Client
+            Auth0Client auth0Client,
+            AsesorClient asesorClient
     ) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.auth0Client = auth0Client;
+        this.asesorClient = asesorClient;
     }
 
     // ----------------------------------------------------
@@ -149,16 +152,17 @@ public class UserServiceImpl implements UserService{
         AsesorResponseDTO respuestaUsuarios = userMapper.toAsesorResponseDTO(saved);
 
 
-        //LOGICA FUTURA PARA PODER HACERLO EN ASESOR
-//        BarberoDTOPeticion peticionAsesor = new BarberoDTOPeticion(
-//                respuestaUsuarios.getId(),
-//                respuestaUsuarios.getNombre(),
-//                respuestaUsuarios.getEmail(),
-//                respuestaUsuarios.getTelefono(),
-//                respuestaUsuarios.getEstado()
-//        );
-//
-//        asesorClient.crearAsesor(peticionAsesor);
+        //LOGICA PARA PODER ENVIAR A MicroASESOR
+        RegistroAsesorDTO peticionAsesor = new RegistroAsesorDTO(
+                respuestaUsuarios.getId(),
+                respuestaUsuarios.getNombre(),
+                respuestaUsuarios.getApellido(),
+                respuestaUsuarios.getEmail(),
+                respuestaUsuarios.getTelefono(),
+                respuestaUsuarios.getEstado()
+        );
+
+        asesorClient.crearAsesor(peticionAsesor);
 
         return respuestaUsuarios;
     }
@@ -170,25 +174,6 @@ public class UserServiceImpl implements UserService{
                         new ResourceNotFoundException("El usuario con ID " + id + " no existe."));
 
         return userMapper.toUserResponseDTO(user);
-    }
-
-    @Override
-    @Transactional
-    public void desactivarUsuario(Long id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("No se puede desactivar. Usuario con ID " + id + " no existe."));
-
-        user.setEstado(false);
-        userRepository.save(user);
-    }
-
-    @Override
-    public List<UserResponseDTO> listarAsesor() {
-        return userRepository.findByRole(Role.ASESOR)
-                .stream()
-                .map(userMapper::toUserResponseDTO)
-                .toList();
     }
 
     @Override

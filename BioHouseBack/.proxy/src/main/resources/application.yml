@@ -14,10 +14,14 @@ spring:
       server:
         webflux:
           routes:
-            - id: auth_service_route
+            - id: microUsuarios
               uri: http://localhost:5000
               predicates:
-                - Path=/api/v1/usuarios/**  
+                - Path=/api/v1/usuarios/**
+            - id: microAsesores
+              uri: http://localhost:5001
+              predicates:
+                - Path=/api/v1/asesores/**
 
 auth0:
   audience: https://BioHouse.com

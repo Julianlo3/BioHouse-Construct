@@ -68,11 +68,14 @@
         {{ guiasActivas ? 'Guías ON' : 'Guías OFF' }}
       </button>
 
+      <button (click)="calculateArea()" class="calculate-area-btn">Calcular Área</button>
+
       <div id="metricas">
         <p>Piso activo: {{activeFloorLevel}} / {{floors.length}}</p>
         <p>Bloques: {{getNumBlocks()}}</p>
         <p>Columnas: {{getColumnCount()}}</p>
-        <p>Área: {{ floorArea | number:'1.0-2' }} m²</p>
+        <p>Área piso {{ activeFloorLevel }}: {{ getActiveFloorArea() | number:'1.0-2' }} m²</p>
+        <p>Área total: {{ getTotalArea() | number:'1.0-2' }} m²</p>
       </div>
     </div>
   </div>
@@ -94,6 +97,17 @@
     <div class="modal-actions">
       <button class="btn-confirm" (click)="confirmBuildWall()">Aceptar</button>
       <button class="btn-cancel" (click)="isWallModalOpen = false">Rechazar</button>
+    </div>
+  </div>
+</div>
+
+<div class="confirm-modal-overlay" *ngIf="isSaveModalOpen">
+  <div class="confirm-modal">
+    <h3>Guardar Modelo</h3>
+    <p class="modal-desc">¿Deseas guardar el modelo "{{ saveTitle }}"?</p>
+    <div class="modal-actions">
+      <button class="btn-confirm" (click)="confirmSaveModel()">Guardar</button>
+      <button class="btn-cancel" (click)="cancelSaveModel()">Cancelar</button>
     </div>
   </div>
 </div>

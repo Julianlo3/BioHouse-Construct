@@ -3,8 +3,10 @@ import { UserRequest } from "./UserRequest";
 
 export interface Model3DResponse {
     id: number;
-    Title: string;
+    title: string;
     description: string;
+    city: string;
+    department: string;
     materials: MaterialsResponse[];
     owner: UserRequest;
 }

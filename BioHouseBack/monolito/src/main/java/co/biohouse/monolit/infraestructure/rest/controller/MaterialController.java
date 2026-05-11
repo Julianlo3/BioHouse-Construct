@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 
 @RestController
-@RequestMapping("/api/materials")
+@RequestMapping("/api/v1/materials")
 @RequiredArgsConstructor
 public class MaterialController {
 

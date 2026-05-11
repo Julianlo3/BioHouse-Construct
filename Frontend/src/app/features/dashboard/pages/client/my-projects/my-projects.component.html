@@ -81,12 +81,22 @@
         <input type="text" [(ngModel)]="editTitle" placeholder="Nombre del proyecto" class="modal-input" />
       </div>
       <div class="form-group-modal">
+        <label>Descripción</label>
+        <textarea [(ngModel)]="editDescription" placeholder="Describe tu proyecto" class="modal-input" rows="3"></textarea>
+      </div>
+      <div class="form-group-modal">
         <label>Departamento</label>
-        <input type="text" [(ngModel)]="editDepartment" placeholder="Departamento" class="modal-input" />
+        <select [(ngModel)]="editDepartment" (change)="onEditDepartmentChange()">
+          <option value="" disabled selected>Selecciona un departamento</option>
+          <option *ngFor="let dep of departments" [value]="dep">{{ dep }}</option>
+        </select>
       </div>
       <div class="form-group-modal">
         <label>Ciudad o Municipio</label>
-        <input type="text" [(ngModel)]="editCity" placeholder="Ciudad" class="modal-input" />
+        <select [(ngModel)]="editCity" [disabled]="!editDepartment">
+          <option value="" disabled selected>Selecciona una ciudad</option>
+          <option *ngFor="let city of editCities" [value]="city">{{ city }}</option>
+        </select>
       </div>
     </div>
     <div class="modal-actions">

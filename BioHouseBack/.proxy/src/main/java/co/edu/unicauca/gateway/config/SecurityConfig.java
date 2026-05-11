@@ -55,6 +55,11 @@ public class SecurityConfig {
                         // ONLY ADMIN
                         .pathMatchers("/api/v1/usuarios/registro-asesor").hasRole("ADMIN")
 
+                        // Endpoints monolito - solo CLIENTE
+                        .pathMatchers("/api/v1/models/**").hasRole("CLIENTE")
+                        .pathMatchers("/api/v1/proyectos/**").hasRole("CLIENTE")
+                        .pathMatchers("/api/v1/cotizaciones/**").hasRole("CLIENTE")
+
                         .anyExchange().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
@@ -74,8 +79,7 @@ public class SecurityConfig {
     CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // necesario para handshake WebSocket
-        configuration.setAllowedOriginPatterns(List.of("*"));
+        configuration.setAllowedOrigins(List.of("http://localhost:4200"));
 
         configuration.setAllowedMethods(List.of("*"));
         configuration.setAllowedHeaders(List.of("*"));

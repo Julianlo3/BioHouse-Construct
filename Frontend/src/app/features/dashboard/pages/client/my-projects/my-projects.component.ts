@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { Model3dService } from '../../../../../services/api-services';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { Model3DResponseUnique } from '../../../../model/DTO/dto';
+import colombiaRaw from '../../../../../assets/colombia.json';
 
 @Component({
   selector: 'app-my-projects',
@@ -20,6 +21,7 @@ export class MyProjectsComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.departments = this.colombiaData.map(d => d.departamento);
     this.loadProjects();
   }
 
@@ -38,7 +40,11 @@ export class MyProjectsComponent implements OnInit {
   editDepartment: string = '';
 
   searchTerm = '';
-  selectedStatus = ''; // kept for UI but not filtering real data
+  selectedStatus = '';
+
+  departments: string[] = [];
+  editCities: string[] = [];
+  colombiaData: any[] = colombiaRaw;
 
   projects: Model3DResponseUnique[] = [];
   isLoading = true;
@@ -84,9 +90,23 @@ export class MyProjectsComponent implements OnInit {
     this.editId = project.id;
     this.editTitle = project.title || '';
     this.editDescription = project.description || '';
-    this.editCity = project.city || '';
     this.editDepartment = project.department || '';
+    this.editCity = project.city || '';
+    
+    if (this.editDepartment) {
+      const dept = this.colombiaData.find(d => d.departamento === this.editDepartment);
+      this.editCities = dept ? dept.ciudades : [];
+    } else {
+      this.editCities = [];
+    }
+    
     this.showEditModal = true;
+  }
+
+  onEditDepartmentChange(): void {
+    const dept = this.colombiaData.find(d => d.departamento === this.editDepartment);
+    this.editCities = dept ? dept.ciudades : [];
+    this.editCity = '';
   }
 
   cancelEdit(): void {

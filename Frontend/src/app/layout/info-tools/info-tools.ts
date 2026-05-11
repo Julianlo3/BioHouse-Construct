@@ -17,6 +17,7 @@ export class InfoTools {
   showConfirmation: boolean = false;
 
   projectName: string = '';
+  projectDescription: string = '';
   selectedDepartment: string = '';
   selectedCity: string = '';
   isCreating = false;
@@ -73,7 +74,7 @@ export class InfoTools {
     const newModel = {
       id: 0,
       title: this.projectName,
-      description: '',
+      description: this.projectDescription,
       city: this.selectedCity,
       department: this.selectedDepartment,
       materials: [],

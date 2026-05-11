@@ -6,7 +6,7 @@ import { Proyecto } from '../models/proyecto.model';
 @Injectable({ providedIn: 'root' })
 export class ProyectoService {
 
-  private apiUrl = 'http://localhost:8080/api/proyectos';
+  private apiUrl = 'http://localhost:8081/api/v1/proyectos';
 
   constructor(private http: HttpClient) {}
 

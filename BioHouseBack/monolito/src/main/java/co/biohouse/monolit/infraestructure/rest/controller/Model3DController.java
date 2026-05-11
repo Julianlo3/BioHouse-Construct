@@ -13,8 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/models")
-@CrossOrigin("*")
+@RequestMapping("/api/v1/models")
 public class Model3DController {
 
     @Autowired

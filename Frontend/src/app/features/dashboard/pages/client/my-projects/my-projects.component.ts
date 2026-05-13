@@ -8,15 +8,7 @@ import { Model3DResponseUnique } from '../../../../model/DTO/dto';
 import colombiaRaw from '../../../../../assets/colombia.json';
 import { PdfService } from '../../../../../core/services/pdf.service';
 
-interface Project {
-  id: number;
-  name: string;
-  area: number;
-  floors: number;
-  date: string;
-  price: number;
-  status: string;
-}
+
 
 @Component({
   selector: 'app-my-projects',
@@ -186,8 +178,16 @@ export class MyProjectsComponent implements OnInit {
     }
   }
 
-exportToPDF(project: Project): void {
-  this.pdfService.exportToPDF(project, 'Proyecto');
-}
+  exportToPDF(project: Model3DResponseUnique): void {
+    const mappedData = {
+      name: project.title || 'Proyecto sin nombre',
+      date: new Date().toLocaleDateString(),
+      status: 'Guardado',
+      area: 0,
+      floors: 0,
+      price: 0
+    };
+    this.pdfService.exportToPDF(mappedData, 'Proyecto');
+  }
 
 }

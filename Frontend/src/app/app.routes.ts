@@ -22,6 +22,7 @@ import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.compone
 // Admin
 import { AdminUsuariosComponent } from './features/dashboard/pages/admin/admin-usuarios/admin-usuarios.component';
 import { AdminCotizacionesComponent } from './features/dashboard/pages/admin/admin-cotizaciones/admin-cotizaciones.component';
+import { AdminReportesComponent } from './features/dashboard/pages/admin/admin-reportes/admin-reportes.component';
 import { AdminPreciosComponent } from './features/dashboard/pages/admin/admin-precios/admin-precios.component';
 import { AdminAsesoresComponent } from './features/dashboard/pages/admin/admin-asesores/admin-asesores.component';
 import { CreateAsesorComponent } from './features/dashboard/pages/admin/create-asesor/create-asesor.component';
@@ -71,6 +72,7 @@ export const routes: Routes = [
        { path: 'asesores',  component: AdminAsesoresComponent  },
        { path: 'asesores/crear', component: CreateAsesorComponent },
        { path: 'cotizaciones', component: AdminCotizacionesComponent },
+       { path: 'reportes', component: AdminReportesComponent },
        { path: 'precios', component: AdminPreciosComponent },
     { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
   ]

@@ -1,0 +1,4 @@
+/* Estilos específicos si son necesarios, la mayoría se maneja con Tailwind CSS */
+canvas {
+  max-width: 100%;
+}

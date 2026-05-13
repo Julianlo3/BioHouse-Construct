@@ -6,6 +6,17 @@ import { Model3dService } from '../../../../../services/api-services';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { Model3DResponseUnique } from '../../../../model/DTO/dto';
 import colombiaRaw from '../../../../../assets/colombia.json';
+import { PdfService } from '../../../../../core/services/pdf.service';
+
+interface Project {
+  id: number;
+  name: string;
+  area: number;
+  floors: number;
+  date: string;
+  price: number;
+  status: string;
+}
 
 @Component({
   selector: 'app-my-projects',
@@ -17,7 +28,8 @@ export class MyProjectsComponent implements OnInit {
   constructor(
     private router: Router,
     private model3dService: Model3dService,
-    private authService: AuthService
+    private authService: AuthService,
+    private pdfService: PdfService
   ) {}
 
   ngOnInit(): void {
@@ -173,5 +185,9 @@ export class MyProjectsComponent implements OnInit {
       });
     }
   }
+
+exportToPDF(project: Project): void {
+  this.pdfService.exportToPDF(project, 'Proyecto');
+}
 
 }

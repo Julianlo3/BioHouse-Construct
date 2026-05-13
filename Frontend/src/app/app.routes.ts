@@ -60,7 +60,8 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
-{ path: 'new-project/start', component: Start, canActivate: [authGuard] },
+// { path: 'new-project/start', component: Start, canActivate: [authGuard] },
+{ path: 'new-project/start', component: Start },
   {
   path: 'admin',
   component: AdminLayoutComponent,

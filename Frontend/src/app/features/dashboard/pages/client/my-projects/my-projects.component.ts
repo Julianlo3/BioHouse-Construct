@@ -1,7 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Model3dService } from '../../../../../services/api-services';
+import { AuthService } from '../../../../../core/services/auth.service';
+import { Model3DResponseUnique } from '../../../../model/DTO/dto';
+import colombiaRaw from '../../../../../assets/colombia.json';
 import { PdfService } from '../../../../../core/services/pdf.service';
 
 interface Project {
@@ -20,57 +24,167 @@ interface Project {
   templateUrl: './my-projects.component.html',
   styleUrl: './my-projects.component.css'
 })
-export class MyProjectsComponent {
-  constructor(private router: Router, private pdfService: PdfService) {}
+export class MyProjectsComponent implements OnInit {
+  constructor(
+    private router: Router,
+    private model3dService: Model3dService,
+    private authService: AuthService,
+    private pdfService: PdfService
+  ) {}
 
-goToNewProject(): void {
-  this.router.navigate(['/client/new-project']);
-}
+  ngOnInit(): void {
+    this.departments = this.colombiaData.map(d => d.departamento);
+    this.loadProjects();
+  }
+
+  goToNewProject(): void {
+    this.router.navigate(['/client/new-project']);
+  }
+
   showDeleteModal = false;
-  projectToDelete: Project | null = null;
+  projectToDelete: Model3DResponseUnique | null = null;
+
+  showEditModal = false;
+  editId: number = 0;
+  editTitle: string = '';
+  editDescription: string = '';
+  editCity: string = '';
+  editDepartment: string = '';
 
   searchTerm = '';
   selectedStatus = '';
 
-  projects: Project[] = [
-    { id: 1, name: 'Residencia Minimalista', area: 180, floors: 2, date: '3/02/2026', price: 95000, status: 'Completado' },
-    { id: 2, name: 'Casa Familiar',          area: 150, floors: 1, date: '3/02/2026', price: 75000, status: 'Completado' },
-    { id: 3, name: 'Casa de Campo',          area: 220, floors: 3, date: '15/04/2026', price: 130000, status: 'En proceso' },
-  ];
+  departments: string[] = [];
+  editCities: string[] = [];
+  colombiaData: any[] = colombiaRaw;
 
-  get filteredProjects(): Project[] {
+  projects: Model3DResponseUnique[] = [];
+  isLoading = true;
+
+  loadProjects(): void {
+    const user = this.authService.getUser();
+    if (!user) {
+      this.isLoading = false;
+      return;
+    }
+    this.isLoading = true;
+    this.model3dService.listModelsByUser({ id: user.id, username: user.nombre || user.email, email: user.email })
+      .subscribe({
+        next: (models: Model3DResponseUnique[]) => {
+          this.projects = models;
+          this.isLoading = false;
+        },
+        error: (_err: any) => {
+          console.error('Error loading projects');
+          this.isLoading = false;
+        }
+      });
+  }
+
+  get filteredProjects(): Model3DResponseUnique[] {
     return this.projects.filter(p => {
-      const matchName   = p.name.toLowerCase().includes(this.searchTerm.toLowerCase());
-      const matchStatus = this.selectedStatus ? p.status === this.selectedStatus : true;
-      return matchName && matchStatus;
+      const matchName = (p.title || '').toLowerCase().includes(this.searchTerm.toLowerCase());
+      return matchName;
     });
   }
 
-  getBadgeClass(status: string): string {
-    switch (status) {
-      case 'Completado': return 'badge-completado';
-      case 'En proceso': return 'badge-proceso';
-      case 'Borrador':   return 'badge-borrador';
-      default:           return '';
+  openModel(modelId: number): void {
+    this.router.navigate(['/new-project/start'], {
+      queryParams: { modelId }
+    });
+  }
+
+  getBadgeClass(_status: string): string {
+    return 'badge-completado';
+  }
+
+  editModel(project: Model3DResponseUnique): void {
+    this.editId = project.id;
+    this.editTitle = project.title || '';
+    this.editDescription = project.description || '';
+    this.editDepartment = project.department || '';
+    this.editCity = project.city || '';
+    
+    if (this.editDepartment) {
+      const dept = this.colombiaData.find(d => d.departamento === this.editDepartment);
+      this.editCities = dept ? dept.ciudades : [];
+    } else {
+      this.editCities = [];
+    }
+    
+    this.showEditModal = true;
+  }
+
+  onEditDepartmentChange(): void {
+    const dept = this.colombiaData.find(d => d.departamento === this.editDepartment);
+    this.editCities = dept ? dept.ciudades : [];
+    this.editCity = '';
+  }
+
+  cancelEdit(): void {
+    this.showEditModal = false;
+  }
+
+  confirmEdit(): void {
+    if (!this.editTitle.trim()) {
+      window.alert('El título es obligatorio');
+      return;
+    }
+    const user = this.authService.getUser();
+    if (!user) {
+      window.alert('Debes iniciar sesión');
+      return;
+    }
+    const modelToUpdate = {
+      id: this.editId,
+      title: this.editTitle,
+      description: this.editDescription,
+      city: this.editCity,
+      department: this.editDepartment,
+      materials: [],
+      owner: { id: user.id, username: user.nombre || user.email, email: user.email }
+    };
+    this.model3dService.updateModel(modelToUpdate).subscribe({
+      next: () => {
+        const proj = this.projects.find(p => p.id === this.editId);
+        if (proj) {
+          proj.title = this.editTitle;
+          proj.description = this.editDescription;
+          proj.city = this.editCity;
+          proj.department = this.editDepartment;
+        }
+        this.showEditModal = false;
+      },
+      error: (err: any) => {
+        console.error('Error al actualizar proyecto:', err);
+        window.alert('Error al actualizar el proyecto');
+      }
+    });
+  }
+
+  confirmDelete(project: Model3DResponseUnique): void {
+    this.projectToDelete = project;
+    this.showDeleteModal = true;
+  }
+
+  cancelDelete(): void {
+    this.showDeleteModal = false;
+    this.projectToDelete = null;
+  }
+
+  deleteProject(): void {
+    if (this.projectToDelete) {
+      const request = { id: this.projectToDelete.id, title: '', description: '' };
+      this.model3dService.deleteModel(request).subscribe({
+        next: () => {
+          this.projects = this.projects.filter(p => p.id !== this.projectToDelete!.id);
+          this.showDeleteModal = false;
+          this.projectToDelete = null;
+        },
+        error: (_err: any) => console.error('Error deleting project')
+      });
     }
   }
-  confirmDelete(project: Project): void {
-  this.projectToDelete = project;
-  this.showDeleteModal = true;
-}
-
-cancelDelete(): void {
-  this.showDeleteModal = false;
-  this.projectToDelete = null;
-}
-
-deleteProject(): void {
-  if (this.projectToDelete) {
-    this.projects = this.projects.filter(p => p.id !== this.projectToDelete!.id);
-  }
-  this.showDeleteModal = false;
-  this.projectToDelete = null;
-}
 
 exportToPDF(project: Project): void {
   this.pdfService.exportToPDF(project, 'Proyecto');

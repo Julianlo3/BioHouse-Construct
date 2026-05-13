@@ -340,6 +340,50 @@ export class SceneService {
   }
 
   /**
+   * Limpia todos los objetos de la escena sin destruir la escena en sí
+   */
+  clearScene(): void {
+    const objectsToRemove = [...this.scene.children];
+    objectsToRemove.forEach((obj) => {
+      obj.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          child.geometry?.dispose();
+          if (Array.isArray(child.material)) {
+            child.material.forEach((m) => m.dispose());
+          } else {
+            child.material?.dispose();
+          }
+        }
+      });
+      this.scene.remove(obj);
+    });
+  }
+
+  /**
+   * Limpia solo los elementos del modelo (bloques, muros, pisos, decoraciones)
+   * sin destruir el entorno (suelo, montañas, guías, cámara, luces)
+   */
+  clearModelElements(): void {
+    const elementsToRemove = this.scene.children.filter(
+      obj => obj.userData['isModelElement'] === true
+    );
+
+    elementsToRemove.forEach((obj) => {
+      obj.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          child.geometry?.dispose();
+          if (Array.isArray(child.material)) {
+            child.material.forEach((m) => m.dispose());
+          } else {
+            child.material?.dispose();
+          }
+        }
+      });
+      this.scene.remove(obj);
+    });
+  }
+
+  /**
    * Limpia recursos
    */
   dispose(): void {

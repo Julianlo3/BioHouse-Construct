@@ -6,7 +6,7 @@ import { Cotizacion } from '../models/cotizacion.model';
 @Injectable({ providedIn: 'root' })
 export class CotizacionService {
 
-  private apiUrl = 'http://localhost:8080/api/cotizaciones';
+  private apiUrl = 'http://localhost:8081/api/v1/cotizaciones';
 
   constructor(private http: HttpClient) {}
 

@@ -57,11 +57,10 @@ export const routes: Routes = [
       { path: 'projects', component: MyProjectsComponent },
       { path: 'profile', component: ProfileComponent },
       { path: 'new-project', component: PageWelcome  },
-      //{ path: 'new-project/start', component: Start },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
-{ path: 'new-project/start', component: Start },
+{ path: 'new-project/start', component: Start, canActivate: [authGuard] },
   {
   path: 'admin',
   component: AdminLayoutComponent,

@@ -8,6 +8,7 @@ export interface FloorData {
   baseY: number;      // Y base where blocks of this floor sit
   opacity: number;    // 0.2 – 1.0
   slab: THREE.Mesh | null; // losa mesh
+  area: number;       // m2 del piso
 }
 
 /** Altura entre piso y piso (unidades del motor).
@@ -38,6 +39,7 @@ export class FloorManagerService {
       baseY: 0,
       opacity: 1.0,
       slab: null,
+      area: 0,
     });
     this.floorsUpdated$.next([...this.floors]);
   }
@@ -107,6 +109,7 @@ export class FloorManagerService {
       baseY: newBaseY,
       opacity: 1.0,
       slab,
+      area: 0,
     };
     this.floors.push(newFloor);
     this.floorsUpdated$.next([...this.floors]);
@@ -203,6 +206,58 @@ export class FloorManagerService {
 
   getFloorOpacity(level: number): number {
     return this.floors.find(f => f.level === level)?.opacity ?? 1.0;
+  }
+
+  // ─── Reset / Load ────────────────────────────────────────────────────────
+
+  resetFloors(): void {
+    this.floors = [{
+      level: 1,
+      baseY: 0,
+      opacity: 1.0,
+      slab: null,
+      area: 0,
+    }];
+    this.currentFloor = 1;
+    this.currentFloor$.next(1);
+    this.floorsUpdated$.next([...this.floors]);
+  }
+
+  loadFloorsFromData(materialsData: any[]): void {
+    if (!materialsData || materialsData.length === 0) return;
+
+    const floorLevels = new Set(
+      materialsData.map((m: any) => m.floorLevel || 1)
+    );
+    const maxFloor = Math.max(...Array.from(floorLevels) as number[]);
+
+    for (let level = 2; level <= maxFloor; level++) {
+      const wallsOfPreviousFloor = this.sceneService.getWalls(level - 1);
+      if (wallsOfPreviousFloor.length >= 2) {
+        const newBaseY = (level - 1) * this.alturaEntrepiso;
+        const slab = this.buildSlab(wallsOfPreviousFloor, newBaseY);
+
+        const newFloor: FloorData = {
+          level: level,
+          baseY: newBaseY,
+          opacity: 1.0,
+          slab: slab,
+          area: 0,
+        };
+        this.floors.push(newFloor);
+      }
+    }
+    this.floorsUpdated$.next([...this.floors]);
+  }
+
+  // ─── Área por piso ────────────────────────────────────────────────────
+
+  setFloorArea(level: number, area: number): void {
+    const floorData = this.floors.find(f => f.level === level);
+    if (floorData) {
+      floorData.area = area;
+      this.floorsUpdated$.next([...this.floors]);
+    }
   }
 
   // ─── Marcado retroactivo del piso 1 ──────────────────────────────────────

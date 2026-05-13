@@ -18,7 +18,7 @@ public class User {
     @GeneratedValue(strategy =GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "auth0_id", unique = true , nullable = false)
+    @Column(name = "auth0_id", unique = true , nullable = true)
     private String auth0Id;
 
     @Column(nullable = false)

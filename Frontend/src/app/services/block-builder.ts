@@ -7,7 +7,11 @@ import { FloorManagerService } from './floor-manager';
 const LARGO = 3.0;
 const ANCHO = 0.4;
 const HENDIDURA = 0.17;
-const DIST_COL = 1.7;   // centro bloque → centro columna
+const DIST_COL = 1.7;
+let COLUMNATRASERA = false;
+
+const DOOR_DIMENSIONS = { width: 3, height: 6 };
+const WINDOW_DIMENSIONS = { width: 3, height: 3 };
 
 @Injectable({ providedIn: 'root' })
 export class BlockBuilderService {
@@ -210,7 +214,10 @@ export class BlockBuilderService {
       // Extremo delantero: junto al bloque recién colocado
       this.colocarColumna(newCube, dirX, dirZ, +1);
       // Extremo trasero: junto al bloque origen del segmento
-      this.colocarColumna(this.segmento!.origen, dirX, dirZ, -1);
+      if (!COLUMNATRASERA) {
+        this.colocarColumna(this.segmento!.origen, dirX, dirZ, -1);
+        COLUMNATRASERA = true;
+      }
 
       // El siguiente segmento parte desde el bloque recién colocado
       this.segmento = { origen: newCube, dirX, dirZ, contador: 0 };
@@ -603,6 +610,106 @@ export class BlockBuilderService {
   decrementBlockCount(): void { this.numBlocks--; }
 
   // ─── Eliminación de bloques ────────────────────────────────────────────────
+
+  // ─── Reconstrucción desde datos guardados ─────────────────────────────────
+
+  rebuildBlockFromData(data: any): THREE.Object3D | null {
+    if (!this.moldeBloque) return null;
+    const blockSize = data.blockSize || 'full';
+    const cube = this.cloneWall(blockSize);
+    cube.position.set(data.positionX, data.positionY, data.positionZ);
+    cube.rotation.set(data.rotationX, data.rotationY, data.rotationZ);
+    cube.scale.set(data.scaleX || 1, data.scaleY || 1, data.scaleZ || 1);
+    cube.userData['isModelElement'] = true;
+    cube.userData['typeMaterial'] = data.typeMaterial;
+    cube.userData['assetPath'] = data.assetPath || 'buildBlock';
+    cube.userData['blockSize'] = blockSize;
+    const alturaEntrepiso = this.floorManager.getFloorHeight();
+    const inferredFloorLevel = (data.floorLevel && data.floorLevel > 0)
+      ? data.floorLevel
+      : Math.floor(data.positionY / alturaEntrepiso) + 1;
+    cube.userData['floorLevel'] = inferredFloorLevel;
+    cube.userData['isStarterBlock'] = data.isStarterBlock || false;
+    return cube;
+  }
+
+  rebuildColumnFromData(data: any): THREE.Object3D | null {
+    const geo = new THREE.BoxGeometry(ANCHO, 10, ANCHO);
+    const mat = this.sceneService.getColumnMaterial();
+    const col = new THREE.Mesh(geo, mat);
+    col.name = 'columna';
+    col.position.set(data.positionX, data.positionY, data.positionZ);
+    col.rotation.set(data.rotationX, data.rotationY, data.rotationZ);
+    col.scale.set(data.scaleX || 1, data.scaleY || 1, data.scaleZ || 1);
+    col.userData['isModelElement'] = true;
+    col.userData['typeMaterial'] = data.typeMaterial;
+    col.userData['assetPath'] = data.assetPath || 'column';
+    col.userData['floorLevel'] = data.floorLevel || this.inferFloorLevel(data.positionY);
+    return col;
+  }
+
+  private inferFloorLevel(positionY: number): number {
+    const alturaEntrepiso = 10.4;
+    if (positionY <= alturaEntrepiso / 2) return 1;
+    return Math.floor(positionY / alturaEntrepiso) + 1;
+  }
+
+  rebuildDecorationFromData(data: any): void {
+    const modelType = data.typeMaterial as 'door' | 'window';
+    const modelPath = this.assetLoader.getDecorationPath(modelType);
+    this.assetLoader.loadDecorationModel(
+      modelType,
+      (decoration) => {
+        const dimensions = modelType === 'door' ? DOOR_DIMENSIONS : WINDOW_DIMENSIONS;
+        const box = new THREE.Box3().setFromObject(decoration);
+        const size = box.getSize(new THREE.Vector3());
+        decoration.scale.set(dimensions.width / size.x, dimensions.height / size.y, 1);
+        decoration.updateMatrixWorld(true);
+        const scaledBox = new THREE.Box3().setFromObject(decoration);
+        const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
+        decoration.position.sub(scaledCenter);
+        decoration.position.set(data.positionX, data.positionY, data.positionZ);
+        decoration.rotation.set(data.rotationX, data.rotationY, data.rotationZ);
+        decoration.userData['isModelElement'] = true;
+        decoration.userData['typeMaterial'] = data.typeMaterial;
+        decoration.userData['assetPath'] = data.assetPath;
+        decoration.userData['floorLevel'] = data.floorLevel || this.inferFloorLevel(data.positionY);
+        this.sceneService.add(decoration);
+      },
+      (error) => console.error('Error cargando decoración:', error)
+    );
+  }
+
+  loadModelFromData(materialsData: any[]): void {
+    this.numBlocks = 0;
+    this.numColumns = 0;
+    if (!materialsData || materialsData.length === 0) return;
+    materialsData.forEach(data => {
+      let object: THREE.Object3D | null = null;
+      if (data.typeMaterial === 'column') {
+        object = this.rebuildColumnFromData(data);
+      } else if (data.typeMaterial?.includes('block')) {
+        object = this.rebuildBlockFromData(data);
+      } else if (data.typeMaterial === 'door' || data.typeMaterial === 'window') {
+        this.rebuildDecorationFromData(data);
+        return;
+      }
+      if (object) {
+        this.sceneService.add(object);
+        if (data.typeMaterial === 'column') {
+          this.numColumns++;
+        } else {
+          this.numBlocks++;
+        }
+      }
+    });
+  }
+
+  resetBlockCount(): void {
+    this.numBlocks = 0;
+    this.numColumns = 0;
+    COLUMNATRASERA = false;
+  }
 
   /**
    * Elimina un bloque de la escena y ajusta los contadores y el segmento activo.

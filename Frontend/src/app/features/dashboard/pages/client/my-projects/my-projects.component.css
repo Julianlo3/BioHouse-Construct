@@ -271,6 +271,94 @@
   color: #ef4444;
   background: #fef2f2;
 }
+
+.btn-edit {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  color: #cbd5e1;
+  padding: 0.4rem;
+  border-radius: 0.4rem;
+  transition: color 0.2s, background 0.2s;
+  line-height: 1;
+}
+
+.btn-edit:hover {
+  color: #34a853;
+  background: #f0fdf4;
+}
+
+.form-group-modal {
+  margin-bottom: 1rem;
+}
+
+.form-group-modal label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.3rem;
+}
+
+.form-group-modal .modal-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+}
+
+.form-group-modal .modal-input:focus {
+  border-color: #34a853;
+}
+
+.form-group-modal select {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+  background: white;
+  color: #334155;
+}
+
+.form-group-modal select:focus {
+  border-color: #34a853;
+}
+
+.form-group-modal select:disabled {
+  background: #f8fafc;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.form-group-modal textarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.form-group-modal textarea:focus {
+  border-color: #34a853;
+}
+
+.modal-card .modal-header.edit-header {
+  background: linear-gradient(to right, #34a853, #4ade80);
+}
 /* MODAL ELIMINAR */
 .modal-overlay {
   position: fixed;

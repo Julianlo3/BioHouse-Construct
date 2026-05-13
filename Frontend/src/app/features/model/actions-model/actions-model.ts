@@ -1,14 +1,17 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CubeSelectionService } from '../../../services/cube-selection.service';
 import { Subscription } from 'rxjs';
 import { SceneService } from '../../../services/scene';
 import { BlockBuilderService } from '../../../services/block-builder';
 import { FloorManagerService, FloorData } from '../../../services/floor-manager';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ModelStateService } from '../../../services/ModelStateService';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-actions-model',
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './actions-model.html',
   styleUrl: './actions-model.css',
 })
@@ -25,6 +28,9 @@ export class ActionsModel implements OnInit, OnDestroy {
   floorArea: number = 0;
   isFloorModalOpen = false;
   isWallModalOpen = false;
+  isSaveModalOpen = false;
+  saveTitle: string = '';
+  saveDescription: string = '';
 
   // ─── Estado de pisos ─────────────────────────────────────────────────────
   floors: FloorData[] = [];
@@ -34,9 +40,15 @@ export class ActionsModel implements OnInit, OnDestroy {
   private subscription: Subscription = new Subscription();
 
 
-  constructor(private cubeSelectionService: CubeSelectionService, private sceneService: SceneService,
-              private blockBuilderService: BlockBuilderService,
-              private floorManagerService: FloorManagerService) {}
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private cubeSelectionService: CubeSelectionService,
+    private sceneService: SceneService,
+    private blockBuilderService: BlockBuilderService,
+    private floorManagerService: FloorManagerService,
+    private modelStateService: ModelStateService,
+    private authService: AuthService
+  ) {}
 
 
   ngOnInit(): void {
@@ -91,12 +103,10 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.cubeSelectionService.setBlockSize(size);
 
     if (isCurrentlyActive && this.currentBlockSize === size) {
-      // Desactivar raycaster solo si se vuelve a clickear la misma opción
       this.cubeSelectionService.setRaycasterActive(false);
       document.body.classList.remove('mouse-red-cursor');
       this.isBlockSubMenuOpen = false;
     } else {
-      // Activar raycaster
       if (!isCurrentlyActive) {
         this.cubeSelectionService.requestSelectCube();
       }
@@ -122,19 +132,19 @@ export class ActionsModel implements OnInit, OnDestroy {
     return this.blockBuilderService.getColumnCount();
   }
 
-  // Construir muro
   buildWall() {
     this.isWallModalOpen = true;
   }
 
-  // Confirmación para construir muro
   confirmBuildWall() {
     this.cubeSelectionService.requestConstruirMuro();
+    this.buildFloor();
     this.isWallModalOpen = false;
   }
 
   buildFloor() {
     this.floorArea = this.blockBuilderService.buildGroundFloor();
+    this.floorManagerService.setFloorArea(this.activeFloorLevel, this.floorArea);
   }
 
   openAddFloorModal() {
@@ -145,12 +155,9 @@ export class ActionsModel implements OnInit, OnDestroy {
     }
   }
 
-  // Nueva función para confirmar la acción
   confirmAddFloor() {
-    this.addFloor(); // Ejecuta la lógica existente de agregar piso
+    this.addFloor();
     this.isFloorModalOpen = false;
-    // Opcional: También podrías llamar a buildFloor() aquí si deseas 
-    // que se calcule el área inmediatamente.
   }
 
   // ─── Gestión de pisos ────────────────────────────────────────────────────
@@ -184,16 +191,13 @@ export class ActionsModel implements OnInit, OnDestroy {
     const isCurrentlyActive = this.cubeSelectionService.isDecorationActive();
 
     if (isCurrentlyActive) {
-      // Desactivar decoraciones
       this.cubeSelectionService.setDecorationActive(false);
       document.body.classList.remove('mouse-red-cursor');
       this.isDecorationSubMenuOpen = false;
     } else {
-      // Activar raycaster si estaba desactivado
       if (!this.cubeSelectionService.isRaycasterActive()) {
         this.cubeSelectionService.setRaycasterActive(true);
       }
-      // Activar decoraciones con el tipo especificado
       this.cubeSelectionService.requestAddDecoration(decorationType);
       document.body.classList.add('mouse-red-cursor');
       this.isDecorationSubMenuOpen = false;
@@ -205,6 +209,22 @@ export class ActionsModel implements OnInit, OnDestroy {
     const value = parseFloat(input.value);
     this.opacity = value;
     this.cubeSelectionService.setOpacity(value);
+  }
+
+  // ─── Área ────────────────────────────────────────────────────────────────
+
+  getActiveFloorArea(): number {
+    const floor = this.floors.find(f => f.level === this.activeFloorLevel);
+    return floor ? floor.area : 0;
+  }
+
+  getTotalArea(): number {
+    return this.floors.reduce((sum, floor) => sum + (floor.area || 0), 0);
+  }
+
+  calculateArea(): void {
+    this.floorArea = this.blockBuilderService.buildGroundFloor();
+    this.floorManagerService.setFloorArea(this.activeFloorLevel, this.floorArea);
   }
 
   getMessage(): string {
@@ -226,9 +246,32 @@ export class ActionsModel implements OnInit, OnDestroy {
     document.body.classList.remove('mouse-red-cursor');
   }
 
+  // ─── Guardado ────────────────────────────────────────────────────────────
+
   saveModel() {
-    this.cubeSelectionService.requestSaveModel();
-    window.alert('Modelo guardado');
+    const model = this.modelStateService.getCurrentModel();
+    this.saveTitle = model.title || '';
+    this.saveDescription = model.description || '';
+    this.isSaveModalOpen = true;
   }
 
+  confirmSaveModel() {
+    if (!this.saveTitle.trim()) {
+      window.alert('Por favor ingresa un título para el modelo');
+      return;
+    }
+
+    const user = this.authService.getUser();
+    const ownerRequest = user
+      ? { id: user.id, username: user.nombre || user.email, email: user.email }
+      : { id: 1, username: 'admin', email: 'admin@biohouse.co' };
+
+    this.modelStateService.updateBasicInfo(this.saveTitle, this.saveDescription, ownerRequest);
+    this.cubeSelectionService.requestSaveModel();
+    this.isSaveModalOpen = false;
+  }
+
+  cancelSaveModel() {
+    this.isSaveModalOpen = false;
+  }
 }

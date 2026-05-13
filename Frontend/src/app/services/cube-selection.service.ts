@@ -29,6 +29,9 @@ export class CubeSelectionService {
   private saveModel = new Subject<void>();
   saveModel$ = this.saveModel.asObservable();
 
+  private loadModel = new Subject<any>();
+  loadModel$ = this.loadModel.asObservable();
+
   private addFloorSubject = new Subject<void>();
   addFloor$ = this.addFloorSubject.asObservable();
 
@@ -81,6 +84,10 @@ export class CubeSelectionService {
 
   requestAddFloor(): void {
     this.addFloorSubject.next();
+  }
+
+  requestLoadModel(modelData: any): void {
+    this.loadModel.next(modelData);
   }
 
   setFloorLevel(level: number): void {

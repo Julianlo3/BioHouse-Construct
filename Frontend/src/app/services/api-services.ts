@@ -3,13 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 // Importación de las interfaces proporcionadas
-import { 
-  Model3DResponse, 
-  Model3DResponseUnique, 
-  Model3DRequest, 
+import {
+  Model3DResponse,
+  Model3DResponseUnique,
+  Model3DRequest,
   UserRequest,
   MaterialsResponse
-} from '../features/model/DTO/dto'; 
+} from '../features/model/DTO/dto';
 
 @Injectable({
   providedIn: 'root'
@@ -17,7 +17,7 @@ import {
 export class Model3dService {
 
   // URL base apuntando a tu controlador de Spring Boot
-  private readonly API_URL = 'http://localhost:8080/api/models';
+  private readonly API_URL = 'http://localhost:8081/api/v1/models';
 
   constructor(private http: HttpClient) { }
 
@@ -27,7 +27,6 @@ export class Model3dService {
    */
   saveModel(model: Model3DResponse): Observable<Model3DResponse> {
     return this.http.post<Model3DResponse>(`${this.API_URL}/save`, model);
-    console.log('Modelo para guardar');
   }
 
   /**

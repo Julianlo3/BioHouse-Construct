@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { CommonModule } from '@angular/common';
 import { ActionsModel } from '../actions-model/actions-model';
 import { CubeSelectionService } from '../../../services/cube-selection.service';
+import { DeleteService } from '../../../services/delete-service';
 import { Subscription } from 'rxjs';
 
 // Servicios temáticos
@@ -42,6 +43,7 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   constructor(
     private cdr: ChangeDetectorRef,
     private cubeSelectionService: CubeSelectionService,
+    private deleteService: DeleteService,
     private sceneService: SceneService,
     private blockBuilder: BlockBuilderService,
     private selectionService: SelectionService,
@@ -207,6 +209,14 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
       return;
     }
 
+      if (this.deleteService.isRemoveActive()) {
+    const decorationHit = this.selectionService.findDecorationIntersection(intersects);
+    if (decorationHit) {
+      const decorationRoot = this.selectionService.getDecorationRoot(decorationHit.object);
+      this.deleteService.notifyElementSelected(decorationRoot);
+      return;
+    }
+  }
     const cubeHit = this.selectionService.findIntersectionByUserData(
       intersects,
       'isMuro',
@@ -220,13 +230,14 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
       const selectedGroup = this.selectionService.getRootGroup(
         cubeHit.object
       );
-      this.selectionService.selectCube(selectedGroup);
 
-      // Si estamos en modo eliminar decoración y se seleccionó una decoración, mostrar modal
-      if (this.cubeSelectionService.isDecorationRemoveActive() && 
-          (selectedGroup.userData['typeMaterial'] === 'door' || selectedGroup.userData['typeMaterial'] === 'window')) {
-        this.cubeSelectionService.emitShowRemoveDecorationModal(selectedGroup);
+      // Si estamos en modo de eliminación, notificar al DeleteService
+      if (this.deleteService.isRemoveActive()) {
+        this.deleteService.notifyElementSelected(selectedGroup);
+        return;
       }
+
+      this.selectionService.selectCube(selectedGroup);
 
       if (this.decorationService.isAddingDecorationMode()) {
         this.decorationService.updateDecorationTarget(selectedGroup);

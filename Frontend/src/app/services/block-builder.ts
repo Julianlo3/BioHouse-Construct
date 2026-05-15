@@ -608,6 +608,7 @@ export class BlockBuilderService {
   getBlockHeight(): number { return this.alturaBloque; }
   getBlockMold(): THREE.Object3D | null { return this.moldeBloque; }
   decrementBlockCount(): void { this.numBlocks--; }
+  incrementBlockCount(): void { this.numBlocks++; }
 
 
 

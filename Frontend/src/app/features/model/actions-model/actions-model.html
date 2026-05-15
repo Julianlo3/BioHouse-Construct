@@ -34,7 +34,6 @@
         <ul class="decoration-submenu" [class.open]="isDecorationSubMenuOpen">
           <li><button class="decoration-button" (click)="onAddDecoration('door')">Puerta</button></li>
           <li><button class="decoration-button" (click)="onAddDecoration('window')">Ventana</button></li>
-          <li><button class="decoration-button" id="delete-decoration" (click)="openRemoveDecorationModal()">Eliminar</button></li>
         </ul>
       </div>
 
@@ -94,6 +93,11 @@
         <p>Área total: {{ getTotalArea() | number:'1.0-2' }} m²</p>
       </div>
     </div>
+    <div id="deleteMode">
+      <button (click)="onDeleteMode()" class="delete-btn" [class.active]="isDeleteModeActive">
+        <img src="/assets/IconDelete.svg" alt="delete">
+      </button>
+    </div>
   </div>
 </div>
 
@@ -128,19 +132,19 @@
   </div>
 </div>
 
-<div class="confirm-modal-overlay" *ngIf="isDecorationRemoveActive">
+<div class="confirm-modal-overlay" *ngIf="isDeleteModalOpen">
   <div class="confirm-modal">
-    <h3>Eliminar Decoración</h3>
-    <p class="modal-desc">¿Deseas eliminar la decoración seleccionada?</p>
+    <h3>Confirmar Eliminación</h3>
+    <p class="modal-desc">¿Deseas eliminar el elemento seleccionado?</p>
     <div class="modal-actions">
-      <button class="btn-confirm" (click)="confirmRemoveDecoration()">Eliminar</button>
-      <button class="btn-cancel" (click)="cancelRemoveDecoration()">Cancelar</button>
+      <button class="btn-confirm" (click)="confirmDelete()">Eliminar</button>
+      <button class="btn-cancel" (click)="cancelDelete()">Cancelar</button>
     </div>
   </div>
 </div>
 
 <div id="tutorials">
-  <div id="messageBox" [class.show]="isAddBrickActive || isDecorationsActive || isDecorationRemoveActive">
+  <div id="messageBox" [class.show]="isAddBrickActive || isDecorationsActive || isDeleteModeActive">
     {{ getMessage() }}
   </div>
 </div>

@@ -274,4 +274,19 @@ export class ActionsModel implements OnInit, OnDestroy {
   cancelSaveModel() {
     this.isSaveModalOpen = false;
   }
+
+    generateReport(){
+    let floors;
+    floors =  this.floorManagerService.getFloors();
+    console.log("Calculando el precio para pisos #" + floors.length);
+    let area: number = 0;
+    for (let index = 0; index < floors.length; index++) {
+      console.log("Area piso# " + floors[index].area);
+      area += floors[index].area;
+    }
+    console.log("Area total " + area)
+    console.log("Enviando area al back");
+  }
+
+  
 }

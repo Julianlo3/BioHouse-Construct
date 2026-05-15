@@ -3,6 +3,7 @@ import { CubeSelectionService } from '../../../services/cube-selection.service';
 import { Subscription } from 'rxjs';
 import { SceneService } from '../../../services/scene';
 import { BlockBuilderService } from '../../../services/block-builder';
+import { SelectionService } from '../../../services/selection';
 import { FloorManagerService, FloorData } from '../../../services/floor-manager';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -23,6 +24,8 @@ export class ActionsModel implements OnInit, OnDestroy {
   isWallActive = false;
   isDecorationsActive = false;
   isDecorationSubMenuOpen = false;
+  isDecorationRemoveActive = false;
+  selectedDecorationForRemoval: any = null;
   opacity = 1.0;
   guiasActivas: boolean = false;
   floorArea: number = 0;
@@ -45,6 +48,7 @@ export class ActionsModel implements OnInit, OnDestroy {
     private cubeSelectionService: CubeSelectionService,
     private sceneService: SceneService,
     private blockBuilderService: BlockBuilderService,
+    private selectionService: SelectionService,
     private floorManagerService: FloorManagerService,
     private modelStateService: ModelStateService,
     private authService: AuthService
@@ -81,6 +85,15 @@ export class ActionsModel implements OnInit, OnDestroy {
       this.floorManagerService.activeFloor$.subscribe(level => {
         this.activeFloorLevel = level;
         this.floorOpacity = this.floorManagerService.getFloorOpacity(level);
+      })
+    );
+    this.subscription.add(
+      this.cubeSelectionService.showRemoveDecorationModal$.subscribe(decoration => {
+        if (decoration) {
+          this.selectedDecorationForRemoval = decoration;
+          this.isDecorationRemoveActive = true;
+          this.cdr.detectChanges();
+        }
       })
     );
   }
@@ -187,6 +200,24 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.isDecorationSubMenuOpen = !this.isDecorationSubMenuOpen;
   }
 
+  // ─── Decoraciones ────────────────────────────────────────────────────────
+
+  openRemoveDecorationModal(){
+    // Obtener la decoración seleccionada
+    const selectedDecoration = this.selectionService.getSelectedCube();
+    
+    // Validar que esté seleccionada una decoración
+    if (!selectedDecoration || !(selectedDecoration.userData['typeMaterial'] === 'door' || selectedDecoration.userData['typeMaterial'] === 'window')) {
+      window.alert('Por favor, selecciona una decoración (puerta o ventana) para eliminar.');
+      return;
+    }
+
+    // Guardar la decoración y abrir el modal
+    this.selectedDecorationForRemoval = selectedDecoration;
+    this.isDecorationRemoveActive = true;
+    this.isDecorationSubMenuOpen = false;
+    this.cdr.detectChanges();
+  }
   onAddDecoration(decorationType: string) {
     const isCurrentlyActive = this.cubeSelectionService.isDecorationActive();
 
@@ -202,6 +233,45 @@ export class ActionsModel implements OnInit, OnDestroy {
       document.body.classList.add('mouse-red-cursor');
       this.isDecorationSubMenuOpen = false;
     }
+  }
+
+  onRemoveDecoration() {
+    const isRaycasterActive = this.cubeSelectionService.isRaycasterActive();
+
+    if (isRaycasterActive) {
+      // Ya está activo para eliminar, desactivar
+      this.cubeSelectionService.setRaycasterActive(false);
+      document.body.classList.remove('mouse-red-cursor');
+      this.isDecorationSubMenuOpen = false;
+    } else {
+      // Activar raycaster para seleccionar decoración
+      this.cubeSelectionService.setRaycasterActive(true);
+      this.cubeSelectionService.setDecorationRemoveActive(true);
+      document.body.classList.add('mouse-red-cursor');
+      this.isDecorationSubMenuOpen = false;
+    }
+  }
+
+  confirmRemoveDecoration() {
+    if (this.selectedDecorationForRemoval) {
+      // Eliminar la decoración de la escena
+      this.sceneService.remove(this.selectedDecorationForRemoval);
+      
+      // Cerrar modal y limpiar estado
+      this.selectedDecorationForRemoval = null;
+      this.isDecorationRemoveActive = false;
+      document.body.classList.remove('mouse-red-cursor');
+      this.cubeSelectionService.setRaycasterActive(false);
+      
+      window.alert('Decoración eliminada correctamente.');
+      this.cdr.detectChanges();
+    }
+  }
+
+  cancelRemoveDecoration() {
+    this.selectedDecorationForRemoval = null;
+    this.isDecorationRemoveActive = false;
+    this.cdr.detectChanges();
   }
 
   onOpacityChange(event: Event) {
@@ -230,6 +300,9 @@ export class ActionsModel implements OnInit, OnDestroy {
   getMessage(): string {
     if (this.isDecorationsActive) {
       return 'Haz doble clic para seleccionar la posición del elemento. Utiliza la tecla Q para rotar y W (adelante), A (izquierda), S (atrás), D (derecha) para posicionar el elemento. ESC para cancelar.';
+    }
+    if(this.isDecorationRemoveActive){
+      return "Haz click en la decoración que deseas eliminar"
     }
     if (this.isAddBrickActive) {
       return 'Haz doble clic para seleccionar un ladrillo y utilizar los botones de acción. Haz clic derecho para eliminar un ladrillo.';

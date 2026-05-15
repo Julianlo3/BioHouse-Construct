@@ -26,6 +26,15 @@ export class CubeSelectionService {
   private addDecoration = new Subject<string>();
   addDecoration$ = this.addDecoration.asObservable();
 
+  private removeDecoration = new Subject<void>();
+  removeDecoration$ = this.removeDecoration.asObservable();
+
+  private showRemoveDecorationModal = new Subject<any>();
+  showRemoveDecorationModal$ = this.showRemoveDecorationModal.asObservable();
+
+  private decorationRemoveActiveSubject = new BehaviorSubject<boolean>(false);
+  decorationRemoveActive$ = this.decorationRemoveActiveSubject.asObservable();
+
   private saveModel = new Subject<void>();
   saveModel$ = this.saveModel.asObservable();
 
@@ -70,6 +79,22 @@ export class CubeSelectionService {
     this.addDecoration.next(decorationType);
   }
 
+  requestRemoveDecoration(): void {
+    this.removeDecoration.next();
+  }
+
+  emitShowRemoveDecorationModal(decoration: any): void {
+    this.showRemoveDecorationModal.next(decoration);
+  }
+
+  setDecorationRemoveActive(active: boolean): void {
+    this.decorationRemoveActiveSubject.next(active);
+  }
+
+  isDecorationRemoveActive(): boolean {
+    return this.decorationRemoveActiveSubject.value;
+  }
+
   setBlockSize(size: 'full' | 'half'): void {
     this.blockSizeSubject.next(size);
   }
@@ -97,4 +122,4 @@ export class CubeSelectionService {
   getFloorLevel(): number {
     return this.floorLevelSubject.value;
   }
-}
+}

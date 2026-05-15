@@ -20,6 +20,7 @@ const WINDOW_DIMENSIONS = {
 })
 export class DecorationService {
   private isAddingDecoration: boolean = false;
+  private isRemovingDecoration: boolean = false;
   private selectionMesh: THREE.Mesh | null = null;
   private decorationTargetPosition: THREE.Vector3 | null = null;
   private numRotation: number = 0;
@@ -43,7 +44,7 @@ export class DecorationService {
 
     // Solo se permie iniciar decoraciona bloque completo
 
-    if (selectedCube?.userData['blockSize'] === 'half') {
+    if (selectedCube?.userData['typeMaterial'] === 'block-half') {
       alert('Solo se puede agregar decoración a bloques completos. Por favor, selecciona un bloque completo.');
       this.isAddingDecoration = false;
       return;
@@ -236,6 +237,53 @@ export class DecorationService {
       window.removeEventListener('keydown', this.decorationKeyListener);
     }
   }
+
+  /**
+   * Iniciar el modo de eliminación de decoraciones.
+   */
+  startRemovingDecoration(
+    selectedDecoration: THREE.Object3D | null,
+    controls: OrbitControls): void {
+    this.isRemovingDecoration = true;
+    if(!(selectedDecoration?.userData['typeMaterial'] === 'door' || selectedDecoration?.userData['typeMaterial'] === 'window')) {
+      alert('Por favor, selecciona una decoración (puerta o ventana) para eliminar.');
+      this.isRemovingDecoration = false;
+      return;
+    }
+  }
+
+  /**
+   * Elimina una decoración de la escena
+   * Almacena la posición de la decoración en tres constantes antes de eliminarla
+   */
+  deleteDecoration(decoration: THREE.Object3D): void {
+    // Guardar la posición de la decoración en tres constantes
+    const posX = decoration.position.x;
+    const posY = decoration.position.y;
+    const posZ = decoration.position.z;
+
+    console.log(`Decoración eliminada en posición: X=${posX}, Y=${posY}, Z=${posZ}`);
+
+    // Eliminar la decoración de la escena
+    this.sceneService.remove(decoration);
+
+    // Restaurar bloques que podrían haber sido reemplazados por la decoración
+    if (decoration.userData['replacedBlocks']) {
+      decoration.userData['replacedBlocks'].forEach((block: THREE.Object3D) => {
+        this.sceneService.add(block);
+      });
+    }
+
+    this.isRemovingDecoration = false;
+  }
+
+  /**
+   * Obtiene si se está en modo de eliminación de decoraciones
+   */
+  isRemovingDecorationMode(): boolean {
+    return this.isRemovingDecoration;
+  }
+
 
   /**
    * Obtiene si se está agregando una decoración

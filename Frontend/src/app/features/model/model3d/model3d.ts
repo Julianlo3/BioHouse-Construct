@@ -222,6 +222,12 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
       );
       this.selectionService.selectCube(selectedGroup);
 
+      // Si estamos en modo eliminar decoración y se seleccionó una decoración, mostrar modal
+      if (this.cubeSelectionService.isDecorationRemoveActive() && 
+          (selectedGroup.userData['typeMaterial'] === 'door' || selectedGroup.userData['typeMaterial'] === 'window')) {
+        this.cubeSelectionService.emitShowRemoveDecorationModal(selectedGroup);
+      }
+
       if (this.decorationService.isAddingDecorationMode()) {
         this.decorationService.updateDecorationTarget(selectedGroup);
       } else {

@@ -6,6 +6,9 @@ import { Model3dService } from '../../../../../services/api-services';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { Model3DResponseUnique } from '../../../../model/DTO/dto';
 import colombiaRaw from '../../../../../assets/colombia.json';
+import { PdfService } from '../../../../../core/services/pdf.service';
+
+
 
 @Component({
   selector: 'app-my-projects',
@@ -17,7 +20,8 @@ export class MyProjectsComponent implements OnInit {
   constructor(
     private router: Router,
     private model3dService: Model3dService,
-    private authService: AuthService
+    private authService: AuthService,
+    private pdfService: PdfService
   ) {}
 
   ngOnInit(): void {
@@ -172,6 +176,18 @@ export class MyProjectsComponent implements OnInit {
         error: (_err: any) => console.error('Error deleting project')
       });
     }
+  }
+
+  exportToPDF(project: Model3DResponseUnique): void {
+    const mappedData = {
+      name: project.title || 'Proyecto sin nombre',
+      date: new Date().toLocaleDateString(),
+      status: 'Guardado',
+      area: 0,
+      floors: 0,
+      price: 0
+    };
+    this.pdfService.exportToPDF(mappedData, 'Proyecto');
   }
 
 }

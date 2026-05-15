@@ -65,6 +65,6 @@ export class Model3dService {
 
     // enviar area al back 
   generateReport(request: ReportRequest): Observable<void>{
-    return this.http.post<void>(`${this.API_URL}/report`, { body: request });
+    return this.http.post<void>(`${this.API_URL}/report`,  request );
   }
 }

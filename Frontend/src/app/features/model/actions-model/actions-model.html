@@ -2,8 +2,12 @@
   <nav class="center-nav">
     <div class="button-group">
       <div class="has-submenu">
-        <button class="action-button main-dark" [class.active]="isAddBrickActive" (click)="toggleBlockSubMenu()">
-          <img src="/assets/brick-Icon.svg" alt="ladrillo">
+        <button
+          class="action-button main-dark"
+          [class.active]="isAddBrickActive"
+          (click)="toggleBlockSubMenu()"
+        >
+          <img src="/assets/brick-Icon.svg" alt="ladrillo" />
         </button>
         <ul class="decoration-submenu" [class.open]="isBlockSubMenuOpen">
           <li><button class="decoration-button" (click)="onAddBrick('full')">Completo</button></li>
@@ -11,35 +15,50 @@
         </ul>
       </div>
 
-      <img class="separator" src="/assets/next-Icon.svg" alt="next">
+      <img class="separator" src="/assets/next-Icon.svg" alt="next" />
 
       <button class="action-button main-dark" [class.active]="isWallActive" (click)="buildWall()">
-        <img src="/assets/wall-Icon.svg" alt="muro">
+        <img src="/assets/wall-Icon.svg" alt="muro" />
       </button>
 
-      <img class="separator" src="/assets/next-Icon.svg" alt="next">
+      <img class="separator" src="/assets/next-Icon.svg" alt="next" />
 
       <div class="has-submenu">
-        <button class="action-button main-dark" [class.active]="isDecorationsActive" (click)="toggleDecorationSubMenu()">
-          <img src="/assets/door-Icon.svg" alt="puerta">
+        <button
+          class="action-button main-dark"
+          [class.active]="isDecorationsActive"
+          (click)="toggleDecorationSubMenu()"
+        >
+          <img src="/assets/door-Icon.svg" alt="puerta" />
         </button>
         <ul class="decoration-submenu" [class.open]="isDecorationSubMenuOpen">
-          <li><button class="decoration-button" (click)="onAddDecoration('door')">Puerta</button></li>
-          <li><button class="decoration-button" (click)="onAddDecoration('window')">Ventana</button></li>
+          <li>
+            <button class="decoration-button" (click)="onAddDecoration('door')">Puerta</button>
+          </li>
+          <li>
+            <button class="decoration-button" (click)="onAddDecoration('window')">Ventana</button>
+          </li>
         </ul>
       </div>
 
-      <img class="separator" src="/assets/next-Icon.svg" alt="next">
+      <img class="separator" src="/assets/next-Icon.svg" alt="next" />
 
       <button class="action-button main-dark" (click)="openAddFloorModal()">
-        <img src="/assets/floor-Icon.svg" alt="piso">
+        <img src="/assets/floor-Icon.svg" alt="piso" />
       </button>
 
-      <img class="separator" src="/assets/next-Icon.svg" alt="next">
+      <img class="separator" src="/assets/next-Icon.svg" alt="next" />
 
       <button class="action-button main-dark" (click)="saveModel()">
-        <img src="/assets/house-Icon.svg" alt="casa">
+        <img src="/assets/house-Icon.svg" alt="casa" />
       </button>
+
+      <img class="separator" src="/assets/next-Icon.svg" alt="next" />
+
+      <button class="action-button main-dark" (click)="generateReport()">
+        <img src="/assets/report-text.svg" alt="Reporte" />
+      </button>
+
     </div>
   </nav>
 

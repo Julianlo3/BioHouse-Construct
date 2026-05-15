@@ -176,10 +176,13 @@ export class FloorManagerService {
     // donde el bloque del nuevo piso se apoya sin hueco ni solapamiento.
     slab.position.set((minX + maxX) / 2, baseY - 0.15, (minZ + maxZ) / 2);
     slab.receiveShadow = true;
-    slab.name = `suelo_piso_${Math.round(baseY / this.alturaEntrepiso) + 1}`;
+    
+    const floorLevel = Math.round(baseY / this.alturaEntrepiso) + 1;
+    // Se nombra techo_piso_X (donde X es el piso inferior) para evitar que buildGroundFloor lo elimine
+    slab.name = `techo_piso_${floorLevel - 1}`;
     slab.userData['isModelElement'] = true;
     slab.userData['typeMaterial'] = 'floor-slab';
-    slab.userData['floorLevel'] = Math.round(baseY / this.alturaEntrepiso) + 1;
+    slab.userData['floorLevel'] = floorLevel;
 
     this.sceneService.add(slab);
     return slab;

@@ -271,6 +271,7 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.isSaveModalOpen = false;
   }
 
+
   cancelSaveModel() {
     this.isSaveModalOpen = false;
   }
@@ -285,7 +286,6 @@ export class ActionsModel implements OnInit, OnDestroy {
       area += floors[index].area;
     }
     console.log("Area total " + area)
-    console.log("Enviando area al back");
   }
 
   

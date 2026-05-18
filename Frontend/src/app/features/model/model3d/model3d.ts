@@ -58,16 +58,9 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   private subscription: Subscription = new Subscription();
 
   // ─── Propiedades públicas para el template ───────────────────────────────
-  activeButtons: Array<{
-    label: string;
-    obj: string;
-    screenX: number;
-    screenY: number;
-    offsetX: number;
-    offsetZ: number;
-    rotateY: boolean;
-    visible: boolean;
-  }> = [];
+ get activeButtons() {
+  return this.overlayService.getActiveButtons();
+  }
 
   // ─── Menú contextual (clic derecho) ───────────────────────────
   showContextMenu = false;
@@ -307,7 +300,6 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     if (this.selectionService.getSelectedCube() === blockToDelete) {
       this.selectionService.deselectCube();
       this.overlayService.clearButtons();
-      this.activeButtons = [];
     }
 
     this.blockBuilder.deleteBlock(blockToDelete);
@@ -377,7 +369,6 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   private updateButtonPosition(): void {
     const selectedCube = this.selectionService.getSelectedCube();
     this.overlayService.updateButtonPosition(selectedCube);
-    this.activeButtons = this.overlayService.getActiveButtons();
   }
 
   /**

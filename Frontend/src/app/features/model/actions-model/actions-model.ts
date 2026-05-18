@@ -10,6 +10,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ModelStateService } from '../../../services/ModelStateService';
 import { AuthService } from '../../../core/services/auth.service';
+import { OverlayService } from '../../../services/overlay';
 
 @Component({
   selector: 'app-actions-model',
@@ -54,7 +55,8 @@ export class ActionsModel implements OnInit, OnDestroy {
     private selectionService: SelectionService,
     private floorManagerService: FloorManagerService,
     private modelStateService: ModelStateService,
-    private authService: AuthService
+    private authService: AuthService,
+    private overlayService: OverlayService
   ) {}
 
 
@@ -130,6 +132,10 @@ export class ActionsModel implements OnInit, OnDestroy {
       document.body.classList.remove('mouse-red-cursor');
       this.isBlockSubMenuOpen = false;
     } else {
+      // Deactivate other modes before activating brick mode
+      this.deactivateDecorationMode();
+      this.deactivateDeleteMode();
+      
       if (!isCurrentlyActive) {
         this.cubeSelectionService.requestSelectCube();
       }
@@ -156,6 +162,9 @@ export class ActionsModel implements OnInit, OnDestroy {
   }
 
   buildWall() {
+    this.deactivateBlockMode();
+    this.deactivateDecorationMode();
+    this.deactivateDeleteMode()
     this.isWallModalOpen = true;
   }
 
@@ -171,6 +180,9 @@ export class ActionsModel implements OnInit, OnDestroy {
   }
 
   openAddFloorModal() {
+    this.deactivateBlockMode();
+    this.deactivateDecorationMode();
+    this.deactivateDeleteMode();
     if (this.canAddFloor()) {
       this.isFloorModalOpen = true;
     } else {
@@ -221,6 +233,10 @@ export class ActionsModel implements OnInit, OnDestroy {
       document.body.classList.remove('mouse-red-cursor');
       this.isDecorationSubMenuOpen = false;
     } else {
+      // Deactivate other modes before activating decoration mode
+      this.deactivateBlockMode();
+      this.deactivateDeleteMode();
+      
       if (!this.cubeSelectionService.isRaycasterActive()) {
         this.cubeSelectionService.setRaycasterActive(true);
       }
@@ -241,6 +257,10 @@ export class ActionsModel implements OnInit, OnDestroy {
       this.isDeleteModeActive = false;
       document.body.classList.remove('mouse-red-cursor');
     } else {
+      // Deactivate other modes before activating delete mode
+      this.deactivateBlockMode();
+      this.deactivateDecorationMode();
+      
       // Activar modo de eliminación
       this.deleteService.startRemove();
       this.cubeSelectionService.setRaycasterActive(true);
@@ -331,9 +351,52 @@ export class ActionsModel implements OnInit, OnDestroy {
     document.body.classList.remove('mouse-red-cursor');
   }
 
+  /**
+   * Deactivates block/brick adding mode
+   */
+private deactivateBlockMode(): void {
+  if (this.isAddBrickActive) {
+    this.cubeSelectionService.setRaycasterActive(false);
+    this.selectionService.deselectCube();  
+    this.overlayService.clearButtons();     
+    document.body.classList.remove('mouse-red-cursor');
+    this.isBlockSubMenuOpen = false;
+  }
+}
+
+  /**
+   * Deactivates decoration adding mode
+   */
+private deactivateDecorationMode(): void {
+  if (this.isDecorationsActive) {
+    this.cubeSelectionService.setDecorationActive(false);
+    this.selectionService.deselectCube();   
+    this.overlayService.clearButtons();
+    document.body.classList.remove('mouse-red-cursor');
+    this.isDecorationSubMenuOpen = false;
+  }
+}
+
+  /**
+   * Deactivates delete mode
+   */
+private deactivateDeleteMode(): void {
+  if (this.isDeleteModeActive) {
+    this.deleteService.cancelRemove();
+    this.cubeSelectionService.setRaycasterActive(false);
+    this.selectionService.deselectCube();   
+    this.overlayService.clearButtons();     
+    document.body.classList.remove('mouse-red-cursor');
+    this.isDeleteModeActive = false;
+  }
+}
+
   // ─── Guardado ────────────────────────────────────────────────────────────
 
   saveModel() {
+      this.deactivateBlockMode();
+  this.deactivateDecorationMode();
+  this.deactivateDeleteMode();
     const model = this.modelStateService.getCurrentModel();
     this.saveTitle = model.title || '';
     this.saveDescription = model.description || '';
@@ -362,6 +425,9 @@ export class ActionsModel implements OnInit, OnDestroy {
   }
 
     generateReport(){
+        this.deactivateBlockMode();
+  this.deactivateDecorationMode();
+  this.deactivateDeleteMode();
     let floors;
     floors =  this.floorManagerService.getFloors();
     console.log("Calculando el precio para pisos #" + floors.length);

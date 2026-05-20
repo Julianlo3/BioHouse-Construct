@@ -10,6 +10,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ModelStateService } from '../../../services/ModelStateService';
 import { AuthService } from '../../../core/services/auth.service';
+import { ReportServiceService } from '../../../services/report-service.service';
+import { ReportRequest } from '../DTO/ReportRequest'
 import { OverlayService } from '../../../services/overlay';
 
 @Component({
@@ -38,6 +40,7 @@ export class ActionsModel implements OnInit, OnDestroy {
   saveTitle: string = '';
   saveDescription: string = '';
 
+
   // ─── Estado de pisos ─────────────────────────────────────────────────────
   floors: FloorData[] = [];
   activeFloorLevel: number = 1;
@@ -56,8 +59,9 @@ export class ActionsModel implements OnInit, OnDestroy {
     private floorManagerService: FloorManagerService,
     private modelStateService: ModelStateService,
     private authService: AuthService,
+    private reportService: ReportServiceService,
     private overlayService: OverlayService
-  ) {}
+  ) { }
 
 
   ngOnInit(): void {
@@ -429,15 +433,32 @@ private deactivateDeleteMode(): void {
   this.deactivateDecorationMode();
   this.deactivateDeleteMode();
     let floors;
-    floors =  this.floorManagerService.getFloors();
+    floors = this.floorManagerService.getFloors();
     console.log("Calculando el precio para pisos #" + floors.length);
     let area: number = 0;
     for (let index = 0; index < floors.length; index++) {
       console.log("Area piso# " + floors[index].area);
       area += floors[index].area;
     }
-    console.log("Area total " + area)
+    console.log("Area total " + area);
+    let report: ReportRequest = {
+      id: 1,
+      numFloors: floors.length,
+      areaTotal: area
+    }
+
+    console.log("Enviando datos" + report.id + report.numFloors + report.areaTotal );
+
+    this.reportService.generateReport(report)?.subscribe({
+      next: (response) => {
+        console.log("¡El reporte se envió con éxito al backend!", response);
+      },
+      error: (error) => {
+        console.error("Hubo un error enviando el reporte al backend", error);
+    
+      }
+    });
   }
 
-  
+
 }

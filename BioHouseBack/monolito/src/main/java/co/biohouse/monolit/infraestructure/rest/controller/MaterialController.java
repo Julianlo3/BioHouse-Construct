@@ -2,6 +2,7 @@ package co.biohouse.monolit.infraestructure.rest.controller;
 
 import co.biohouse.monolit.aplication.ports.In.MaterialServicePort;
 import co.biohouse.monolit.infraestructure.rest.dto.MaterialPriceDTO;
+import co.biohouse.monolit.infraestructure.rest.dto.MaterialPriceDTOResponse;
 import co.biohouse.monolit.infraestructure.rest.mapper.MaterialPriceDtoMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -20,25 +21,30 @@ public class MaterialController {
     private final MaterialPriceDtoMapper dtoMapper;
 
     @PostMapping
-    public MaterialPriceDTO create(@RequestBody MaterialPriceDTO dto) {
-        return dtoMapper.toDto(servicePort.createPrice(dtoMapper.toDomain(dto)));
+    public MaterialPriceDTOResponse create(@RequestBody MaterialPriceDTO dto) {
+        return dtoMapper.toDtoResponse(servicePort.createPrice(dtoMapper.toDomain(dto)));
     }
 
     @GetMapping
-    public List<MaterialPriceDTO> getAll() {
+    public List<MaterialPriceDTOResponse> getAll() {
         return servicePort.getAllPrices().stream()
-                .map(dtoMapper::toDto)
+                .map(dtoMapper::toDtoResponse)
                 .collect(Collectors.toList());
     }
 
     @PutMapping("/{uuid}")
-    public MaterialPriceDTO update(@PathVariable UUID uuid, @RequestBody MaterialPriceDTO dto) {
+    public MaterialPriceDTOResponse update(@PathVariable UUID uuid, @RequestBody MaterialPriceDTO dto) {
         dto.setUuid(uuid); // Aseguramos que use el UUID de la URL
-        return dtoMapper.toDto(servicePort.updatePrice(dtoMapper.toDomain(dto)));
+        return dtoMapper.toDtoResponse(servicePort.updatePrice(dtoMapper.toDomain(dto)));
     }
 
     @GetMapping("/{type}")
-    public MaterialPriceDTO getByType(@PathVariable String type) {
-        return dtoMapper.toDto(servicePort.getPriceByType(type));
+    public MaterialPriceDTOResponse getByType(@PathVariable String type) {
+        return dtoMapper.toDtoResponse(servicePort.getPriceByType(type));
+    }
+
+    @DeleteMapping("/{uuid}")
+    public void delete(@PathVariable UUID uuid) {
+        servicePort.deletePrice(uuid);
     }
 }

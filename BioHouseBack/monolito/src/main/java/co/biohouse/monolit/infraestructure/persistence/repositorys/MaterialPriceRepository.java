@@ -35,6 +35,10 @@ public class MaterialPriceRepository implements MaterialRepositoryPort {
                 existingEntity.setTypeMaterial(materialPrice.getTypeMaterial());
                 existingEntity.setDescription(materialPrice.getDescription());
                 existingEntity.setPrice(materialPrice.getPrice());
+                // 3. La fecha de actualización ya fue establecida en el servicio
+                existingEntity.setUpdatedAt(materialPrice.getUpdatedAt());
+                // 4. Preservamos la fecha de creación original
+                // existingEntity.setCreatedAt(existingEntity.getCreatedAt());
 
                 return jpaRepository.save(existingEntity);
             })
@@ -54,5 +58,11 @@ public class MaterialPriceRepository implements MaterialRepositoryPort {
     @Override
     public MaterialPriceEntity getPriceByUuid(UUID uuid) {
         return jpaRepository.findByUuid(uuid).orElse(null);
+    }
+
+    @Override
+    public void deletePrice(UUID uuid) {
+        jpaRepository.findByUuid(uuid)
+            .ifPresent(entity -> jpaRepository.delete(entity));
     }
 }

@@ -1,5 +1,6 @@
 package co.biohouse.monolit.domain.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -22,12 +23,18 @@ public class MaterialPriceService implements MaterialServicePort {
     @Override
     public MaterialPrice createPrice(MaterialPrice materialPrice) {
         MaterialPriceEntity entity = entityMapper.toEntity(materialPrice);
+        // En creación, usamos la fecha de actualización para AMBAS fechas
+        LocalDateTime now = materialPrice.getUpdatedAt();
+        entity.setCreatedAt(now);
+        entity.setUpdatedAt(now);
         return entityMapper.toDomain(repositoryPort.savePrice(entity));
     }
 
     @Override
     public MaterialPrice updatePrice(MaterialPrice materialPrice) {
         MaterialPriceEntity entity = entityMapper.toEntity(materialPrice);
+        // En actualización, solo actualizamos la fecha de actualización
+        entity.setUpdatedAt(LocalDateTime.now());
         return entityMapper.toDomain(repositoryPort.updatePrice(entity));
     }
 
@@ -41,5 +48,10 @@ public class MaterialPriceService implements MaterialServicePort {
     @Override
     public MaterialPrice getPriceByType(String typeMaterial) {
         return entityMapper.toDomain(repositoryPort.getPriceByType(typeMaterial).get());
+    }
+
+    @Override
+    public void deletePrice(java.util.UUID uuid) {
+        repositoryPort.deletePrice(uuid);
     }
 }

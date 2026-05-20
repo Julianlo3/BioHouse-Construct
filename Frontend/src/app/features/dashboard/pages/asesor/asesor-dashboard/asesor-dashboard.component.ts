@@ -1,6 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { AdminService } from '../../../../../core/services/admin.service';
+import { CotizacionService } from '../../../../../core/services/cotizacion.service';
+import { AsesorService } from '../../../../../core/services/asesor.service';
+import { AuthService } from '../../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-asesor-dashboard',
@@ -8,30 +12,84 @@ import { RouterModule } from '@angular/router';
   templateUrl: './asesor-dashboard.component.html',
   styleUrl: './asesor-dashboard.component.css'
 })
-export class AsesorDashboardComponent {
+export class AsesorDashboardComponent implements OnInit {
 
   today = new Date();
 
   stats = [
-    { icon: '👥', label: 'Clientes asignados',      value: 12, sub: '3 activos hoy',     color: 'stat-green'  },
-    { icon: '📄', label: 'Cotizaciones en gestión', value: 8,  sub: '2 pendientes',       color: 'stat-blue'   },
-    { icon: '✅', label: 'Cotizaciones cerradas',   value: 15, sub: 'Este mes',           color: 'stat-yellow' },
-    { icon: '⏳', label: 'En negociación',          value: 3,  sub: 'Requieren atención', color: 'stat-purple' },
+    { icon: '👥', label: 'Clientes asignados',      value: 0, sub: 'activos hoy',     color: 'stat-green'  },
+    { icon: '📄', label: 'Cotizaciones en gestión', value: 0, sub: 'pendientes',       color: 'stat-blue'   },
+    { icon: '✅', label: 'Cotizaciones cerradas',   value: 0, sub: 'Este mes',         color: 'stat-yellow' },
+    { icon: '⏳', label: 'En negociación',          value: 0, sub: 'Requieren atención', color: 'stat-purple' },
   ];
 
-  recentClientes = [
-    { nombre: 'Juan Pérez',   correo: 'juan@ejemplo.com',   proyectos: 3, ultimaSesion: 'Hoy, 10:30 am',   estado: 'Activo'   },
-    { nombre: 'Ana Martínez', correo: 'ana@ejemplo.com',    proyectos: 4, ultimaSesion: 'Hoy, 8:00 am',    estado: 'Activo'   },
-    { nombre: 'Carlos Ruiz',  correo: 'carlos@ejemplo.com', proyectos: 2, ultimaSesion: 'Hace 3 días',     estado: 'Inactivo' },
-    { nombre: 'María López',  correo: 'maria@ejemplo.com',  proyectos: 1, ultimaSesion: 'Ayer, 3:15 pm',   estado: 'Activo'   },
-  ];
+  recentClientes: any[] = [];
+  recentCotizaciones: any[] = [];
+  isLoadingClientes = true;
+  isLoadingCotizaciones = true;
 
-  recentCotizaciones = [
-    { cliente: 'Juan Pérez',   proyecto: 'Residencia Minimalista', valor: '$95,000',  estado: 'En negociación' },
-    { cliente: 'Ana Martínez', proyecto: 'Casa Eco-Moderna',       valor: '$125,000', estado: 'En contacto'    },
-    { cliente: 'María López',  proyecto: 'Casa Familiar',          valor: '$75,000',  estado: 'Cerrado'        },
-    { cliente: 'Carlos Ruiz',  proyecto: 'Casa de Campo',          valor: '$130,000', estado: 'Pendiente'      },
-  ];
+  constructor(
+    private adminService: AdminService,
+    private cotizacionService: CotizacionService,
+    private asesorService: AsesorService,
+    private authService: AuthService
+  ) {}
+
+  ngOnInit(): void {
+    this.cargarDatos();
+  }
+
+  cargarDatos(): void {
+    // Obtener asesor actual y sus clientes
+    const currentUser = this.authService.getUser();
+    if (currentUser) {
+      this.asesorService.getAsesores().subscribe({
+        next: (asesores) => {
+          const miAsesor = asesores.find(a => a.correo === currentUser.email);
+          const misClientes = miAsesor?.clientes || [];
+
+          this.recentClientes = misClientes.slice(0, 4).map(c => ({
+            nombre: `${c.nombre} ${c.apellido}`,
+            correo: c.correo,
+            proyectos: 0,
+            ultimaSesion: 'No disponible',
+            estado: 'Activo' // Ajustar si el cliente asesor tiene estado
+          }));
+          this.stats[0].value = misClientes.length;
+          this.isLoadingClientes = false;
+        },
+        error: (err) => {
+          console.error('Error cargando asesores/clientes:', err);
+          this.recentClientes = [];
+          this.isLoadingClientes = false;
+        }
+      });
+    } else {
+      this.isLoadingClientes = false;
+    }
+
+    // Cargar cotizaciones
+    this.cotizacionService.getMisCotizaciones().subscribe({
+      next: (cotizaciones) => {
+        this.stats[1].value = cotizaciones.filter(c => c.estado === 'Pendiente').length;
+        this.stats[2].value = cotizaciones.filter(c => c.estado === 'Cerrado').length;
+        this.stats[3].value = cotizaciones.filter(c => c.estado === 'En negociación').length;
+
+        this.recentCotizaciones = cotizaciones.slice(0, 4).map(c => ({
+          cliente: 'Cliente', // No disponible en respuesta actual
+          proyecto: '', // No disponible
+          valor: `$${(c.costoTotal || 0).toLocaleString('es-CO')}`,
+          estado: c.estado
+        }));
+        this.isLoadingCotizaciones = false;
+      },
+      error: (err) => {
+        console.error('Error cargando cotizaciones:', err);
+        this.recentCotizaciones = [];
+        this.isLoadingCotizaciones = false;
+      }
+    });
+  }
 
   getBadgeClass(estado: string): string {
     switch (estado) {

@@ -20,13 +20,13 @@
       <button (click)="toggleMenu()"
         class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-gray-100 transition-all">
 
-        <div class="w-9 h-9 rounded-full text-white flex items-center justify-center font-bold shadow-md"
+        <div class="w-9 h-9 rounded-full text-white flex items-center justify-center font-bold shadow-md uppercase"
              style="background: linear-gradient(to right, #0369a1, #0ea5e9)">
-          L
+          {{ currentUser?.nombre?.charAt(0) || 'A' }}
         </div>
 
         <div class="hidden sm:block text-left">
-          <p class="text-sm font-semibold text-gray-800">Laura Castillo</p>
+          <p class="text-sm font-semibold text-gray-800">{{ currentUser?.nombre }} {{ currentUser?.apellido }}</p>
           <p class="text-xs text-gray-500">Asesor Comercial</p>
         </div>
 
@@ -46,8 +46,8 @@
         class="absolute right-0 mt-3 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-50 animate-fadeIn">
 
         <div class="px-4 py-3 border-b border-gray-100">
-          <p class="text-sm font-bold text-gray-800">Laura Castillo</p>
-          <p class="text-xs" style="color: #34a853">laura@ejemplo.com</p>
+          <p class="text-sm font-bold text-gray-800">{{ currentUser?.nombre }} {{ currentUser?.apellido }}</p>
+          <p class="text-xs" style="color: #34a853">{{ currentUser?.email }}</p>
         </div>
 
         <div class="py-2">

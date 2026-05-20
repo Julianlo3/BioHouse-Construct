@@ -25,7 +25,7 @@ spring:
             - id: microMonolito
               uri: http://localhost:5002
               predicates:
-                - Path=/api/v1/models/**,/api/v1/proyectos/**,/api/v1/cotizaciones/**
+                - Path=/api/v1/models/**,/api/v1/proyectos/**,/api/v1/cotizaciones/**,/api/v1/materials/**,/api/v1/reportes/**
 
 auth0:
   audience: https://BioHouse.com

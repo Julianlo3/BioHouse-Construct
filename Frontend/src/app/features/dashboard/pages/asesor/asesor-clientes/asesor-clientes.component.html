@@ -29,12 +29,7 @@
 
   <div class="table-card">
 
-    <div class="empty-state" *ngIf="filteredClientes.length === 0">
-      <p class="empty-icon">👥</p>
-      <p class="empty-text">No se encontraron clientes con ese criterio.</p>
-    </div>
-
-    <div class="table-wrapper" *ngIf="filteredClientes.length > 0">
+    <div class="table-wrapper">
       <table class="data-table">
         <thead>
           <tr>
@@ -48,6 +43,15 @@
           </tr>
         </thead>
         <tbody>
+          <!-- ESTADO VACÍO -->
+          <tr *ngIf="!isLoading && filteredClientes.length === 0">
+            <td colspan="7" class="py-12 text-center" style="text-align: center; padding: 3rem;">
+              <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">📭</div>
+              <h3 style="font-size: 1.125rem; font-weight: bold; color: #1f2937;">No tienes clientes asignados</h3>
+              <p style="color: #6b7280; font-size: 0.875rem; margin-top: 0.25rem;">Contacta al administrador para que te asigne nuevos proyectos.</p>
+            </td>
+          </tr>
+
           <tr *ngFor="let cliente of filteredClientes">
             <td>
               <div class="client-info">

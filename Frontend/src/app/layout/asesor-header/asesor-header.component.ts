@@ -15,6 +15,14 @@ export class AsesorHeaderComponent {
     private authService: AuthService
   ) {}
 
+  currentUser: any;
+
+  ngOnInit() {
+    this.authService.user$.subscribe(user => {
+      this.currentUser = user;
+    });
+  }
+
   menuOpen = false;
   showLogoutModal = false;
 

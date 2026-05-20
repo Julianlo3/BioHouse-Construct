@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../../../../core/services/auth.service';
+import { AsesorService } from '../../../../../core/services/asesor.service';
 
 interface Cliente {
   id: number;
@@ -28,13 +30,44 @@ export class AsesorClientesComponent {
   showDetailModal = false;
   selectedCliente: Cliente | null = null;
 
-  clientes: Cliente[] = [
-    { id: 1, nombre: 'Juan',   apellido: 'Pérez',    correo: 'juan@ejemplo.com',   telefono: '+57 300 111 2233', proyectos: 3, fechaRegistro: '01/01/2026', ultimaSesion: 'Hoy, 10:30 am',   estado: 'Activo'   },
-    { id: 2, nombre: 'María',  apellido: 'López',    correo: 'maria@ejemplo.com',  telefono: '+57 311 222 3344', proyectos: 1, fechaRegistro: '15/01/2026', ultimaSesion: 'Ayer, 3:15 pm',   estado: 'Activo'   },
-    { id: 3, nombre: 'Carlos', apellido: 'Ruiz',     correo: 'carlos@ejemplo.com', telefono: '+57 322 333 4455', proyectos: 2, fechaRegistro: '20/01/2026', ultimaSesion: 'Hace 3 días',     estado: 'Inactivo' },
-    { id: 4, nombre: 'Ana',    apellido: 'Martínez', correo: 'ana@ejemplo.com',    telefono: '+57 333 444 5566', proyectos: 4, fechaRegistro: '05/02/2026', ultimaSesion: 'Hoy, 8:00 am',    estado: 'Activo'   },
-    { id: 5, nombre: 'Luis',   apellido: 'Gómez',    correo: 'luis@ejemplo.com',   telefono: '+57 344 555 6677', proyectos: 1, fechaRegistro: '10/02/2026', ultimaSesion: 'Hace una semana', estado: 'Inactivo' },
-  ];
+  clientes: Cliente[] = [];
+  isLoading = true;
+
+  constructor(
+    private authService: AuthService,
+    private asesorService: AsesorService
+  ) {}
+
+  ngOnInit(): void {
+    const currentUser = this.authService.getUser();
+    if (currentUser) {
+      this.asesorService.getAsesores().subscribe({
+        next: (asesores) => {
+          const miAsesor = asesores.find(a => a.correo === currentUser.email);
+          const misClientes = miAsesor?.clientes || [];
+
+          this.clientes = misClientes.map(c => ({
+            id: c.id,
+            nombre: c.nombre,
+            apellido: c.apellido,
+            correo: c.correo,
+            telefono: c.telefono,
+            proyectos: 0,
+            fechaRegistro: 'No disponible',
+            ultimaSesion: 'No disponible',
+            estado: 'Activo'
+          }));
+          this.isLoading = false;
+        },
+        error: (err) => {
+          console.error('Error cargando clientes del asesor:', err);
+          this.isLoading = false;
+        }
+      });
+    } else {
+      this.isLoading = false;
+    }
+  }
 
   get filteredClientes(): Cliente[] {
     return this.clientes.filter(c => {

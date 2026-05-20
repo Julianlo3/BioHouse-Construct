@@ -161,4 +161,108 @@ export class PdfService {
       
     doc.save(filename);
   }
+
+  async exportDashboardToPDF(dashboardData: {clientesSemana: number, totalProyectos: number, regionTop: string, clientesSemanaList?: any[]}): Promise<void> {
+    const doc = new jsPDF();
+    const brandColor: [number, number, number] = [16, 185, 129];
+    const darkText: [number, number, number] = [31, 41, 55];
+    let startY = 20;
+
+    try {
+      const logoBase64 = await this.getBase64ImageFromUrl('assets/LogoBiohouse.png');
+      doc.addImage(logoBase64, 'PNG', 14, 15, 45, 14);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      doc.setTextColor(100, 100, 100);
+      doc.text('Construcción Ecológica y Sostenible', 65, 25);
+      startY = 40;
+    } catch (error) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(22);
+      doc.setTextColor(brandColor[0], brandColor[1], brandColor[2]);
+      doc.text('BioHouse', 14, 20);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(12);
+      doc.setTextColor(100, 100, 100);
+      doc.text('Construcción Ecológica y Sostenible', 14, 28);
+      startY = 35;
+    }
+
+    doc.setDrawColor(brandColor[0], brandColor[1], brandColor[2]);
+    doc.setLineWidth(0.5);
+    doc.line(14, startY, 196, startY);
+    startY += 10;
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.setTextColor(darkText[0], darkText[1], darkText[2]);
+    doc.text('Reporte General de Rendimiento', 14, startY);
+    startY += 15;
+
+    const tableHeaders = [['Métrica (Desempeño)', 'Valor Actual']];
+    const tableBody = [
+      ['Clientes registrados (Última Semana)', `${dashboardData.clientesSemana ?? 0}`],
+      ['Total Proyectos Creados', `${dashboardData.totalProyectos ?? 0}`],
+      ['Región con más proyectos', dashboardData.regionTop || 'Sin datos']
+    ];
+
+    autoTable(doc, {
+      startY: startY,
+      head: tableHeaders,
+      body: tableBody,
+      theme: 'grid',
+      headStyles: { fillColor: brandColor, textColor: [255, 255, 255] },
+      styles: { fontSize: 11, cellPadding: 5 }
+    });
+
+    startY = (doc as any).lastAutoTable.finalY + 15;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.setTextColor(darkText[0], darkText[1], darkText[2]);
+    doc.text('Clientes Registrados (Última Semana)', 14, startY);
+    
+    startY += 10;
+
+    if (dashboardData.clientesSemanaList && dashboardData.clientesSemanaList.length > 0) {
+      const clientHeaders = [['Nombre Completo', 'Correo', 'Teléfono', 'Fecha Registro']];
+      const clientBody = dashboardData.clientesSemanaList.map(c => {
+        const nombreCompleto = `${c.nombre || ''} ${c.apellido || ''}`.trim() || 'N/A';
+        const fecha = c.fechaRegistro ? new Date(c.fechaRegistro).toLocaleDateString() : 'N/A';
+        return [
+          nombreCompleto,
+          c.email || 'N/A',
+          c.telefono || 'N/A',
+          fecha
+        ];
+      });
+
+      autoTable(doc, {
+        startY: startY,
+        head: clientHeaders,
+        body: clientBody,
+        theme: 'grid',
+        headStyles: { fillColor: brandColor, textColor: [255, 255, 255] },
+        styles: { fontSize: 10, cellPadding: 4 }
+      });
+    } else {
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(11);
+      doc.setTextColor(100, 100, 100);
+      doc.text('No hay clientes registrados esta semana.', 14, startY + 5);
+    }
+
+    const pageHeight = doc.internal.pageSize.height || doc.internal.pageSize.getHeight();
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(darkText[0], darkText[1], darkText[2]);
+    doc.text('Generado automáticamente por BioHouse Admin Analytics', 14, pageHeight - 25);
+
+    const now = new Date();
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(9);
+    doc.setTextColor(100, 100, 100);
+    doc.text(`Fecha de exportación: ${now.toLocaleDateString()} a las ${now.toLocaleTimeString()}`, 14, pageHeight - 20);
+
+    doc.save('Reporte_General_BioHouse.pdf');
+  }
 }

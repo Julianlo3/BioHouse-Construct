@@ -312,6 +312,40 @@
           </div>
         }
 
+        <!-- Política de Tratamiento de Datos -->
+        <div class="mb-4 flex items-start gap-3" style="
+            background: #f0f4ff;
+            border-radius: 14px;
+            padding: 14px 16px;
+            border: 1.5px solid #bfdbfe;
+          ">
+          <input type="checkbox" formControlName="dataPolicy" id="dataPolicy" style="
+              width: 18px;
+              height: 18px;
+              accent-color: #3b82f6;
+              margin-top: 2px;
+              flex-shrink: 0;
+              cursor: pointer;
+            " />
+          <label for="dataPolicy" style="
+              font-size: 13px;
+              color: #555;
+              cursor: pointer;
+              line-height: 1.5;
+            ">
+            Acepto la
+            <span (click)="openDataPolicy()" style="color: #3b82f6; font-weight: 700; cursor: pointer; text-decoration: underline;">
+              Política de Tratamiento de Datos Personales
+            </span>
+            de BIOHOUSE, conforme a la Ley 1581 de 2012 de Colombia
+          </label>
+        </div>
+        @if (dataPolicy?.invalid && dataPolicy?.touched) {
+          <div class="mb-4" style="margin-top: -8px">
+            <p class="error-msg">✕ Debes aceptar la política de tratamiento de datos</p>
+          </div>
+        }
+
         <!-- Beneficios -->
         <div class="mb-5" style="
             background: linear-gradient(
@@ -382,4 +416,12 @@
       </p>
     </div>
   </div>
+
+  <!-- Modal de Política de Datos -->
+  @if (showDataPolicy) {
+    <app-data-policy
+      (accepted)="onDataPolicyAccepted()"
+      (closed)="closeDataPolicy()">
+    </app-data-policy>
+  }
 </div>

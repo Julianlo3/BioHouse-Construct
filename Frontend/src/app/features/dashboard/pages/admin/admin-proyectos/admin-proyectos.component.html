@@ -1,0 +1,142 @@
+<div class="proyectos-container animate-fade">
+
+  <!-- ENCABEZADO -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Gestión de Proyectos</h1>
+      <p class="page-subtitle">Visualización de proyectos del monolito y asignación de asesores</p>
+    </div>
+    <div class="header-stat">
+      <span class="header-stat-value">{{ proyectos.length }}</span>
+      <span class="header-stat-label">proyectos totales</span>
+    </div>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filters">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        placeholder="Buscar por nombre de proyecto..."
+        [(ngModel)]="searchTerm"
+        class="search-input"
+      />
+    </div>
+    <div class="search-box select-box">
+      <span class="search-icon">🔽</span>
+      <select [(ngModel)]="selectedEstado" class="search-input">
+        <option value="">Todos los estados</option>
+        <option value="Borrador">Borrador</option>
+        <option value="Pendiente">Pendiente</option>
+        <option value="En proceso">En proceso</option>
+        <option value="Completado">Completado</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <div class="table-card">
+
+    <!-- SIN RESULTADOS -->
+    <div class="empty-state" *ngIf="filteredProyectos.length === 0">
+      <p class="empty-icon">🏗️</p>
+      <p class="empty-text">No se encontraron proyectos con ese criterio.</p>
+    </div>
+
+    <div class="table-wrapper" *ngIf="filteredProyectos.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Proyecto</th>
+            <th>Área / Pisos</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Asesor</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of filteredProyectos">
+            <td>
+              <span class="cell-text">#{{ p.id }}</span>
+            </td>
+
+            <td>
+              <div class="client-info">
+                <div>
+                  <p class="client-name">{{ p.nombre }}</p>
+                  <p class="client-email">Usuario ID: {{ p.usuarioId }}</p>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="cell-text">{{ p.area }} m² / {{ p.numeroPisos }} piso(s)</span>
+            </td>
+
+            <td>
+              <span class="cell-text">{{ p.fecha | date:'dd/MM/yyyy' }}</span>
+            </td>
+
+            <td>
+              <span class="badge" [ngClass]="getEstadoBadge(p.estado)">
+                {{ p.estado }}
+              </span>
+            </td>
+
+            <td>
+              <span class="cell-text">{{ getAsesorNombre(p.asesorId) }}</span>
+            </td>
+
+            <td>
+              <div class="actions">
+                <button class="btn-action btn-asesor"
+                        (click)="openAsesorModal(p)"
+                        title="Asignar asesor">
+                  👤
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL ASIGNAR ASESOR -->
+  <div class="modal-overlay" *ngIf="showAsesorModal">
+    <div class="modal-backdrop" (click)="closeAsesorModal()"></div>
+    <div class="modal-card animate-fade">
+
+      <div class="modal-header-green">
+        <h2 class="modal-title">Asignar Asesor a Proyecto</h2>
+      </div>
+
+      <div class="modal-body" *ngIf="proyectoToAssignAsesor">
+        <p class="estado-subtitle">
+          Proyecto: <strong>{{ proyectoToAssignAsesor.nombre }}</strong>
+        </p>
+
+        <div class="form-group">
+          <label class="form-label">Selecciona un asesor:</label>
+          <select [(ngModel)]="selectedAsesorId" class="form-select">
+            <option [ngValue]="null">— Sin asesor asignado</option>
+            <option *ngFor="let asesor of asesores" [ngValue]="asesor.id">
+              {{ asesor.nombre }} {{ asesor.apellido }}
+            </option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel-modal" (click)="closeAsesorModal()">Cancelar</button>
+        <button class="btn-save-modal" (click)="saveAsesor()">Guardar Cambios</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

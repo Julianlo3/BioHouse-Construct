@@ -1,9 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PdfService } from '../../../../../core/services/pdf.service';
+import { CotizacionService } from '../../../../../core/services/cotizacion.service';
+import { AdminService } from '../../../../../core/services/admin.service';
+import { Cotizacion } from '../../../../../core/models/cotizacion.model';
 
-interface Cotizacion {
+interface CotizacionUI {
   id: number;
   cliente: string;
   correo: string;
@@ -20,32 +23,58 @@ interface Cotizacion {
   templateUrl: './admin-cotizaciones.component.html',
   styleUrl: './admin-cotizaciones.component.css'
 })
-export class AdminCotizacionesComponent {
+export class AdminCotizacionesComponent implements OnInit {
 
-  constructor(private pdfService: PdfService) {}
+  constructor(
+    private pdfService: PdfService,
+    private cotizacionService: CotizacionService,
+    private adminService: AdminService
+  ) {}
 
   searchTerm = '';
   selectedEstado = '';
-
-  cotizaciones: Cotizacion[] = [
-    { id: 1, cliente: 'Juan Pérez',   correo: 'juan@ejemplo.com',   proyecto: 'Residencia Minimalista',  totalMateriales: 320, costoTotal: 95000,  fecha: '03/02/2026', estado: 'Cerrado'        },
-    { id: 2, cliente: 'Ana Martínez', correo: 'ana@ejemplo.com',    proyecto: 'Casa Eco-Moderna',        totalMateriales: 410, costoTotal: 125000, fecha: '05/02/2026', estado: 'En negociación' },
-    { id: 3, cliente: 'María López',  correo: 'maria@ejemplo.com',  proyecto: 'Casa Familiar',           totalMateriales: 280, costoTotal: 75000,  fecha: '10/02/2026', estado: 'Cerrado'        },
-    { id: 4, cliente: 'Carlos Ruiz',  correo: 'carlos@ejemplo.com', proyecto: 'Casa de Campo',           totalMateriales: 480, costoTotal: 130000, fecha: '15/02/2026', estado: 'Pendiente'      },
-    { id: 5, cliente: 'Luis Gómez',   correo: 'luis@ejemplo.com',   proyecto: 'Casa Moderna',            totalMateriales: 190, costoTotal: 58000,  fecha: '20/02/2026', estado: 'En contacto'    },
-    { id: 6, cliente: 'Sofia Torres', correo: 'sofia@ejemplo.com',  proyecto: 'Residencia Campestre',    totalMateriales: 350, costoTotal: 110000, fecha: '25/02/2026', estado: 'Rechazado'      },
-  ];
+  cotizaciones: CotizacionUI[] = [];
+  isLoading = true;
 
   // MODAL DETALLE
   showDetailModal = false;
-  selectedCotizacion: Cotizacion | null = null;
+  selectedCotizacion: CotizacionUI | null = null;
 
   // MODAL ESTADO
   showEstadoModal = false;
-  cotizacionToEdit: Cotizacion | null = null;
+  cotizacionToEdit: CotizacionUI | null = null;
   newEstado = '';
 
-  get filteredCotizaciones(): Cotizacion[] {
+  ngOnInit(): void {
+    this.cargarCotizaciones();
+  }
+
+  cargarCotizaciones(): void {
+    this.isLoading = true;
+    this.adminService.getAllCotizaciones().subscribe({
+      next: (cotizaciones: Cotizacion[]) => {
+        // Mapear modelo a UI
+        this.cotizaciones = cotizaciones.map(c => ({
+          id: c.id,
+          cliente: '', // Se obtendría del detalle de usuario
+          correo: '',
+          proyecto: '',
+          totalMateriales: c.totalMateriales || 0,
+          costoTotal: c.costoTotal,
+          fecha: c.fecha,
+          estado: c.estado
+        }));
+        this.isLoading = false;
+      },
+      error: (err: any) => {
+        console.error('Error cargando cotizaciones:', err);
+        this.cotizaciones = [];
+        this.isLoading = false;
+      }
+    });
+  }
+
+  get filteredCotizaciones(): CotizacionUI[] {
     return this.cotizaciones.filter(c => {
       const matchSearch =
         c.cliente.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
@@ -79,7 +108,7 @@ export class AdminCotizacionesComponent {
   }
 
   // DETALLE
-  openDetail(cotizacion: Cotizacion): void {
+  openDetail(cotizacion: CotizacionUI): void {
     this.selectedCotizacion = cotizacion;
     this.showDetailModal = true;
   }
@@ -90,7 +119,7 @@ export class AdminCotizacionesComponent {
   }
 
   // CAMBIAR ESTADO
-  openEstadoModal(cotizacion: Cotizacion): void {
+  openEstadoModal(cotizacion: CotizacionUI): void {
     this.cotizacionToEdit = cotizacion;
     this.newEstado = cotizacion.estado;
     this.showEstadoModal = true;
@@ -104,13 +133,21 @@ export class AdminCotizacionesComponent {
 
   saveEstado(): void {
     if (this.cotizacionToEdit) {
-      this.cotizacionToEdit.estado = this.newEstado;
+      this.cotizacionService.cambiarEstado(this.cotizacionToEdit.id, this.newEstado).subscribe({
+        next: () => {
+          this.cotizacionToEdit!.estado = this.newEstado;
+          this.closeEstadoModal();
+        },
+        error: (err: any) => {
+          console.error('Error al cambiar estado:', err);
+          alert('Error al cambiar el estado de la cotización');
+        }
+      });
     }
-    this.closeEstadoModal();
   }
 
   // EXPORTAR A PDF
-  exportToPDF(cotizacion: Cotizacion): void {
+  exportToPDF(cotizacion: CotizacionUI): void {
     this.pdfService.exportToPDF(cotizacion, 'Cotizacion');
   }
 }

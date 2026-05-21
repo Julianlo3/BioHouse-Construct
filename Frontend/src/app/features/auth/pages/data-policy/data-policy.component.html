@@ -1,0 +1,199 @@
+<!-- Overlay de fondo -->
+<div class="fixed inset-0 bg-black opacity-50 z-40" (click)="closePolicy()"></div>
+
+<!-- Modal -->
+<div class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center px-4 py-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto"
+    style="border-radius: 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+
+    <!-- Encabezado -->
+    <div class="sticky top-0 bg-gradient-to-r from-[#34a853] to-[#2d9547] text-white px-8 py-6 flex items-center justify-between rounded-t-2xl">
+      <div>
+        <h1 class="text-2xl font-bold">Política de Tratamiento de Datos Personales</h1>
+        <p class="text-sm text-green-100 mt-1">BIOHOUSE - Construcción Inteligente</p>
+      </div>
+      <button (click)="closePolicy()" class="text-white hover:bg-green-700 rounded-full p-2 transition">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Contenido -->
+    <div class="px-8 py-8 text-gray-800 leading-relaxed text-sm space-y-6">
+
+      <!-- Introducción -->
+      <section>
+        <h2 class="text-lg font-bold text-[#34a853] mb-3">1. IDENTIFICACIÓN DEL RESPONSABLE</h2>
+        <div class="bg-green-50 border-l-4 border-[#34a853] pl-4 py-3">
+          <p><strong>Empresa:</strong> BIOHOUSE - Constructora Inteligente</p>
+          <p><strong>Correo de contacto:</strong> info@biohouse.com</p>
+          <p><strong>País:</strong> Colombia</p>
+          <p><strong>Autoridad de control:</strong> Superintendencia de Industria y Comercio (SIC)</p>
+        </div>
+      </section>
+
+      <!-- Objeto -->
+      <section>
+        <h2 class="text-lg font-bold text-[#34a853] mb-3">2. OBJETO DE LA POLÍTICA</h2>
+        <p>
+          Esta política establece los principios, derechos y obligaciones relacionados con la recolección,
+          almacenamiento, uso y protección de datos personales de nuestros clientes, conforme a la
+          <strong>Ley 1581 de 2012</strong> y su decreto reglamentario 1377 de 2013.
+        </p>
+      </section>
+
+      <!-- Datos recopilados -->
+      <section>
+        <h2 class="text-lg font-bold text-[#34a853] mb-3">3. INFORMACIÓN RECOPILADA</h2>
+        <p class="font-semibold mb-2">Recopilamos los siguientes datos personales:</p>
+        <ul class="list-disc list-inside space-y-2 ml-2">
+          <li><strong>Datos de identificación:</strong> Nombres, apellidos, cédula o documento de identidad</li>
+          <li><strong>Datos de contacto:</strong> Correo electrónico, número telefónico</li>
+          <li><strong>Datos de ubicación:</strong> Dirección, ciudad, departamento, código postal</li>
+          <li><strong>Datos de acceso:</strong> Información de autenticación y actividad en la plataforma</li>
+          <li><strong>Datos de interacción:</strong> Proyectos creados, cotizaciones solicitadas, preferencias</li>
+        </ul>
+      </section>
+
+      <!-- Finalidades -->
+      <section>
+        <h2 class="text-lg font-bold text-[#34a853] mb-3">4. FINALIDADES DEL TRATAMIENTO</h2>
+        <p class="font-semibold mb-2">Sus datos se utilizarán para:</p>
+        <ul class="list-disc list-inside space-y-2 ml-2">
+          <li>Crear y gestionar su cuenta de usuario</li>
+          <li>Procesar y atender sus solicitudes de cotizaciones</li>
+          <li>Proporcionar acceso a la plataforma de diseño 3D</li>
+          <li>Enviar información sobre productos, servicios y promociones</li>
+          <li>Garantizar la seguridad y calidad de nuestros servicios</li>
+          <li>Cumplir con obligaciones legales y fiscales</li>
+          <li>Mejorar la experiencia del usuario mediante análisis de uso</li>
+          <li>Resolver consultas, quejas y reclamos</li>
+        </ul>
+      </section>
+
+      <!-- Almacenamiento -->
+      <section>
+        <h2 class="text-lg font-bold text-[#34a853] mb-3">5. ALMACENAMIENTO Y SEGURIDAD</h2>
+        <ul class="list-disc list-inside space-y-2 ml-2">
+          <li>
+            <strong>Ubicación:</strong> Los datos se almacenan en servidores seguros ubicados en
+            infraestructura certificada en Colombia o en centros de datos con garantías internacionales.
+          </li>
+          <li>
+            <strong>Protección:</strong> Utilizamos cifrado SSL/TLS, autenticación segura, firewalls y
+            acceso restringido a la información.
+          </li>
+          <li>
+            <strong>Acceso:</strong> Solo personal autorizado de BIOHOUSE puede acceder a los datos personales.
+          </li>
+          <li>
+            <strong>Duración:</strong> Los datos se conservarán mientras sea necesario para cumplir con las
+            finalidades descritas, o conforme a lo exigido por la ley.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Derechos -->
+      <section>
+        <h2 class="text-lg font-bold text-[#34a853] mb-3">6. DERECHOS DEL TITULAR DE DATOS</h2>
+        <p class="font-semibold mb-2">Usted tiene derecho a:</p>
+        <ul class="list-disc list-inside space-y-2 ml-2">
+          <li><strong>Acceder:</strong> Conocer qué datos personales tenemos de usted</li>
+          <li><strong>Rectificar:</strong> Solicitar la corrección de datos incompletos o inexactos</li>
+          <li><strong>Cancelar:</strong> Solicitar la eliminación de sus datos personales</li>
+          <li><strong>Oponerme:</strong> Manifestar su inconformidad frente al tratamiento de sus datos</li>
+          <li><strong>Conocer:</strong> La política de privacidad y prácticas de seguridad</li>
+          <li><strong>Revocar:</strong> El consentimiento otorgado en cualquier momento</li>
+        </ul>
+        <p class="mt-3 text-sm">
+          Para ejercer estos derechos, contáctenos a <strong>info@biohouse.com</strong> indicando claramente
+          el derecho que desea ejercer.
+        </p>
+      </section>
+
+      <!-- Terceros -->
+      <section>
+        <h2 class="text-lg font-bold text-[#34a853] mb-3">7. COMPARTIR INFORMACIÓN CON TERCEROS</h2>
+        <p>
+          No compartimos su información personal con terceros sin su consentimiento previo, excepto en los
+          siguientes casos:
+        </p>
+        <ul class="list-disc list-inside space-y-2 ml-2 mt-3">
+          <li>Cuando es requerido por autoridades legales</li>
+          <li>Cuando es necesario para cumplir con obligaciones contractuales</li>
+          <li>Con proveedores de servicios bajo acuerdos de confidencialidad</li>
+          <li>Cuando usted lo autoriza explícitamente</li>
+        </ul>
+      </section>
+
+      <!-- Tratamiento de menores -->
+      <section>
+        <h2 class="text-lg font-bold text-[#34a853] mb-3">8. TRATAMIENTO DE DATOS DE MENORES DE EDAD</h2>
+        <p>
+          BIOHOUSE no intenta obtener ni solicita conscientemente información de menores de 18 años.
+          Si nos enteramos que un menor ha proporcionado información personal, la eliminaremos inmediatamente.
+          Los padres o tutores pueden contactar a <strong>info@biohouse.com</strong> para solicitar la eliminación.
+        </p>
+      </section>
+
+      <!-- Cookies -->
+      <section>
+        <h2 class="text-lg font-bold text-[#34a853] mb-3">9. USO DE COOKIES Y TECNOLOGÍAS SIMILARES</h2>
+        <p>
+          Utilizamos cookies y tecnologías similares para mejorar la experiencia en nuestra plataforma.
+          Estos datos se utilizan para:
+        </p>
+        <ul class="list-disc list-inside space-y-2 ml-2 mt-3">
+          <li>Mantener su sesión activa</li>
+          <li>Recordar sus preferencias</li>
+          <li>Analizar el uso de la plataforma</li>
+          <li>Proporcionar contenido personalizado</li>
+        </ul>
+        <p class="mt-3">Puede configurar su navegador para rechazar cookies, pero esto puede afectar la funcionalidad de la plataforma.</p>
+      </section>
+
+      <!-- Cambios -->
+      <section>
+        <h2 class="text-lg font-bold text-[#34a853] mb-3">10. CAMBIOS EN ESTA POLÍTICA</h2>
+        <p>
+          BIOHOUSE se reserva el derecho de actualizar esta política en cualquier momento. Le notificaremos
+          de cambios significativos a través de correo electrónico o mediante un aviso prominente en nuestra plataforma.
+        </p>
+        <p class="mt-3 text-xs text-gray-500">
+          <strong>Última actualización:</strong> {{ 'now' | date: 'dd/MM/yyyy' }}
+        </p>
+      </section>
+
+      <!-- Contacto -->
+      <section class="bg-blue-50 border-l-4 border-blue-400 pl-4 py-3 rounded">
+        <h2 class="text-lg font-bold text-blue-900 mb-3">11. CONTACTO Y RECLAMACIONES</h2>
+        <p class="mb-2">Si tiene preguntas sobre esta política o desea presentar una reclamación:</p>
+        <div class="space-y-2 text-sm">
+          <p><strong>📧 Correo:</strong> info@biohouse.com</p>
+          <p><strong>🌐 Empresa:</strong> BIOHOUSE - Constructora Inteligente</p>
+          <p><strong>📍 País:</strong> Colombia</p>
+          <p class="text-xs text-gray-600 mt-3">
+            También puede presentar una reclamación ante la Superintendencia de Industria y Comercio (SIC)
+            si considera que sus derechos han sido vulnerados.
+          </p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Pie -->
+    <div class="sticky bottom-0 bg-gray-50 px-8 py-4 border-t border-gray-200 flex gap-4 rounded-b-2xl">
+      <button (click)="closePolicy()"
+        class="flex-1 px-6 py-3 rounded-lg font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 transition border border-gray-300"
+        style="font-size: 14px;">
+        Cancelar
+      </button>
+      <button (click)="acceptPolicy()"
+        class="flex-1 px-6 py-3 rounded-lg font-bold text-white transition"
+        style="background: linear-gradient(to right, #34a853, #b4d435); font-size: 14px; box-shadow: 0 4px 12px rgba(52, 168, 83, 0.3);">
+        Acepto la Política
+      </button>
+    </div>
+  </div>
+</div>

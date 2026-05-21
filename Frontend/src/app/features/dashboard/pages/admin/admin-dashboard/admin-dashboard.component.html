@@ -43,7 +43,6 @@
           <thead>
             <tr>
               <th>Cliente</th>
-              <th>Proyectos</th>
               <th>Última sesión</th>
               <th>Estado</th>
             </tr>
@@ -60,9 +59,6 @@
                     <p class="client-email">{{ client.email }}</p>
                   </div>
                 </div>
-              </td>
-              <td>
-                <span class="project-count">{{ 12 }}</span>
               </td>
               <td>
                 <span class="last-session">{{ client.ultimaSesion |date:'dd/MM/yyyy HH:mm'}}</span>

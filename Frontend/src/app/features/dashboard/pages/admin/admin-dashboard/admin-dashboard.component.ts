@@ -3,6 +3,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Usuario } from '../../../../../core/models/usuario.model';
 import { AdminService } from '../../../../../core/services/admin.service';
+import { ReportesService } from '../../../../../core/services/reportes.service';
 import { Router } from '@angular/router';
 import { RouterModule } from '@angular/router';
 
@@ -19,26 +20,22 @@ export class AdminDashboardComponent implements OnInit {
 
   stats = [
     { icon: '👥', label: 'Clientes registrados', value: 0,       sub: 'Exitosamente',               color: 'stat-green'  },
-    { icon: '📁', label: 'Proyectos activos',     value: 18,      sub: '6 completados',  color: 'stat-blue'   },
-    { icon: '📄', label: 'Cotizaciones generadas',value: 41,      sub: '+8 esta semana', color: 'stat-yellow' },
-    { icon: '💲', label: 'Valor total cotizado',  value: '$4.2M', sub: 'COP estimado',   color: 'stat-purple' }
+    { icon: '📁', label: 'Proyectos activos',     value: 0,      sub: 'En plataforma',  color: 'stat-blue'   },
+    { icon: '📄', label: 'Cotizaciones generadas',value: 0,      sub: 'Registradas', color: 'stat-yellow' },
+    { icon: '💲', label: 'Valor total cotizado',  value: '$0', sub: 'COP estimado',   color: 'stat-purple' }
   ];
 
-  // Quemado hasta que exista endpoint de cotizaciones
-  recentQuotations = [
-    { cliente: 'Juan Pérez',   proyecto: 'Residencia Minimalista', valor: '$95,000',  estado: 'Completado' },
-    { cliente: 'Ana Martínez', proyecto: 'Casa Eco-Moderna',       valor: '$125,000', estado: 'En proceso' },
-    { cliente: 'María López',  proyecto: 'Casa Familiar',          valor: '$75,000',  estado: 'Completado' },
-    { cliente: 'Carlos Ruiz',  proyecto: 'Casa de Campo',          valor: '$130,000', estado: 'Pendiente'  },
-  ];
+  recentQuotations: any[] = [];
+  isLoadingCotizaciones = true;
 
-
-  constructor(private adminService: AdminService,
+  constructor(
+    private adminService: AdminService,
+    private reportesService: ReportesService,
     private router: Router
   ) {}
 
-ngOnInit(): void {
-  this.adminService.getClientes().subscribe({
+  ngOnInit(): void {
+    this.adminService.getClientes().subscribe({
     next: (clientes) => {
       this.stats[0].value = clientes.length;
 
@@ -50,6 +47,36 @@ ngOnInit(): void {
         .slice(0, 5);
     },
     error: (err) => console.error('❌ Error cargando clientes:', err)
+  });
+
+  // Cargar proyectos totales
+  this.reportesService.getProyectosStats().subscribe({
+    next: (res) => {
+      this.stats[1].value = res.totalProyectos;
+    },
+    error: (err) => console.error('Error cargando proyectos:', err)
+  });
+
+  // Cargar cotizaciones reales
+  this.adminService.getAllCotizaciones().subscribe({
+    next: (cotizaciones) => {
+      this.stats[2].value = cotizaciones.length;
+      
+      const totalValor = cotizaciones.reduce((acc, c) => acc + (c.costoTotal || 0), 0);
+      this.stats[3].value = `$${(totalValor / 1000000).toFixed(1)}M`; // Formato a millones
+      
+      this.recentQuotations = cotizaciones.slice(0, 4).map(c => ({
+        cliente: 'Cliente', // Ajustar si viene el nombre en el backend
+        proyecto: 'Proyecto BioHouse', 
+        valor: `$${(c.costoTotal || 0).toLocaleString('es-CO')}`,
+        estado: c.estado || 'Pendiente'
+      }));
+      this.isLoadingCotizaciones = false;
+    },
+    error: (err) => {
+      console.error('Error cargando cotizaciones:', err);
+      this.isLoadingCotizaciones = false;
+    }
   });
 }
 

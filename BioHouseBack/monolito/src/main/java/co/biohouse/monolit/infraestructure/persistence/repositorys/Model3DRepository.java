@@ -148,4 +148,30 @@ public class Model3DRepository implements Model3DRepositoryPort {
             return false;
         }
     }
+
+    @Override
+    public long countTotalProyectos() {
+        try {
+            return entityManager.createQuery("SELECT COUNT(m) FROM Model3DEntity m", Long.class)
+                    .getSingleResult();
+        } catch (Exception e) {
+            return 0L;
+        }
+    }
+
+    @Override
+    public String getRegionConMasProyectos() {
+        try {
+            List<Object[]> results = entityManager.createQuery(
+                    "SELECT m.department, COUNT(m.id) as total FROM Model3DEntity m WHERE m.department IS NOT NULL AND m.department != '' GROUP BY m.department ORDER BY total DESC", Object[].class)
+                    .setMaxResults(1)
+                    .getResultList();
+            if (results != null && !results.isEmpty()) {
+                return (String) results.get(0)[0];
+            }
+            return "Sin datos";
+        } catch (Exception e) {
+            return "Sin datos";
+        }
+    }
 }

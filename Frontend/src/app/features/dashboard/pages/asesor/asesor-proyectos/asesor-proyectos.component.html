@@ -1,0 +1,104 @@
+<div class="proyectos-container animate-fade">
+
+  <!-- ENCABEZADO -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Mis Proyectos Asignados</h1>
+      <p class="page-subtitle">Gestiona y revisa los proyectos que tienes a cargo</p>
+    </div>
+    <div class="header-stat">
+      <span class="header-stat-value">{{ proyectos.length }}</span>
+      <span class="header-stat-label">proyectos activos</span>
+    </div>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filters">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        placeholder="Buscar por nombre de proyecto..."
+        [(ngModel)]="searchTerm"
+        class="search-input"
+      />
+    </div>
+    <div class="search-box select-box">
+      <span class="search-icon">🔽</span>
+      <select [(ngModel)]="selectedEstado" class="search-input">
+        <option value="">Todos los estados</option>
+        <option value="Borrador">Borrador</option>
+        <option value="Pendiente">Pendiente</option>
+        <option value="En proceso">En proceso</option>
+        <option value="Completado">Completado</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <div class="table-card">
+
+    <!-- SIN RESULTADOS -->
+    <div class="empty-state" *ngIf="filteredProyectos.length === 0">
+      <p class="empty-icon">🏗️</p>
+      <p class="empty-text">No tienes proyectos asignados con ese criterio.</p>
+    </div>
+
+    <div class="table-wrapper" *ngIf="filteredProyectos.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Proyecto</th>
+            <th>Dimensiones</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of filteredProyectos">
+            <td>
+              <span class="cell-text font-bold">#{{ p.id }}</span>
+            </td>
+
+            <td>
+              <div class="client-info">
+                <div>
+                  <p class="client-name">{{ p.nombre }}</p>
+                  <p class="client-email">Dueño (Usuario ID): {{ p.usuarioId }}</p>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <span class="cell-text">{{ p.area }} m² / {{ p.numeroPisos }} piso(s)</span>
+            </td>
+
+            <td>
+              <span class="cell-text">{{ p.fecha | date:'dd/MM/yyyy' }}</span>
+            </td>
+
+            <td>
+              <span class="badge" [ngClass]="getEstadoBadge(p.estado)">
+                {{ p.estado }}
+              </span>
+            </td>
+
+            <td>
+              <div class="actions">
+                <button class="btn-action btn-asesor"
+                        title="Crear Cotización"
+                        routerLink="/asesor/cotizaciones"
+                        [queryParams]="{ proyectoId: p.id }">
+                  📄
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

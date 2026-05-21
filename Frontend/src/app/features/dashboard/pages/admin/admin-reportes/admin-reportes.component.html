@@ -1,7 +1,13 @@
 <div class="p-6">
-  <div class="mb-8">
-    <h1 class="text-3xl font-bold text-gray-800">Panel de Reportes</h1>
-    <p class="text-gray-500 mt-1">Análisis de ventas, clientes y proyecciones de proyectos.</p>
+  <div class="mb-8 flex justify-between items-center">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-800">Panel de Reportes</h1>
+      <p class="text-gray-500 mt-1">Análisis de ventas, clientes y proyecciones de proyectos.</p>
+    </div>
+    <button (click)="descargarPDF()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-xl shadow-sm transition flex items-center gap-2">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+      Exportar Reporte
+    </button>
   </div>
 
   <!-- KPIs -->
@@ -21,8 +27,8 @@
         👥
       </div>
       <div>
-        <p class="text-sm text-gray-500 font-medium">Clientes Activos</p>
-        <p class="text-2xl font-bold text-gray-800">{{ kpis.activos }}</p>
+        <p class="text-sm text-gray-500 font-medium">Nuevos Clientes (Semana)</p>
+        <p class="text-2xl font-bold text-gray-800">{{ kpis.clientesSemana || 0 }}</p>
       </div>
     </div>
 
@@ -41,48 +47,63 @@
         😴
       </div>
       <div>
-        <p class="text-sm text-gray-500 font-medium">Clientes Inactivos</p>
-        <p class="text-2xl font-bold text-gray-800">{{ kpis.inactivos }}</p>
+        <p class="text-sm text-gray-500 font-medium">Región Top</p>
+        <p class="text-2xl font-bold text-gray-800">{{ kpis.regionTop }}</p>
       </div>
     </div>
   </div>
 
-  <!-- Charts Row 1 -->
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-    <!-- Embudo Ventas -->
-    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-      <h3 class="text-lg font-bold text-gray-800 mb-4">Cotizaciones por Estado (Embudo)</h3>
-      <div class="h-64 flex items-center justify-center">
-        <canvas baseChart
-          [data]="doughnutChartData"
-          [options]="doughnutChartOptions"
-          [type]="doughnutChartType">
-        </canvas>
-      </div>
-    </div>
 
-    <!-- Distribución Geográfica -->
-    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-      <h3 class="text-lg font-bold text-gray-800 mb-4">Distribución Geográfica de Clientes</h3>
-      <div class="h-64 flex items-center justify-center">
-        <canvas baseChart
-          [data]="pieChartData"
-          [options]="pieChartOptions"
-          [type]="pieChartType">
-        </canvas>
-      </div>
-    </div>
-  </div>
 
-  <!-- Charts Row 2 -->
+
+
+  <!-- Clientes Recientes -->
   <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-    <h3 class="text-lg font-bold text-gray-800 mb-4">Proyectos Más Cotizados</h3>
-    <div class="h-80 w-full">
-      <canvas baseChart
-        [data]="barChartData"
-        [options]="barChartOptions"
-        [type]="barChartType">
-      </canvas>
+    <h3 class="text-lg font-bold text-gray-800 mb-4">Clientes Registrados (Última Semana)</h3>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cliente</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Correo</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Teléfono</th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fecha Registro</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <tr *ngFor="let cliente of clientesSemanaList" class="hover:bg-gray-50 transition-colors">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="flex items-center">
+                <div class="flex-shrink-0 h-10 w-10">
+                  <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold">
+                    {{ (cliente.nombre?.charAt(0) || 'U') | uppercase }}{{ (cliente.apellido?.charAt(0) || '') | uppercase }}
+                  </div>
+                </div>
+                <div class="ml-4">
+                  <div class="text-sm font-medium text-gray-900">{{ cliente.nombre }} {{ cliente.apellido }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              {{ cliente.email }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              {{ cliente.telefono || 'N/A' }}
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              {{ cliente.fechaRegistro | date:'mediumDate' }}
+            </td>
+          </tr>
+          <tr *ngIf="!clientesSemanaList || clientesSemanaList.length === 0">
+            <td colspan="4" class="px-6 py-8 text-center text-sm text-gray-500">
+              <div class="flex flex-col items-center justify-center">
+                <span class="text-3xl mb-2">📭</span>
+                <p>No hay clientes registrados esta semana.</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 

@@ -26,9 +26,11 @@ import { AdminReportesComponent } from './features/dashboard/pages/admin/admin-r
 import { AdminPreciosComponent } from './features/dashboard/pages/admin/admin-precios/admin-precios.component';
 import { AdminAsesoresComponent } from './features/dashboard/pages/admin/admin-asesores/admin-asesores.component';
 import { CreateAsesorComponent } from './features/dashboard/pages/admin/create-asesor/create-asesor.component';
+import { AdminProyectosComponent } from './features/dashboard/pages/admin/admin-proyectos/admin-proyectos.component';
 import { AsesorCotizacionesComponent } from './features/dashboard/pages/asesor/asesor-cotizaciones/asesor-cotizaciones.component';
 import { AsesorClientesComponent } from './features/dashboard/pages/asesor/asesor-clientes/asesor-clientes.component';
 import { AsesorDashboardComponent } from './features/dashboard/pages/asesor/asesor-dashboard/asesor-dashboard.component';
+import { AsesorProyectosComponent } from './features/dashboard/pages/asesor/asesor-proyectos/asesor-proyectos.component';
 import { AsesorLayoutComponent } from './layout/asesor-layout/asesor-layout.component';
 import { Start } from './features/model/pages/start/start';
 import { PageWelcome } from './features/model/pages/page-welcome/page-welcome';
@@ -75,6 +77,7 @@ export const routes: Routes = [
        { path: 'cotizaciones', component: AdminCotizacionesComponent },
        { path: 'reportes', component: AdminReportesComponent },
        { path: 'precios', component: AdminPreciosComponent },
+       { path: 'proyectos', component: AdminProyectosComponent },
     { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
   ]
 },
@@ -84,6 +87,7 @@ export const routes: Routes = [
   canActivate: [authGuard],
   children: [
     { path: 'dashboard',    component: AsesorDashboardComponent    },
+    { path: 'proyectos',    component: AsesorProyectosComponent    },
     { path: 'clientes',     component: AsesorClientesComponent     },
     { path: 'cotizaciones', component: AsesorCotizacionesComponent },
 

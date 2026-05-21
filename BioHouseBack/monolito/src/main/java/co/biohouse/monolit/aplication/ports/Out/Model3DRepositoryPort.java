@@ -17,6 +17,15 @@ public interface Model3DRepositoryPort {
     boolean saveListMaterials(List<MaterialEntity> materials);
     boolean deleteMaterialsByModelId(Long modelId);
 
+    // WallSegments
+    boolean deleteWallSegmentsByModelId(Long modelId);
+
+    // Modifications
+    boolean deleteModificationsByModelId(Long modelId);
+
+    // Floors
+    boolean deleteFloorsByModelId(Long modelId);
+
     // Reportes
     long countTotalProyectos();
     String getRegionConMasProyectos();

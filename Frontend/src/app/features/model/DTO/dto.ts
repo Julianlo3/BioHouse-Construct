@@ -5,4 +5,7 @@ export * from './Model3DResponseUnique';
 export * from './Model3DRequest';
 export * from './UserRequest';
 export * from './ReportResponse';
-export * from './ReportRequest'
+export * from './ReportRequest';
+export * from './WallSegmentDTO';
+export * from './BlockModificationDTO';
+export * from './FloorMetadataDTO';

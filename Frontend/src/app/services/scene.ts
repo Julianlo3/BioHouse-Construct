@@ -297,6 +297,7 @@ export class SceneService {
    * Si se pasa `level`, filtra solo los muros de ese piso.
    */
   getWalls(level?: number): THREE.Object3D[] {
+    if (!this.scene) return [];
     return this.scene.children.filter((obj) => {
       if (obj.name !== 'muro') return false;
       if (level !== undefined) return obj.userData['floorLevel'] === level;

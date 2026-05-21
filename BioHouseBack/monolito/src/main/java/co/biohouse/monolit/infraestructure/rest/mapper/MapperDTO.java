@@ -1,8 +1,6 @@
 package co.biohouse.monolit.infraestructure.rest.mapper;
 
-import co.biohouse.monolit.domain.model.Material;
-import co.biohouse.monolit.domain.model.Model3D;
-import co.biohouse.monolit.domain.model.User;
+import co.biohouse.monolit.domain.model.*;
 import co.biohouse.monolit.infraestructure.rest.dto.*;
 import org.springframework.stereotype.Component;
 
@@ -96,6 +94,100 @@ public class MapperDTO {
         return model;
     }
 
+    // --- WALL SEGMENT MAPPING ---
+
+    public List<WallSegment> wallSegmentDTOListToDomainList(List<WallSegmentDTO> dtos) {
+        if (dtos == null) return new ArrayList<>();
+        return dtos.stream().map(d -> {
+            WallSegment ws = new WallSegment();
+            ws.setStartX(d.getStartX());
+            ws.setStartZ(d.getStartZ());
+            ws.setDirection(d.getDirection());
+            ws.setBlockCount(d.getBlockCount());
+            ws.setBlockSize(d.getBlockSize());
+            ws.setFloorLevel(d.getFloorLevel());
+            return ws;
+        }).collect(Collectors.toList());
+    }
+
+    public List<WallSegmentDTO> wallSegmentDomainListToDTOList(List<WallSegment> domains) {
+        if (domains == null) return new ArrayList<>();
+        return domains.stream().map(w -> {
+            WallSegmentDTO dto = new WallSegmentDTO();
+            dto.setStartX(w.getStartX());
+            dto.setStartZ(w.getStartZ());
+            dto.setDirection(w.getDirection());
+            dto.setBlockCount(w.getBlockCount());
+            dto.setBlockSize(w.getBlockSize());
+            dto.setFloorLevel(w.getFloorLevel());
+            return dto;
+        }).collect(Collectors.toList());
+    }
+
+    // --- BLOCK MODIFICATION MAPPING ---
+
+    public List<BlockModification> blockModificationDTOListToDomainList(List<BlockModificationDTO> dtos) {
+        if (dtos == null) return new ArrayList<>();
+        return dtos.stream().map(d -> {
+            BlockModification bm = new BlockModification();
+            bm.setType(d.getType());
+            bm.setPositionX(d.getPositionX());
+            bm.setPositionY(d.getPositionY());
+            bm.setPositionZ(d.getPositionZ());
+            bm.setBlockSize(d.getBlockSize());
+            bm.setRotationY(d.getRotationY());
+            bm.setFloorLevel(d.getFloorLevel());
+            return bm;
+        }).collect(Collectors.toList());
+    }
+
+    public List<BlockModificationDTO> blockModificationDomainListToDTOList(List<BlockModification> domains) {
+        if (domains == null) return new ArrayList<>();
+        return domains.stream().map(b -> {
+            BlockModificationDTO dto = new BlockModificationDTO();
+            dto.setType(b.getType());
+            dto.setPositionX(b.getPositionX());
+            dto.setPositionY(b.getPositionY());
+            dto.setPositionZ(b.getPositionZ());
+            dto.setBlockSize(b.getBlockSize());
+            dto.setRotationY(b.getRotationY());
+            dto.setFloorLevel(b.getFloorLevel());
+            return dto;
+        }).collect(Collectors.toList());
+    }
+
+    // --- FLOOR METADATA MAPPING ---
+
+    public List<FloorMetadata> floorMetadataDTOListToDomainList(List<FloorMetadataDTO> dtos) {
+        if (dtos == null) return new ArrayList<>();
+        return dtos.stream().map(d -> {
+            FloorMetadata fm = new FloorMetadata();
+            fm.setLevel(d.getLevel());
+            fm.setWallsBuilt(d.isWallsBuilt());
+            fm.setHasFloorSlab(d.isHasFloorSlab());
+            fm.setHasCeilingSlab(d.isHasCeilingSlab());
+            fm.setOpacity(d.getOpacity());
+            fm.setArea(d.getArea());
+            return fm;
+        }).collect(Collectors.toList());
+    }
+
+    public List<FloorMetadataDTO> floorMetadataDomainListToDTOList(List<FloorMetadata> domains) {
+        if (domains == null) return new ArrayList<>();
+        return domains.stream().map(f -> {
+            FloorMetadataDTO dto = new FloorMetadataDTO();
+            dto.setLevel(f.getLevel());
+            dto.setWallsBuilt(f.isWallsBuilt());
+            dto.setHasFloorSlab(f.isHasFloorSlab());
+            dto.setHasCeilingSlab(f.isHasCeilingSlab());
+            dto.setOpacity(f.getOpacity());
+            dto.setArea(f.getArea());
+            return dto;
+        }).collect(Collectors.toList());
+    }
+
+    // --- MODEL3D MAPPING ---
+
     public Model3D model3DResponseToModel3D(Model3DResponse response) {
         if (response == null) return null;
         Model3D model = new Model3D();
@@ -105,8 +197,10 @@ public class MapperDTO {
         model.setCity(response.getCity());
         model.setDepartment(response.getDepartment());
         model.setOwner(userRequestToUser(response.getOwner()));
-        // Usamos la función de mapeo de lista de materiales definida arriba
         model.setMaterials(materialsResponseListToMaterialList(response.getMaterials()));
+        model.setWallSegments(wallSegmentDTOListToDomainList(response.getWallSegments()));
+        model.setModifications(blockModificationDTOListToDomainList(response.getModifications()));
+        model.setFloors(floorMetadataDTOListToDomainList(response.getFloors()));
         return model;
     }
 
@@ -119,6 +213,9 @@ public class MapperDTO {
         response.setCity(model.getCity());
         response.setDepartment(model.getDepartment());
         response.setMaterials(materialListToMaterialsResponseList(model.getMaterials()));
+        response.setWallSegments(wallSegmentDomainListToDTOList(model.getWallSegments()));
+        response.setModifications(blockModificationDomainListToDTOList(model.getModifications()));
+        response.setFloors(floorMetadataDomainListToDTOList(model.getFloors()));
         response.setOwner(userToUserRequest(model.getOwner()));
         return response;
     }

@@ -78,6 +78,9 @@ export class InfoTools {
       city: this.selectedCity,
       department: this.selectedDepartment,
       materials: [],
+      wallSegments: [],
+      modifications: [],
+      floors: [],
       owner: { id: user.id, username: user.nombre || user.email, email: user.email }
     };
 

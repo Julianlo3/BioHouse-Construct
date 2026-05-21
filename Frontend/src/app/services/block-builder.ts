@@ -608,8 +608,9 @@ export class BlockBuilderService {
   getBlockHeight(): number { return this.alturaBloque; }
   getBlockMold(): THREE.Object3D | null { return this.moldeBloque; }
   decrementBlockCount(): void { this.numBlocks--; }
+  incrementBlockCount(): void { this.numBlocks++; }
 
-  // ─── Eliminación de bloques ────────────────────────────────────────────────
+
 
   // ─── Reconstrucción desde datos guardados ─────────────────────────────────
 
@@ -705,11 +706,8 @@ export class BlockBuilderService {
     });
   }
 
-  resetBlockCount(): void {
-    this.numBlocks = 0;
-    this.numColumns = 0;
-    COLUMNATRASERA = false;
-  }
+
+    // ─── Eliminación de bloques ────────────────────────────────────────────────
 
   /**
    * Elimina un bloque de la escena y ajusta los contadores y el segmento activo.
@@ -767,4 +765,11 @@ export class BlockBuilderService {
       }
     });
   }
+
+    resetBlockCount(): void {
+    this.numBlocks = 0;
+    this.numColumns = 0;
+    COLUMNATRASERA = false;
+  }
+
 }

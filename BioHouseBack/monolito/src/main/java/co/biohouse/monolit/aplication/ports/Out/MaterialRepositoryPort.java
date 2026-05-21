@@ -12,6 +12,6 @@ public interface MaterialRepositoryPort {
     public MaterialPriceEntity updatePrice(MaterialPriceEntity materialPrice);
     public List<MaterialPriceEntity> getAllPrices();
     Optional<MaterialPriceEntity> getPriceByType(String typeMaterial);
-
     MaterialPriceEntity getPriceByUuid(UUID uuid);
+    void deletePrice(UUID uuid);
 }

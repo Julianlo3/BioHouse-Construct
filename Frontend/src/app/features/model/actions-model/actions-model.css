@@ -248,6 +248,10 @@
   transition: all 0.2s;
 }
 
+#delete-decoration{
+  background-color: #ff0000 !important;
+}
+
 .decoration-button:hover {
   background-color: var(--nat-1);
   color: var(--white);

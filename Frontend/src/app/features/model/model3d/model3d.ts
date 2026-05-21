@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { CommonModule } from '@angular/common';
 import { ActionsModel } from '../actions-model/actions-model';
 import { CubeSelectionService } from '../../../services/cube-selection.service';
+import { DeleteService } from '../../../services/delete-service';
 import { Subscription } from 'rxjs';
 
 // Servicios temáticos
@@ -42,6 +43,7 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   constructor(
     private cdr: ChangeDetectorRef,
     private cubeSelectionService: CubeSelectionService,
+    private deleteService: DeleteService,
     private sceneService: SceneService,
     private blockBuilder: BlockBuilderService,
     private selectionService: SelectionService,
@@ -56,16 +58,9 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   private subscription: Subscription = new Subscription();
 
   // ─── Propiedades públicas para el template ───────────────────────────────
-  activeButtons: Array<{
-    label: string;
-    obj: string;
-    screenX: number;
-    screenY: number;
-    offsetX: number;
-    offsetZ: number;
-    rotateY: boolean;
-    visible: boolean;
-  }> = [];
+ get activeButtons() {
+  return this.overlayService.getActiveButtons();
+  }
 
   // ─── Menú contextual (clic derecho) ───────────────────────────
   showContextMenu = false;
@@ -207,6 +202,14 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
       return;
     }
 
+      if (this.deleteService.isRemoveActive()) {
+    const decorationHit = this.selectionService.findDecorationIntersection(intersects);
+    if (decorationHit) {
+      const decorationRoot = this.selectionService.getDecorationRoot(decorationHit.object);
+      this.deleteService.notifyElementSelected(decorationRoot);
+      return;
+    }
+  }
     const cubeHit = this.selectionService.findIntersectionByUserData(
       intersects,
       'isMuro',
@@ -220,6 +223,13 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
       const selectedGroup = this.selectionService.getRootGroup(
         cubeHit.object
       );
+
+      // Si estamos en modo de eliminación, notificar al DeleteService
+      if (this.deleteService.isRemoveActive()) {
+        this.deleteService.notifyElementSelected(selectedGroup);
+        return;
+      }
+
       this.selectionService.selectCube(selectedGroup);
 
       if (this.decorationService.isAddingDecorationMode()) {
@@ -290,7 +300,6 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     if (this.selectionService.getSelectedCube() === blockToDelete) {
       this.selectionService.deselectCube();
       this.overlayService.clearButtons();
-      this.activeButtons = [];
     }
 
     this.blockBuilder.deleteBlock(blockToDelete);
@@ -360,7 +369,6 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   private updateButtonPosition(): void {
     const selectedCube = this.selectionService.getSelectedCube();
     this.overlayService.updateButtonPosition(selectedCube);
-    this.activeButtons = this.overlayService.getActiveButtons();
   }
 
   /**

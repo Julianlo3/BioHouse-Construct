@@ -26,6 +26,11 @@ export class CubeSelectionService {
   private addDecoration = new Subject<string>();
   addDecoration$ = this.addDecoration.asObservable();
 
+  private deleteMode = new Subject<void>();
+  deleteMode$ = this.deleteMode.asObservable();
+
+
+
   private saveModel = new Subject<void>();
   saveModel$ = this.saveModel.asObservable();
 
@@ -70,6 +75,12 @@ export class CubeSelectionService {
     this.addDecoration.next(decorationType);
   }
 
+  requestDeleteMode(): void {
+    this.deleteMode.next();
+  }
+
+
+
   setBlockSize(size: 'full' | 'half'): void {
     this.blockSizeSubject.next(size);
   }
@@ -97,4 +108,4 @@ export class CubeSelectionService {
   getFloorLevel(): number {
     return this.floorLevelSubject.value;
   }
-}
+}

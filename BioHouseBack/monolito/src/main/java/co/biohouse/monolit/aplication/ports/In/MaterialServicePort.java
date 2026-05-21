@@ -10,6 +10,6 @@ public interface MaterialServicePort {
     public MaterialPrice updatePrice(MaterialPrice materialPrice);
     public List<MaterialPrice> getAllPrices();
     public MaterialPrice getPriceByType(String typeMaterial);
-
+    public void deletePrice(java.util.UUID uuid);
 
 }

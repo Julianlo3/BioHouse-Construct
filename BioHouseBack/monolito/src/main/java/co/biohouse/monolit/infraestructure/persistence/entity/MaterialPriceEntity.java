@@ -1,5 +1,6 @@
 package co.biohouse.monolit.infraestructure.persistence.entity;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 import jakarta.persistence.*;
@@ -30,12 +31,24 @@ public class MaterialPriceEntity {
     private String description;
     @Column
     private Double price;
+    @Column(nullable = false, updatable = false, columnDefinition = "TIMESTAMP DEFAULT NOW()")
+    private LocalDateTime createdAt;
+    @Column(nullable = false, columnDefinition = "TIMESTAMP DEFAULT NOW()")
+    private LocalDateTime updatedAt;
     
     @PrePersist
     public void ensureUuid() {
         if (this.uuid == null) {
             this.uuid = UUID.randomUUID();
         }
+        LocalDateTime now = LocalDateTime.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    public void updateTimestamp() {
+        this.updatedAt = LocalDateTime.now();
     }
 
 }

@@ -1,5 +1,7 @@
 package co.biohouse.monolit.aplication.ports.Out;
 
-public interface ReportModelPort {
+import co.biohouse.monolit.domain.model.Report;
 
+public interface ReportModelPort {
+    Report getArea(Report report);
 }

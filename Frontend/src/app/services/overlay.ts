@@ -2,6 +2,7 @@ import { Injectable, ChangeDetectorRef } from '@angular/core';
 import * as THREE from 'three';
 import { SceneService } from './scene';
 import { CubeSelectionService } from './cube-selection.service';
+import { DeleteService } from './delete-service';
 
 export interface ButtonConfig {
   label: string;
@@ -23,7 +24,8 @@ export class OverlayService {
 
   constructor(
     private sceneService: SceneService,
-    private cubeSelectionService: CubeSelectionService
+    private cubeSelectionService: CubeSelectionService,
+    private deleteService: DeleteService
   ) {}
 
   /**
@@ -37,8 +39,8 @@ export class OverlayService {
    * Actualiza la posición de los botones flotantes
    */
   updateButtonPosition(selectedCube: THREE.Object3D | null): void {
-    // 1. Validaciones iniciales: Si no hay cubo o está en modo decoración, limpiamos botones
-    if (this.cubeSelectionService.isDecorationActive() || !selectedCube) {
+    // 1. Validaciones iniciales: Si no hay cubo o está en modo decoración/eliminación, limpiamos botones
+    if (this.cubeSelectionService.isDecorationActive() || this.deleteService.isRemoveActive() || !selectedCube) {
       this.activeButtons = [];
       this.cdr.detectChanges();
       return;

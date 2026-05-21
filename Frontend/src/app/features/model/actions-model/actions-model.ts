@@ -1,13 +1,18 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CubeSelectionService } from '../../../services/cube-selection.service';
+import { DeleteService } from '../../../services/delete-service';
 import { Subscription } from 'rxjs';
 import { SceneService } from '../../../services/scene';
 import { BlockBuilderService } from '../../../services/block-builder';
+import { SelectionService } from '../../../services/selection';
 import { FloorManagerService, FloorData } from '../../../services/floor-manager';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ModelStateService } from '../../../services/ModelStateService';
 import { AuthService } from '../../../core/services/auth.service';
+import { ReportServiceService } from '../../../services/report-service.service';
+import { ReportRequest } from '../DTO/ReportRequest'
+import { OverlayService } from '../../../services/overlay';
 
 @Component({
   selector: 'app-actions-model',
@@ -23,6 +28,9 @@ export class ActionsModel implements OnInit, OnDestroy {
   isWallActive = false;
   isDecorationsActive = false;
   isDecorationSubMenuOpen = false;
+  isDeleteModeActive = false;
+  selectedElementForDelete: any = null;
+  isDeleteModalOpen = false;
   opacity = 1.0;
   guiasActivas: boolean = false;
   floorArea: number = 0;
@@ -31,6 +39,7 @@ export class ActionsModel implements OnInit, OnDestroy {
   isSaveModalOpen = false;
   saveTitle: string = '';
   saveDescription: string = '';
+
 
   // ─── Estado de pisos ─────────────────────────────────────────────────────
   floors: FloorData[] = [];
@@ -43,12 +52,16 @@ export class ActionsModel implements OnInit, OnDestroy {
   constructor(
     private cdr: ChangeDetectorRef,
     private cubeSelectionService: CubeSelectionService,
+    private deleteService: DeleteService,
     private sceneService: SceneService,
     private blockBuilderService: BlockBuilderService,
+    private selectionService: SelectionService,
     private floorManagerService: FloorManagerService,
     private modelStateService: ModelStateService,
-    private authService: AuthService
-  ) {}
+    private authService: AuthService,
+    private reportService: ReportServiceService,
+    private overlayService: OverlayService
+  ) { }
 
 
   ngOnInit(): void {
@@ -83,6 +96,22 @@ export class ActionsModel implements OnInit, OnDestroy {
         this.floorOpacity = this.floorManagerService.getFloorOpacity(level);
       })
     );
+
+    this.subscription.add(
+      this.deleteService.isRemoveModeActive$.subscribe(active => {
+        this.isDeleteModeActive = active;
+      })
+    );
+
+    this.subscription.add(
+      this.deleteService.showDeleteModal$.subscribe(element => {
+        if (element) {
+          this.selectedElementForDelete = element;
+          this.isDeleteModalOpen = true;
+          this.cdr.detectChanges();
+        }
+      })
+    );
   }
 
 
@@ -107,6 +136,10 @@ export class ActionsModel implements OnInit, OnDestroy {
       document.body.classList.remove('mouse-red-cursor');
       this.isBlockSubMenuOpen = false;
     } else {
+      // Deactivate other modes before activating brick mode
+      this.deactivateDecorationMode();
+      this.deactivateDeleteMode();
+      
       if (!isCurrentlyActive) {
         this.cubeSelectionService.requestSelectCube();
       }
@@ -133,6 +166,9 @@ export class ActionsModel implements OnInit, OnDestroy {
   }
 
   buildWall() {
+    this.deactivateBlockMode();
+    this.deactivateDecorationMode();
+    this.deactivateDeleteMode()
     this.isWallModalOpen = true;
   }
 
@@ -148,6 +184,9 @@ export class ActionsModel implements OnInit, OnDestroy {
   }
 
   openAddFloorModal() {
+    this.deactivateBlockMode();
+    this.deactivateDecorationMode();
+    this.deactivateDeleteMode();
     if (this.canAddFloor()) {
       this.isFloorModalOpen = true;
     } else {
@@ -187,6 +226,9 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.isDecorationSubMenuOpen = !this.isDecorationSubMenuOpen;
   }
 
+  // ─── Decoraciones ────────────────────────────────────────────────────────
+
+
   onAddDecoration(decorationType: string) {
     const isCurrentlyActive = this.cubeSelectionService.isDecorationActive();
 
@@ -195,6 +237,10 @@ export class ActionsModel implements OnInit, OnDestroy {
       document.body.classList.remove('mouse-red-cursor');
       this.isDecorationSubMenuOpen = false;
     } else {
+      // Deactivate other modes before activating decoration mode
+      this.deactivateBlockMode();
+      this.deactivateDeleteMode();
+      
       if (!this.cubeSelectionService.isRaycasterActive()) {
         this.cubeSelectionService.setRaycasterActive(true);
       }
@@ -203,6 +249,66 @@ export class ActionsModel implements OnInit, OnDestroy {
       this.isDecorationSubMenuOpen = false;
     }
   }
+
+  /**
+   * Inicia o cancela el modo de eliminación
+   */
+  onDeleteMode(): void {
+    if (this.isDeleteModeActive) {
+      // Cancelar modo de eliminación
+      this.deleteService.cancelRemove();
+      this.cubeSelectionService.setRaycasterActive(false);
+      this.isDeleteModeActive = false;
+      document.body.classList.remove('mouse-red-cursor');
+    } else {
+      // Deactivate other modes before activating delete mode
+      this.deactivateBlockMode();
+      this.deactivateDecorationMode();
+      
+      // Activar modo de eliminación
+      this.deleteService.startRemove();
+      this.cubeSelectionService.setRaycasterActive(true);
+      this.isDeleteModeActive = true;
+      document.body.classList.add('mouse-red-cursor');
+    }
+  }
+
+  /**
+   * Confirma la eliminación del elemento seleccionado
+   */
+  confirmDelete(): void {
+    if (this.selectedElementForDelete) {
+      this.deleteService.deleteElement(this.selectedElementForDelete);
+      this.selectedElementForDelete = null;
+      this.isDeleteModalOpen = false;
+      this.isDeleteModeActive = false;
+      
+      // Desactivar raycaster y modo de eliminación
+      this.cubeSelectionService.setRaycasterActive(false);
+      this.deleteService.cancelRemove();
+      document.body.classList.remove('mouse-red-cursor');
+      
+      window.alert('Elemento eliminado correctamente.');
+      this.cdr.detectChanges();
+    }
+  }
+
+  /**
+   * Cancela la eliminación sin eliminar el elemento
+   */
+  cancelDelete(): void {
+    this.selectedElementForDelete = null;
+    this.isDeleteModalOpen = false;
+    this.isDeleteModeActive = false;
+    
+    // Desactivar raycaster y modo de eliminación
+    this.cubeSelectionService.setRaycasterActive(false);
+    this.deleteService.cancelRemove();
+    document.body.classList.remove('mouse-red-cursor');
+    this.cdr.detectChanges();
+  }
+
+
 
   onOpacityChange(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -228,6 +334,9 @@ export class ActionsModel implements OnInit, OnDestroy {
   }
 
   getMessage(): string {
+    if (this.isDeleteModeActive) {
+      return 'Modo de eliminación activo. Haz clic en el elemento que deseas eliminar.';
+    }
     if (this.isDecorationsActive) {
       return 'Haz doble clic para seleccionar la posición del elemento. Utiliza la tecla Q para rotar y W (adelante), A (izquierda), S (atrás), D (derecha) para posicionar el elemento. ESC para cancelar.';
     }
@@ -246,9 +355,52 @@ export class ActionsModel implements OnInit, OnDestroy {
     document.body.classList.remove('mouse-red-cursor');
   }
 
+  /**
+   * Deactivates block/brick adding mode
+   */
+private deactivateBlockMode(): void {
+  if (this.isAddBrickActive) {
+    this.cubeSelectionService.setRaycasterActive(false);
+    this.selectionService.deselectCube();  
+    this.overlayService.clearButtons();     
+    document.body.classList.remove('mouse-red-cursor');
+    this.isBlockSubMenuOpen = false;
+  }
+}
+
+  /**
+   * Deactivates decoration adding mode
+   */
+private deactivateDecorationMode(): void {
+  if (this.isDecorationsActive) {
+    this.cubeSelectionService.setDecorationActive(false);
+    this.selectionService.deselectCube();   
+    this.overlayService.clearButtons();
+    document.body.classList.remove('mouse-red-cursor');
+    this.isDecorationSubMenuOpen = false;
+  }
+}
+
+  /**
+   * Deactivates delete mode
+   */
+private deactivateDeleteMode(): void {
+  if (this.isDeleteModeActive) {
+    this.deleteService.cancelRemove();
+    this.cubeSelectionService.setRaycasterActive(false);
+    this.selectionService.deselectCube();   
+    this.overlayService.clearButtons();     
+    document.body.classList.remove('mouse-red-cursor');
+    this.isDeleteModeActive = false;
+  }
+}
+
   // ─── Guardado ────────────────────────────────────────────────────────────
 
   saveModel() {
+      this.deactivateBlockMode();
+  this.deactivateDecorationMode();
+  this.deactivateDeleteMode();
     const model = this.modelStateService.getCurrentModel();
     this.saveTitle = model.title || '';
     this.saveDescription = model.description || '';
@@ -271,7 +423,42 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.isSaveModalOpen = false;
   }
 
+
   cancelSaveModel() {
     this.isSaveModalOpen = false;
   }
+
+    generateReport(){
+        this.deactivateBlockMode();
+  this.deactivateDecorationMode();
+  this.deactivateDeleteMode();
+    let floors;
+    floors = this.floorManagerService.getFloors();
+    console.log("Calculando el precio para pisos #" + floors.length);
+    let area: number = 0;
+    for (let index = 0; index < floors.length; index++) {
+      console.log("Area piso# " + floors[index].area);
+      area += floors[index].area;
+    }
+    console.log("Area total " + area);
+    let report: ReportRequest = {
+      id: 1,
+      numFloors: floors.length,
+      areaTotal: area
+    }
+
+    console.log("Enviando datos" + report.id + report.numFloors + report.areaTotal );
+
+    this.reportService.generateReport(report)?.subscribe({
+      next: (response) => {
+        console.log("¡El reporte se envió con éxito al backend!", response);
+      },
+      error: (error) => {
+        console.error("Hubo un error enviando el reporte al backend", error);
+    
+      }
+    });
+  }
+
+
 }

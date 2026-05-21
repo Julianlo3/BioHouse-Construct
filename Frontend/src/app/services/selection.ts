@@ -130,6 +130,46 @@ export class SelectionService {
   }
 
   /**
+   * Detectar decoraciones
+   */
+  findDecorationIntersection(
+  intersects: THREE.Intersection<THREE.Object3D>[]
+): THREE.Intersection<THREE.Object3D> | undefined {
+  return intersects.find((i) => {
+    let obj: THREE.Object3D | null = i.object;
+    while (obj) {
+      if (
+        obj.userData['typeMaterial'] === 'door' ||
+        obj.userData['typeMaterial'] === 'window'
+      ) {
+        return true;
+      }
+      obj = obj.parent;
+    }
+    return false;
+  });
+}
+
+/**
+ * Encontrar hrupo raiz de una decoración
+ */
+getDecorationRoot(obj: THREE.Object3D): THREE.Object3D {
+  let current: THREE.Object3D = obj;
+  // Primero buscamos hacia arriba el nodo con typeMaterial
+  while (current.parent) {
+    if (
+      current.userData['typeMaterial'] === 'door' ||
+      current.userData['typeMaterial'] === 'window'
+    ) {
+      return current;
+    }
+    current = current.parent;
+  }
+  // Fallback: devolver el objeto original
+  return obj;
+}
+
+  /**
    * Obtiene la posición del mouse normalizada
    */
   getMousePosition(): THREE.Vector2 {

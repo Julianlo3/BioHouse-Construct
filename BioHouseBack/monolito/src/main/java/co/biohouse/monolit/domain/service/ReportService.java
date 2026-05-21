@@ -4,14 +4,23 @@ import org.springframework.stereotype.Service;
 
 import co.biohouse.monolit.aplication.ports.In.ModelReportPort;
 import co.biohouse.monolit.domain.model.Report;
+import lombok.AllArgsConstructor;
 
 @Service
+@AllArgsConstructor
 public class ReportService implements ModelReportPort{
+
+
+    private final MaterialPriceService materialPriceService;
 
     @Override
     public Report generateReport(Report report) {
-        System.out.println("entrando");
-        return null;
+        double precioArea = materialPriceService.getPriceByType("area").getPrice();
+        System.out.println("Generando precio area $" + precioArea);
+        double precioTotal = precioArea*report.getAreaTotal();
+        Report reporteGnerado = new Report(report.getNumFloors(),report.getAreaTotal(),((float)(precioTotal)));
+        System.err.println(reporteGnerado);
+        return reporteGnerado;
     }
 
 

@@ -45,6 +45,13 @@ export class ActionsModel implements OnInit, OnDestroy {
   floors: FloorData[] = [];
   activeFloorLevel: number = 1;
   floorOpacity: number = 1.0;
+  wallsBuilt: Map<number, boolean> = new Map([
+  [1, false],
+  [2, false],
+  [3, false],
+  [4, false],
+  [5, false],
+  ]);
 
   private subscription: Subscription = new Subscription();
 
@@ -103,15 +110,12 @@ export class ActionsModel implements OnInit, OnDestroy {
       })
     );
 
-    this.subscription.add(
-      this.deleteService.showDeleteModal$.subscribe(element => {
-        if (element) {
-          this.selectedElementForDelete = element;
-          this.isDeleteModalOpen = true;
-          this.cdr.detectChanges();
-        }
-      })
-    );
+this.subscription.add(
+  this.deleteService.showDeleteModal$.subscribe(() => {
+    this.isDeleteModalOpen = true;
+    this.cdr.detectChanges();
+  })
+);
   }
 
 
@@ -175,6 +179,7 @@ export class ActionsModel implements OnInit, OnDestroy {
   confirmBuildWall() {
     this.cubeSelectionService.requestConstruirMuro();
     this.buildFloor();
+    this.wallsBuilt.set(this.activeFloorLevel, true);
     this.isWallModalOpen = false;
   }
 
@@ -224,6 +229,10 @@ export class ActionsModel implements OnInit, OnDestroy {
 
   toggleDecorationSubMenu() {
     this.isDecorationSubMenuOpen = !this.isDecorationSubMenuOpen;
+  }
+
+  areWallsBuilt(level: number): boolean {
+  return this.wallsBuilt.get(level) ?? false;
   }
 
   // ─── Decoraciones ────────────────────────────────────────────────────────
@@ -276,28 +285,23 @@ export class ActionsModel implements OnInit, OnDestroy {
   /**
    * Confirma la eliminación del elemento seleccionado
    */
-  confirmDelete(): void {
-    if (this.selectedElementForDelete) {
-      this.deleteService.deleteElement(this.selectedElementForDelete);
-      this.selectedElementForDelete = null;
-      this.isDeleteModalOpen = false;
-      this.isDeleteModeActive = false;
-      
-      // Desactivar raycaster y modo de eliminación
-      this.cubeSelectionService.setRaycasterActive(false);
-      this.deleteService.cancelRemove();
-      document.body.classList.remove('mouse-red-cursor');
-      
-      window.alert('Elemento eliminado correctamente.');
-      this.cdr.detectChanges();
-    }
-  }
+confirmDelete(): void {
+  this.deleteService.deleteAllPending(); 
+  this.isDeleteModalOpen = false;
+  this.isDeleteModeActive = false;
+  this.cubeSelectionService.setRaycasterActive(false);
+  this.deleteService.cancelRemove();
+  document.body.classList.remove('mouse-red-cursor');
+  this.cdr.detectChanges();
+}
+
 
   /**
    * Cancela la eliminación sin eliminar el elemento
    */
   cancelDelete(): void {
     this.selectedElementForDelete = null;
+    this.deleteService.clearPendingSelection();
     this.isDeleteModalOpen = false;
     this.isDeleteModeActive = false;
     
@@ -335,7 +339,11 @@ export class ActionsModel implements OnInit, OnDestroy {
 
   getMessage(): string {
     if (this.isDeleteModeActive) {
-      return 'Modo de eliminación activo. Haz clic en el elemento que deseas eliminar.';
+          const count = this.deleteService.getPendingDeleteCount();
+          const selMsg = count > 0
+      ? `${count} elemento${count > 1 ? 's' : ''} seleccionado${count > 1 ? 's' : ''} — presiona D para eliminar.`
+      : 'Haz clic en los elementos a eliminar.';
+    return `Modo eliminación: ${selMsg} Clic de nuevo sobre un elemento para deseleccionarlo.`;
     }
     if (this.isDecorationsActive) {
       return 'Haz doble clic para seleccionar la posición del elemento. Utiliza la tecla Q para rotar y W (adelante), A (izquierda), S (atrás), D (derecha) para posicionar el elemento. ESC para cancelar.';
@@ -355,9 +363,7 @@ export class ActionsModel implements OnInit, OnDestroy {
     document.body.classList.remove('mouse-red-cursor');
   }
 
-  /**
-   * Deactivates block/brick adding mode
-   */
+// Desactivar funciones para asegurar que solo un modo esté activo a la vez 
 private deactivateBlockMode(): void {
   if (this.isAddBrickActive) {
     this.cubeSelectionService.setRaycasterActive(false);
@@ -368,9 +374,7 @@ private deactivateBlockMode(): void {
   }
 }
 
-  /**
-   * Deactivates decoration adding mode
-   */
+
 private deactivateDecorationMode(): void {
   if (this.isDecorationsActive) {
     this.cubeSelectionService.setDecorationActive(false);
@@ -381,9 +385,7 @@ private deactivateDecorationMode(): void {
   }
 }
 
-  /**
-   * Deactivates delete mode
-   */
+
 private deactivateDeleteMode(): void {
   if (this.isDeleteModeActive) {
     this.deleteService.cancelRemove();

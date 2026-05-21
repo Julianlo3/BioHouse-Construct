@@ -17,7 +17,8 @@
 
       <img class="separator" src="/assets/next-Icon.svg" alt="next" />
 
-      <button class="action-button main-dark" [class.active]="isWallActive" (click)="buildWall()">
+      <button class="action-button main-dark" [class.active]="isWallActive" (click)="buildWall()"   [disabled]="areWallsBuilt(activeFloorLevel)"
+  [title]="areWallsBuilt(activeFloorLevel) ? 'Los muros ya fueron levantados' : 'Construir muros'">
         <img src="/assets/wall-Icon.svg" alt="muro" />
       </button>
 

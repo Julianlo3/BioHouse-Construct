@@ -29,10 +29,10 @@
     <div class="table-card">
       <div class="table-card-header">
         <div>
-          <h3 class="table-card-title">Clientes recientes</h3>
-          <p class="table-card-subtitle">Últimos clientes activos</p>
+          <h3 class="table-card-title">Proyectos recientes</h3>
+          <p class="table-card-subtitle">Últimos proyectos asignados activos</p>
         </div>
-        <button class="btn-ver-todos" routerLink="/asesor/clientes">
+        <button class="btn-ver-todos" routerLink="/asesor/proyectos">
           Ver todos →
         </button>
       </div>
@@ -40,28 +40,24 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Cliente</th>
-              <th>Proyectos</th>
-              <th>Última sesión</th>
+              <th>ID Proyecto</th>
+              <th>Nombre del Proyecto</th>
+              <th>Fecha</th>
               <th>Estado</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let c of recentClientes">
+            <tr *ngFor="let p of recentProyectos">
               <td>
-                <div class="client-info">
-                  <div class="client-avatar">{{ getInitials(c.nombre) }}</div>
-                  <div>
-                    <p class="client-name">{{ c.nombre }}</p>
-                    <p class="client-email">{{ c.correo }}</p>
-                  </div>
-                </div>
+                <span class="cell-text font-bold">#{{ p.id }}</span>
               </td>
-              <td><span class="project-count">{{ c.proyectos }}</span></td>
-              <td><span class="last-session">{{ c.ultimaSesion }}</span></td>
               <td>
-                <span class="badge" [ngClass]="getBadgeClass(c.estado)">
-                  {{ c.estado }}
+                <span class="project-name">{{ p.nombre }}</span>
+              </td>
+              <td><span class="last-session">{{ p.fecha | date:'dd/MM/yyyy' }}</span></td>
+              <td>
+                <span class="badge" [ngClass]="getBadgeClass(p.estado)">
+                  {{ p.estado }}
                 </span>
               </td>
             </tr>

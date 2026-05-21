@@ -121,6 +121,24 @@ public class UserServiceImpl implements UserService{
 
         user.setUltimaSesion(LocalDateTime.now());
         User saved = userRepository.save(user);
+
+        // Novedad: Sincronizar con microAsesores si el usuario es ASESOR
+        if (saved.getRole() == Role.ASESOR) {
+            try {
+                RegistroAsesorDTO peticionAsesor = new RegistroAsesorDTO(
+                        saved.getId(),
+                        saved.getNombre(),
+                        saved.getApellido(),
+                        saved.getEmail(),
+                        saved.getTelefono(),
+                        saved.getEstado()
+                );
+                asesorClient.crearAsesor(peticionAsesor);
+            } catch (Exception e) {
+                System.out.println("Error o el asesor ya existe en microAsesores: " + e.getMessage());
+            }
+        }
+
         return userMapper.toUserResponseDTO(saved);
     }
 

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap, map } from 'rxjs';
+import { Proyecto } from '../models/proyecto.model';
 
 export interface ClienteAsesor {
   id: number;
@@ -109,5 +110,11 @@ export class AsesorService {
   // DESASIGNAR CLIENTE DE ASESOR
   unassignClienteFromAsesor(asesorId: number, clienteId: number): void {
     // Esta funcionalidad requeriría un endpoint específico en el backend
+  }
+
+  // OBTENER PROYECTOS ASIGNADOS
+  getProyectosAsignados(asesorId: number): Observable<Proyecto[]> {
+    // Este endpoint debería ser implementado en el backend
+    return this.http.get<Proyecto[]>(`${this.apiUrl}/${asesorId}/proyectos`);
   }
 }

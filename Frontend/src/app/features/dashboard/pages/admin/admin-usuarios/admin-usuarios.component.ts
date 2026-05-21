@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AsesorService, Asesor } from '../../../../../core/services/asesor.service';
 import { AdminService } from '../../../../../core/services/admin.service';
 import { Usuario } from '../../../../../core/models/usuario.model';
 
@@ -32,7 +31,6 @@ export class AdminUsuariosComponent implements OnInit {
   selectedEstado = '';
   selectedRegion = '';
   regions: string[] = [];
-  asesores: Asesor[] = [];
   clientes: Usuario[] = [];
 
  /* clientes: Cliente[] = [
@@ -53,12 +51,7 @@ export class AdminUsuariosComponent implements OnInit {
   clienteToEdit: Cliente | null = null;
   newEstado = true;
 
-  // MODAL ASIGNAR ASESOR
-  showAsesorModal = false;
-  clienteToAssignAsesor: Cliente | null = null;
-  selectedAsesorId: number | null = null;
-
-  constructor(private asesorService: AsesorService,
+  constructor(
     private adminService: AdminService
   ) {}
 
@@ -144,62 +137,4 @@ saveEstado(): void {
     });
 }
 
-  // OBTENER NOMBRE DEL ASESOR POR ID
-  getAsesorNombre(asesorId: number | null): string {
-    if (!asesorId) return 'Sin asesor';
-    const asesor = this.asesores.find(a => a.id === asesorId);
-    return asesor ? `${asesor.nombre} ${asesor.apellido}` : 'Sin asesor';
-  }
-
-  // ASIGNAR ASESOR
-  openAsesorModal(cliente: Cliente): void {
-    this.clienteToAssignAsesor = cliente;
-    //this.selectedAsesorId = cliente.asesorId;
-    this.showAsesorModal = true;
-  }
-
-  closeAsesorModal(): void {
-    this.showAsesorModal = false;
-    this.clienteToAssignAsesor = null;
-    this.selectedAsesorId = null;
-  }
-
-  onAsesorChange(): void {
-    // Este método ayuda a Angular a detectar cambios en el select
-    console.log('Asesor seleccionado:', this.selectedAsesorId);
-  }
-/*
-  saveAsesor(): void {
-    if (this.clienteToAssignAsesor) {
-      const index = this.clientes.findIndex(c => c.id === this.clienteToAssignAsesor!.id);
-      if (index !== -1) {
-        // Convertir a número si es necesario
-        const asesorId = this.selectedAsesorId ? Number(this.selectedAsesorId) : null;
-
-        // Si el cliente tenía un asesor anterior, desasignarlo
-        const asesorAnterior = this.clientes[index].asesorId;
-        if (asesorAnterior && asesorAnterior !== asesorId) {
-          this.asesorService.unassignClienteFromAsesor(asesorAnterior, this.clienteToAssignAsesor.id);
-        }
-
-        // Asignar cliente al nuevo asesor
-        if (asesorId) {
-          const clienteData = {
-            id: this.clienteToAssignAsesor.id,
-            nombre: this.clienteToAssignAsesor.nombre,
-            apellido: this.clienteToAssignAsesor.apellido,
-            correo: this.clienteToAssignAsesor.correo,
-            telefono: this.clienteToAssignAsesor.telefono
-          };
-          this.asesorService.assignClienteToAsesor(asesorId, clienteData);
-        }
-
-        // Actualizar el cliente en la lista local
-        this.clientes[index].asesorId = asesorId;
-        // Forzar re-render del array para detectar cambios
-        this.clientes = [...this.clientes];
-      }
-    }
-    this.closeAsesorModal();
-  } */
 }

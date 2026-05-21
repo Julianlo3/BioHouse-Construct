@@ -17,15 +17,15 @@ export class AsesorDashboardComponent implements OnInit {
   today = new Date();
 
   stats = [
-    { icon: '👥', label: 'Clientes asignados',      value: 0, sub: 'activos hoy',     color: 'stat-green'  },
+    { icon: '🏗️', label: 'Proyectos asignados',     value: 0, sub: 'activos',         color: 'stat-green'  },
     { icon: '📄', label: 'Cotizaciones en gestión', value: 0, sub: 'pendientes',       color: 'stat-blue'   },
     { icon: '✅', label: 'Cotizaciones cerradas',   value: 0, sub: 'Este mes',         color: 'stat-yellow' },
     { icon: '⏳', label: 'En negociación',          value: 0, sub: 'Requieren atención', color: 'stat-purple' },
   ];
 
-  recentClientes: any[] = [];
+  recentProyectos: any[] = [];
   recentCotizaciones: any[] = [];
-  isLoadingClientes = true;
+  isLoadingProyectos = true;
   isLoadingCotizaciones = true;
 
   constructor(
@@ -40,32 +40,29 @@ export class AsesorDashboardComponent implements OnInit {
   }
 
   cargarDatos(): void {
-    // Obtener asesor actual y sus clientes
+    // Obtener proyectos asignados
     const currentUser = this.authService.getUser();
-    if (currentUser) {
-      this.asesorService.getAsesores().subscribe({
-        next: (asesores) => {
-          const miAsesor = asesores.find(a => a.correo === currentUser.email);
-          const misClientes = miAsesor?.clientes || [];
-
-          this.recentClientes = misClientes.slice(0, 4).map(c => ({
-            nombre: `${c.nombre} ${c.apellido}`,
-            correo: c.correo,
-            proyectos: 0,
-            ultimaSesion: 'No disponible',
-            estado: 'Activo' // Ajustar si el cliente asesor tiene estado
+    if (currentUser && currentUser.id) {
+      this.asesorService.getProyectosAsignados(currentUser.id).subscribe({
+        next: (proyectos) => {
+          this.recentProyectos = (proyectos || []).slice(0, 4).map(p => ({
+            id: p.id,
+            nombre: p.nombre,
+            clienteId: p.usuarioId,
+            fecha: p.fecha,
+            estado: p.estado
           }));
-          this.stats[0].value = misClientes.length;
-          this.isLoadingClientes = false;
+          this.stats[0].value = (proyectos || []).length;
+          this.isLoadingProyectos = false;
         },
         error: (err) => {
-          console.error('Error cargando asesores/clientes:', err);
-          this.recentClientes = [];
-          this.isLoadingClientes = false;
+          console.error('Error cargando proyectos del asesor:', err);
+          this.recentProyectos = [];
+          this.isLoadingProyectos = false;
         }
       });
     } else {
-      this.isLoadingClientes = false;
+      this.isLoadingProyectos = false;
     }
 
     // Cargar cotizaciones

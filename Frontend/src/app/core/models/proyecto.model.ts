@@ -10,6 +10,7 @@ export interface Proyecto {
   area: number;
   fecha: string;
   estado: EstadoProyectoEnum;
+  asesorId?: number;
 }
 
 export enum EstadoProyectoEnum {

@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { Usuario } from '../models/usuario.model';
 import { Cotizacion } from '../models/cotizacion.model';
 import { Material } from '../models/material.model';
+import { Proyecto } from '../models/proyecto.model';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -13,10 +14,11 @@ export class AdminService {
   private apiUrlCotizaciones = 'http://localhost:8081/api/v1/cotizaciones';
   private apiUrlMaterials = 'http://localhost:8081/api/v1/materials';
   private apiUrlReportes = 'http://localhost:8081/api/v1/reportes';
+  private apiUrlProyectos = 'http://localhost:8081/api/v1/proyectos'; // Placeholder para endpoint de proyectos
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
-  getPerfil(id : number): Observable<Usuario> {
+  getPerfil(id: number): Observable<Usuario> {
     return this.http.get<Usuario>(`${this.apiUrl}/${id}`);
   }
 
@@ -31,7 +33,7 @@ export class AdminService {
   }
 
   cambiarEstadoUsuario(id: number, estado: boolean): Observable<Usuario> {
-    return this.http.put<Usuario>(`${this.apiUrl}/${id}/estado?estado=${estado}`,{});
+    return this.http.put<Usuario>(`${this.apiUrl}/${id}/estado?estado=${estado}`, {});
   }
 
   // COTIZACIONES
@@ -59,5 +61,15 @@ export class AdminService {
 
   crearAsesor(data: { nombre: string; apellido: string; email: string; telefono: string }): Observable<Usuario> {
     return this.http.post<Usuario>(`${this.apiUrl}/registro-asesor`, data);
+  }
+
+  // PROYECTOS
+  getAllProyectos(): Observable<Proyecto[]> {
+    return this.http.get<Proyecto[]>(`${this.apiUrlProyectos}/all`);
+  }
+
+  asignarAsesorAProyecto(proyectoId: number, asesorId: number): Observable<Proyecto> {
+    // Ajustar este endpoint cuando el backend lo tenga listo
+    return this.http.put<Proyecto>(`${this.apiUrlProyectos}/${proyectoId}/asesor/${asesorId}`, {});
   }
 }

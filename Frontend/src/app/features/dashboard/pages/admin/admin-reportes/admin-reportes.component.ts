@@ -8,7 +8,7 @@ import { PdfService } from '../../../../../core/services/pdf.service';
 @Component({
   selector: 'app-admin-reportes',
   standalone: true,
-  imports: [CommonModule, BaseChartDirective],
+  imports: [CommonModule],
   templateUrl: './admin-reportes.component.html',
   styleUrl: './admin-reportes.component.css'
 })

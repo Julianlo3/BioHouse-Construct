@@ -12,6 +12,9 @@ public class Model3D {
     private String city;
     private String department;
     private List<Material> materials = new ArrayList<>();
+    private List<WallSegment> wallSegments = new ArrayList<>();
+    private List<BlockModification> modifications = new ArrayList<>();
+    private List<FloorMetadata> floors = new ArrayList<>();
     private User owner;
 
     public Model3D() {
@@ -60,6 +63,15 @@ public class Model3D {
     public void setMaterials(List<Material> materials) {
         this.materials = materials;
     }
+
+    public List<WallSegment> getWallSegments() { return wallSegments; }
+    public void setWallSegments(List<WallSegment> wallSegments) { this.wallSegments = wallSegments; }
+
+    public List<BlockModification> getModifications() { return modifications; }
+    public void setModifications(List<BlockModification> modifications) { this.modifications = modifications; }
+
+    public List<FloorMetadata> getFloors() { return floors; }
+    public void setFloors(List<FloorMetadata> floors) { this.floors = floors; }
 
     public User getOwner() {
         return owner;

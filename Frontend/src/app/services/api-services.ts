@@ -9,7 +9,7 @@ import {
   Model3DRequest,
   UserRequest,
   MaterialsResponse,
-  ReportRequest
+  PriceRequest
 } from '../features/model/DTO/dto';
 
 @Injectable({
@@ -63,8 +63,7 @@ export class Model3dService {
     return this.http.delete<void>(`${this.API_URL}/delete`, { body: request });
   }
 
-    // enviar area al back 
-  generateReport(request: ReportRequest): Observable<void>{
+  generateReport(request: PriceRequest): Observable<void>{
     return this.http.post<void>(`${this.API_URL}/report`,  request );
   }
 }

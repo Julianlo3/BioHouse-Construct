@@ -64,6 +64,6 @@ export class Model3dService {
   }
 
   generateReport(request: PriceRequest): Observable<void>{
-    return this.http.post<void>(`${this.API_URL}/report`,  request );
+    return this.http.post<void>(`${this.API_URL}/price`,  request );
   }
 }

@@ -168,10 +168,38 @@ export class ActionsModel implements OnInit, OnDestroy {
     return this.blockBuilderService.getColumnCount();
   }
 
+  // ─── Validaciones del Pipeline ───────────────────────────────────────────
+
+  areWallsRaised(): boolean {
+    if (!this.sceneService.getScene()) return false;
+    const activeLevel = this.activeFloorLevel;
+    const walls = this.sceneService.getWalls(activeLevel);
+    const baseY = (activeLevel - 1) * this.floorManagerService.getFloorHeight();
+    return walls.some(w => w.position.y > baseY + 0.1);
+  }
+
+  hasMinimumBricks(): boolean {
+    if (!this.sceneService.getScene()) return false;
+    const activeLevel = this.activeFloorLevel;
+    const walls = this.sceneService.getWalls(activeLevel);
+    return walls.length >= 3;
+  }
+
   buildWall() {
     this.deactivateBlockMode();
     this.deactivateDecorationMode();
     this.deactivateDeleteMode();
+
+    if (this.areWallsRaised()) {
+      window.alert("Los muros de este piso ya han sido alzados.");
+      return;
+    }
+
+    if (!this.hasMinimumBricks()) {
+      window.alert("Debes colocar al menos 3 ladrillos para poder alzar los muros del piso actual.");
+      return;
+    }
+
     this.isWallModalOpen = true;
   }
 
@@ -194,6 +222,12 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.deactivateBlockMode();
     this.deactivateDecorationMode();
     this.deactivateDeleteMode();
+
+    if (!this.areWallsRaised()) {
+      window.alert("Debes alzar los muros del piso actual antes de agregar un nuevo piso.");
+      return;
+    }
+
     if (this.canAddFloor()) {
       this.isFloorModalOpen = true;
     } else {
@@ -234,6 +268,10 @@ export class ActionsModel implements OnInit, OnDestroy {
   }
 
   toggleDecorationSubMenu() {
+    if (!this.areWallsRaised()) {
+      window.alert("Debes alzar los muros del piso actual antes de agregar puertas o ventanas.");
+      return;
+    }
     this.isDecorationSubMenuOpen = !this.isDecorationSubMenuOpen;
   }
 
@@ -244,6 +282,11 @@ export class ActionsModel implements OnInit, OnDestroy {
   // ─── Decoraciones ────────────────────────────────────────────────────────
 
   onAddDecoration(decorationType: string) {
+    if (!this.areWallsRaised()) {
+      window.alert("Debes alzar los muros del piso actual antes de agregar puertas o ventanas.");
+      return;
+    }
+
     const isCurrentlyActive = this.cubeSelectionService.isDecorationActive();
 
     if (isCurrentlyActive) {

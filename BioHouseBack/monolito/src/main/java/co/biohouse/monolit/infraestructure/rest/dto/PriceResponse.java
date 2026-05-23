@@ -9,10 +9,12 @@ import lombok.Setter;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public class ReportResponse {
+public class PriceResponse {
 
     private int idPrice;
+    private int idClient;
+    private int idModel;
     private float priceTotal;
-    private int[] areas;
+    private float[] areas;
 
 }

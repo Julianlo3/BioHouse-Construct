@@ -27,6 +27,12 @@ public class PriceEntity {
     private int id;
 
     @Column
+    private int idClient;
+
+    @Column
+    private int idModel;
+
+    @Column
     private int numFloors;
     @Column
     private float areaTotal;

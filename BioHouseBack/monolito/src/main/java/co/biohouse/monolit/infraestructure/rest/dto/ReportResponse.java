@@ -11,6 +11,8 @@ import lombok.Setter;
 @NoArgsConstructor
 public class ReportResponse {
 
-    private long total;
+    private int idPrice;
+    private float priceTotal;
+    private int[] areas;
 
 }

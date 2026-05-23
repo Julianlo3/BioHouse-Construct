@@ -1,5 +1,5 @@
 export interface ReportRequest{
-    id: number;
-    numFloors: number;
-    areaTotal: number;
+    idClient: number;
+    idPModel: number;
+    areas: number[];
 }

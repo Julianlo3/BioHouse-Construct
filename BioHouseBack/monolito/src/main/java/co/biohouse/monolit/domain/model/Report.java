@@ -2,7 +2,7 @@ package co.biohouse.monolit.domain.model;
 
 public class Report {
 
-    private Long id;
+    private int id;
     private int numFloors;
     private float areaTotal;
     private float price;
@@ -17,11 +17,11 @@ public class Report {
         this.price = price;
     }
 
-    public Long getId() {
+    public int getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(int id) {
         this.id = id;
     }
 

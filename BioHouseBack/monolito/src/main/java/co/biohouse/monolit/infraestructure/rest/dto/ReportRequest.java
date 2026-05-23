@@ -4,7 +4,7 @@ import lombok.Data;
 
 @Data
 public class ReportRequest {
-    private Long id;
-    private int numFloors;
-    private float areaTotal;
+    private int idClient;
+    private int idModel;
+    private int[] areas;
 }

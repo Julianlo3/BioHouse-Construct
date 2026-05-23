@@ -26,8 +26,7 @@ public class ReportController {
     private final ReportService reportService;
 
     @PostMapping
-    public ResponseEntity<Report> generateReport( @RequestBody Report request){
-        
+    public ResponseEntity<Report> generateReport( @RequestBody ReportRequest request){
             return new ResponseEntity<>(reportService.generateReport(request),HttpStatus.CREATED);
         }
     

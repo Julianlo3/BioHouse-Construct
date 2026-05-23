@@ -26,6 +26,103 @@ public class MapperEntity {
         return entity;
     }
 
+    // --- WALL SEGMENT MAPPING ---
+
+    public List<WallSegmentEntity> wallSegmentListToEntityList(List<WallSegment> segments, Model3DEntity modelEntity) {
+        if (segments == null) return new ArrayList<>();
+        return segments.stream().map(s -> {
+            WallSegmentEntity e = new WallSegmentEntity();
+            e.setStartX(s.getStartX());
+            e.setStartZ(s.getStartZ());
+            e.setDirection(s.getDirection());
+            e.setBlockCount(s.getBlockCount());
+            e.setBlockSize(s.getBlockSize());
+            e.setFloorLevel(s.getFloorLevel());
+            e.setModel(modelEntity);
+            return e;
+        }).collect(Collectors.toList());
+    }
+
+    public List<WallSegment> wallSegmentEntityListToDomainList(List<WallSegmentEntity> entities) {
+        if (entities == null) return new ArrayList<>();
+        return entities.stream().map(e -> {
+            WallSegment s = new WallSegment();
+            s.setStartX(e.getStartX());
+            s.setStartZ(e.getStartZ());
+            s.setDirection(e.getDirection());
+            s.setBlockCount(e.getBlockCount());
+            s.setBlockSize(e.getBlockSize());
+            s.setFloorLevel(e.getFloorLevel());
+            return s;
+        }).collect(Collectors.toList());
+    }
+
+    // --- BLOCK MODIFICATION MAPPING ---
+
+    public List<BlockModificationEntity> blockModificationListToEntityList(List<BlockModification> modifications, Model3DEntity modelEntity) {
+        if (modifications == null) return new ArrayList<>();
+        return modifications.stream().map(b -> {
+            BlockModificationEntity e = new BlockModificationEntity();
+            e.setType(b.getType());
+            e.setPositionX(b.getPositionX());
+            e.setPositionY(b.getPositionY());
+            e.setPositionZ(b.getPositionZ());
+            e.setBlockSize(b.getBlockSize());
+            e.setRotationY(b.getRotationY());
+            e.setFloorLevel(b.getFloorLevel());
+            e.setModel(modelEntity);
+            return e;
+        }).collect(Collectors.toList());
+    }
+
+    public List<BlockModification> blockModificationEntityListToDomainList(List<BlockModificationEntity> entities) {
+        if (entities == null) return new ArrayList<>();
+        return entities.stream().map(e -> {
+            BlockModification b = new BlockModification();
+            b.setType(e.getType());
+            b.setPositionX(e.getPositionX());
+            b.setPositionY(e.getPositionY());
+            b.setPositionZ(e.getPositionZ());
+            b.setBlockSize(e.getBlockSize());
+            b.setRotationY(e.getRotationY());
+            b.setFloorLevel(e.getFloorLevel());
+            return b;
+        }).collect(Collectors.toList());
+    }
+
+    // --- FLOOR METADATA MAPPING ---
+
+    public List<FloorMetadataEntity> floorMetadataListToEntityList(List<FloorMetadata> floors, Model3DEntity modelEntity) {
+        if (floors == null) return new ArrayList<>();
+        return floors.stream().map(f -> {
+            FloorMetadataEntity e = new FloorMetadataEntity();
+            e.setLevel(f.getLevel());
+            e.setWallsBuilt(f.isWallsBuilt());
+            e.setHasFloorSlab(f.isHasFloorSlab());
+            e.setHasCeilingSlab(f.isHasCeilingSlab());
+            e.setOpacity(f.getOpacity());
+            e.setArea(f.getArea());
+            e.setModel(modelEntity);
+            return e;
+        }).collect(Collectors.toList());
+    }
+
+    public List<FloorMetadata> floorMetadataEntityListToDomainList(List<FloorMetadataEntity> entities) {
+        if (entities == null) return new ArrayList<>();
+        return entities.stream().map(e -> {
+            FloorMetadata f = new FloorMetadata();
+            f.setLevel(e.getLevel());
+            f.setWallsBuilt(e.isWallsBuilt());
+            f.setHasFloorSlab(e.isHasFloorSlab());
+            f.setHasCeilingSlab(e.isHasCeilingSlab());
+            f.setOpacity(e.getOpacity());
+            f.setArea(e.getArea());
+            return f;
+        }).collect(Collectors.toList());
+    }
+
+    // --- MODEL3D MAPPING ---
+
     public Model3DEntity model3DToModel3DEntity(Model3D model, User owner) {
         if (model == null) return null;
         Model3DEntity entity = new Model3DEntity();
@@ -36,8 +133,10 @@ public class MapperEntity {
         entity.setDepartment(model.getDepartment());
         entity.setOwner(userToUserEntity(owner));
         
-        // Mapeamos los materiales usando la segunda función
         entity.setMaterials(materialListToMaterialEntityList(model.getMaterials(), entity));
+        entity.setWallSegments(wallSegmentListToEntityList(model.getWallSegments(), entity));
+        entity.setModifications(blockModificationListToEntityList(model.getModifications(), entity));
+        entity.setFloors(floorMetadataListToEntityList(model.getFloors(), entity));
         
         return entity;
     }
@@ -83,8 +182,10 @@ public class MapperEntity {
         domainModel.setDepartment(entity.getDepartment());
         domainModel.setOwner(userEntityToUser(entity.getOwner()));
         
-        // Mapeamos los materiales de entidad a dominio
         domainModel.setMaterials(materialEntityListToMaterialList(entity.getMaterials()));
+        domainModel.setWallSegments(wallSegmentEntityListToDomainList(entity.getWallSegments()));
+        domainModel.setModifications(blockModificationEntityListToDomainList(entity.getModifications()));
+        domainModel.setFloors(floorMetadataEntityListToDomainList(entity.getFloors()));
         
         return domainModel;
     }

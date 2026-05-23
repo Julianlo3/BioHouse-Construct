@@ -134,6 +134,9 @@ export class MyProjectsComponent implements OnInit {
       city: this.editCity,
       department: this.editDepartment,
       materials: [],
+      wallSegments: [],
+      modifications: [],
+      floors: [],
       owner: { id: user.id, username: user.nombre || user.email, email: user.email }
     };
     this.model3dService.updateModel(modelToUpdate).subscribe({

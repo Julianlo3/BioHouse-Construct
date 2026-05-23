@@ -503,14 +503,27 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     this.modelStateService.loadModel(modelData);
     this.floorManager.resetFloors();
 
-    this.blockBuilder.loadModelFromData(modelData.materials);
+    const hasNewFormat = modelData.wallSegments && modelData.wallSegments.length > 0;
 
-    if (!modelData.materials || modelData.materials.length === 0) {
-      this.blockBuilder.buildCube(0, 0, 'full', 1, true);
-      this.floorManager.markExistingWallsAsFloor1(this.sceneService.getWalls());
+    if (hasNewFormat) {
+      // NUEVO sistema de carga: reconstrucción desde segmentos
+      this.blockBuilder.loadFromSegments(
+        modelData.wallSegments,
+        modelData.modifications || [],
+        modelData.floors || [],
+        modelData.materials || []
+      );
+    } else {
+      // Sistema legacy: desde materiales individuales
+      this.blockBuilder.loadModelFromData(modelData.materials);
+
+      if (!modelData.materials || modelData.materials.length === 0) {
+        this.blockBuilder.buildCube(0, 0, 'full', 1, true);
+        this.floorManager.markExistingWallsAsFloor1(this.sceneService.getWalls());
+      }
+
+      this.floorManager.loadFloorsFromData(modelData.materials);
     }
-
-    this.floorManager.loadFloorsFromData(modelData.materials);
 
     if (this.sceneService.getWalls(1).length >= 3) {
       this.blockBuilder.buildGroundFloor();

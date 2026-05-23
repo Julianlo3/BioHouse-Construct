@@ -39,10 +39,25 @@ public class Model3DRepository implements Model3DRepositoryPort {
             }
         }
 
-        // Asignar la relación de todos los hijos (metriales) al modelo padre antes de persistir.
+        // Asignar la relación de todos los hijos al modelo padre antes de persistir.
         if (model.getMaterials() != null) {
             for (MaterialEntity material : model.getMaterials()) {
                 material.setModel(model);
+            }
+        }
+        if (model.getWallSegments() != null) {
+            for (var ws : model.getWallSegments()) {
+                ws.setModel(model);
+            }
+        }
+        if (model.getModifications() != null) {
+            for (var mod : model.getModifications()) {
+                mod.setModel(model);
+            }
+        }
+        if (model.getFloors() != null) {
+            for (var floor : model.getFloors()) {
+                floor.setModel(model);
             }
         }
 
@@ -64,7 +79,9 @@ public class Model3DRepository implements Model3DRepositoryPort {
     public Model3DEntity getModelById(Long id) {
         try {
             return entityManager.createQuery(
-                            "SELECT m FROM Model3DEntity m LEFT JOIN FETCH m.materials WHERE m.id = :id",
+                            "SELECT m FROM Model3DEntity m " +
+                            "LEFT JOIN FETCH m.materials " +
+                            "WHERE m.id = :id",
                             Model3DEntity.class)
                     .setParameter("id", id)
                     .getSingleResult();
@@ -100,7 +117,7 @@ public class Model3DRepository implements Model3DRepositoryPort {
             existing.setCity(model.getCity());
             existing.setDepartment(model.getDepartment());
             
-            // Solo reemplazar materiales si se enviaron
+            // Reemplazar datos hijos si se enviaron
             if (model.getMaterials() != null && !model.getMaterials().isEmpty()) {
                 deleteMaterialsByModelId(id);
                 for (MaterialEntity material : model.getMaterials()) {
@@ -108,7 +125,31 @@ public class Model3DRepository implements Model3DRepositoryPort {
                 }
                 saveListMaterials(model.getMaterials());
             }
-            
+
+            if (model.getWallSegments() != null && !model.getWallSegments().isEmpty()) {
+                deleteWallSegmentsByModelId(id);
+                for (var ws : model.getWallSegments()) {
+                    ws.setModel(existing);
+                    entityManager.persist(ws);
+                }
+            }
+
+            if (model.getModifications() != null && !model.getModifications().isEmpty()) {
+                deleteModificationsByModelId(id);
+                for (var mod : model.getModifications()) {
+                    mod.setModel(existing);
+                    entityManager.persist(mod);
+                }
+            }
+
+            if (model.getFloors() != null && !model.getFloors().isEmpty()) {
+                deleteFloorsByModelId(id);
+                for (var floor : model.getFloors()) {
+                    floor.setModel(existing);
+                    entityManager.persist(floor);
+                }
+            }
+
             return entityManager.merge(existing);
         }
         return null;
@@ -141,6 +182,42 @@ public class Model3DRepository implements Model3DRepositoryPort {
     public boolean deleteMaterialsByModelId(Long modelId) {
         try {
             entityManager.createQuery("DELETE FROM MaterialEntity m WHERE m.model.id = :modelId")
+                    .setParameter("modelId", modelId)
+                    .executeUpdate();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean deleteWallSegmentsByModelId(Long modelId) {
+        try {
+            entityManager.createQuery("DELETE FROM WallSegmentEntity w WHERE w.model.id = :modelId")
+                    .setParameter("modelId", modelId)
+                    .executeUpdate();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean deleteModificationsByModelId(Long modelId) {
+        try {
+            entityManager.createQuery("DELETE FROM BlockModificationEntity b WHERE b.model.id = :modelId")
+                    .setParameter("modelId", modelId)
+                    .executeUpdate();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @Override
+    public boolean deleteFloorsByModelId(Long modelId) {
+        try {
+            entityManager.createQuery("DELETE FROM FloorMetadataEntity f WHERE f.model.id = :modelId")
                     .setParameter("modelId", modelId)
                     .executeUpdate();
             return true;

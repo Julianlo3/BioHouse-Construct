@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { SceneService } from './scene';
 import { AssetLoaderService } from './asset-loader';
 import { FloorManagerService } from './floor-manager';
+import { WallSegmentDTO, BlockModificationDTO, FloorMetadataDTO, MaterialsResponse } from '../features/model/DTO/dto';
 
 const LARGO = 3.0;
 const ANCHO = 0.4;
@@ -610,6 +611,30 @@ export class BlockBuilderService {
   decrementBlockCount(): void { this.numBlocks--; }
   incrementBlockCount(): void { this.numBlocks++; }
 
+  public shouldKeepInMaterials(obj: THREE.Object3D): boolean {
+    const t = obj.userData['typeMaterial'] as string;
+
+    if (t === 'door' || t === 'window' || t === 'column') return true;
+
+    const level = obj.userData['floorLevel'] || 0;
+    if (level <= 0) return false;
+
+    if (t?.includes('block')) {
+      const baseY = (level - 1) * this.floorManager.getFloorHeight();
+      const raised = Math.abs(obj.position.y - baseY) >= 0.1;
+      if (raised) {
+        const hasBase = this.sceneService.getWalls(level).some(w =>
+          Math.abs(w.position.x - obj.position.x) < 0.1 &&
+          Math.abs(w.position.z - obj.position.z) < 0.1 &&
+          Math.abs(w.position.y - baseY) < 0.1
+        );
+        return !hasBase;
+      }
+      return false;
+    }
+    return false;
+  }
+
 
 
   // ─── Reconstrucción desde datos guardados ─────────────────────────────────
@@ -770,6 +795,565 @@ export class BlockBuilderService {
     this.numBlocks = 0;
     this.numColumns = 0;
     COLUMNATRASERA = false;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // NUEVO SISTEMA DE GUARDADO: EXTRACCIÓN DE SEGMENTOS DE PARED
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  /**
+   * Extrae todos los datos de la escena en el nuevo formato compacto.
+   * Devuelve { wallSegments, modifications, floors } para enviar al backend.
+   */
+  extractAllFloorsData(): {
+    wallSegments: WallSegmentDTO[];
+    modifications: BlockModificationDTO[];
+    floors: FloorMetadataDTO[];
+  } {
+    const wallSegments: WallSegmentDTO[] = [];
+    const modifications: BlockModificationDTO[] = [];
+    const floors: FloorMetadataDTO[] = [];
+
+    const alturaEntrepiso = this.floorManager.getFloorHeight();
+
+    // Detectar pisos desde bloques en escena además del floorManager
+    const levelsFromBlocks = new Set(
+      this.sceneService.getWalls().map(w => w.userData['floorLevel']).filter((l): l is number => l != null)
+    );
+    const maxLevel = Math.max(
+      this.floorManager.getFloorCount(),
+      ...Array.from(levelsFromBlocks),
+      1
+    );
+
+    console.log(`[extractAllFloorsData] floorManager floors: ${this.floorManager.getFloorCount()}, levels from blocks: ${Array.from(levelsFromBlocks)}, maxLevel: ${maxLevel}`);
+
+    for (let level = 1; level <= maxLevel; level++) {
+      const baseY = (level - 1) * alturaEntrepiso;
+      const result = this.extractSegmentsForFloor(level, baseY);
+      wallSegments.push(...result.segments);
+      modifications.push(...result.addedBlocks);
+
+      const sueloExists = !!this.sceneService.getScene().getObjectByName(`suelo_piso_${level}`);
+      const techoExists = !!this.sceneService.getScene().getObjectByName(`techo_piso_${level}`);
+
+      floors.push({
+        level,
+        wallsBuilt: result.wallsBuilt,
+        hasFloorSlab: sueloExists,
+        hasCeilingSlab: techoExists,
+        opacity: this.floorManager.getFloorOpacity(level),
+        area: this.floorManager.getFloors().find(f => f.level === level)?.area || 0,
+      });
+
+      console.log(`[extractAllFloorsData] Floor ${level}: ${result.segments.length} segments, ${result.addedBlocks.length} added, wallsBuilt=${result.wallsBuilt}, suelo=${sueloExists}, techo=${techoExists}`);
+    }
+
+    // Detectar bloques raised eliminados por el usuario
+    for (let level = 1; level <= maxLevel; level++) {
+      const floorMeta = floors.find(f => f.level === level);
+      if (floorMeta && floorMeta.wallsBuilt) {
+        const baseY = (level - 1) * alturaEntrepiso;
+        const deletedBlocks = this.findDeletedRaisedBlocks(level, baseY, wallSegments, modifications);
+        modifications.push(...deletedBlocks);
+      }
+    }
+
+    console.log(`[extractAllFloorsData] TOTAL: ${wallSegments.length} segments, ${modifications.length} modifications, ${floors.length} floors`);
+    return { wallSegments, modifications, floors };
+  }
+
+  private extractSegmentsForFloor(level: number, baseY: number): {
+    segments: WallSegmentDTO[];
+    addedBlocks: BlockModificationDTO[];
+    wallsBuilt: boolean;
+  } {
+    const walls = this.sceneService.getWalls(level);
+    console.log(`[extractSegmentsForFloor] Level ${level}: ${walls.length} total walls, baseY=${baseY}`);
+
+    // Separar bloques base (en el suelo del piso) vs levantados
+    let baseBlocks = walls.filter(w => Math.abs(w.position.y - baseY) < 0.1);
+    const raisedBlocks = walls.filter(w => Math.abs(w.position.y - baseY) >= 0.1);
+    const wallsBuilt = raisedBlocks.length >= 16;
+
+    // Deduplicar bloques base por posición (misma X,Z)
+    const seen = new Set<string>();
+    baseBlocks = baseBlocks.filter(b => {
+      const key = `${Math.round(b.position.x * 100)},${Math.round(b.position.z * 100)}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+
+    console.log(`[extractSegmentsForFloor] Level ${level}: ${baseBlocks.length} unique base, ${raisedBlocks.length} raised → wallsBuilt=${wallsBuilt}`);
+
+    // Agrupar bloques base en segmentos
+    const { segments, usedBlocks } = this.groupIntoWallSegments(baseBlocks, level);
+    console.log(`[extractSegmentsForFloor] Level ${level}: ${segments.length} segments from ${usedBlocks.length}/${baseBlocks.length} base blocks`);
+
+    // Bloques base que NO forman parte de ningún segmento → 'added'
+    const usedSet = new Set(usedBlocks);
+    const addedBlocks: BlockModificationDTO[] = baseBlocks
+      .filter(b => !usedSet.has(b))
+      .map(b => ({
+        type: 'added',
+        positionX: b.position.x,
+        positionY: b.position.y,
+        positionZ: b.position.z,
+        blockSize: b.userData['blockSize'] || 'full',
+        rotationY: b.rotation.y,
+        floorLevel: level,
+      }));
+
+    return { segments, addedBlocks, wallsBuilt };
+  }
+
+  private groupIntoWallSegments(
+    baseBlocks: THREE.Object3D[],
+    level: number
+  ): { segments: WallSegmentDTO[]; usedBlocks: THREE.Object3D[] } {
+    const segments: WallSegmentDTO[] = [];
+    const usedBlocks: THREE.Object3D[] = [];
+
+    // Separar por rotación
+    const notRotated = baseBlocks.filter(b => Math.abs(b.rotation.y) < 0.1);
+    const rotated = baseBlocks.filter(b => Math.abs(b.rotation.y) > 0.1);
+
+    const step = 3.0 - HENDIDURA; // ~2.83
+
+    // Procesar no-rotados (eje Z)
+    this.buildSegmentsFromBlocks(notRotated, 'z', step, level, segments, usedBlocks);
+
+    // Procesar rotados (eje X)
+    this.buildSegmentsFromBlocks(rotated, 'x', step, level, segments, usedBlocks);
+
+    return { segments, usedBlocks };
+  }
+
+  private buildSegmentsFromBlocks(
+    blocks: THREE.Object3D[],
+    axis: 'x' | 'z',
+    step: number,
+    level: number,
+    segments: WallSegmentDTO[],
+    usedBlocks: THREE.Object3D[]
+  ): void {
+    if (blocks.length === 0) return;
+
+    // Ordenar: primero por coordenada perpendicular, luego por la del eje
+    const sorted = [...blocks].sort((a, b) => {
+      if (axis === 'z') {
+        const cmp = a.position.x - b.position.x;
+        return cmp !== 0 ? cmp : a.position.z - b.position.z;
+      } else {
+        const cmp = a.position.z - b.position.z;
+        return cmp !== 0 ? cmp : a.position.x - b.position.x;
+      }
+    });
+
+    let i = 0;
+    while (i < sorted.length) {
+      const start = sorted[i];
+      const perpCoord = axis === 'z' ? start.position.x : start.position.z;
+      const startCoord = axis === 'z' ? start.position.z : start.position.x;
+
+      // Avanzar mientras estén en la misma línea perpendicular y sean contiguos
+      let j = i + 1;
+      while (j < sorted.length) {
+        const current = sorted[j];
+        const cPerp = axis === 'z' ? current.position.x : current.position.z;
+        const cCoord = axis === 'z' ? current.position.z : current.position.x;
+
+        if (Math.abs(cPerp - perpCoord) > 0.1) break; // diferente línea
+
+        const expectedCoord = axis === 'z'
+          ? start.position.z + (j - i) * step
+          : start.position.x + (j - i) * step;
+
+        if (Math.abs(cCoord - expectedCoord) > 0.2) break; // hueco
+        j++;
+      }
+
+      const count = j - i;
+      const dir = axis === 'z'
+        ? (startCoord <= sorted[j - 1].position.z ? '+z' : '-z')
+        : (startCoord <= sorted[j - 1].position.x ? '+x' : '-x');
+
+      const blockSize = sorted[i].userData['blockSize'] || 'full';
+
+      segments.push({
+        startX: start.position.x,
+        startZ: start.position.z,
+        direction: dir,
+        blockCount: count,
+        blockSize,
+        floorLevel: level,
+      });
+
+      for (let k = i; k < j; k++) usedBlocks.push(sorted[k]);
+      i = j;
+    }
+  }
+
+  /**
+   * Simula los bloques que GENERARÍA un segmento + buildFloors(16).
+   * Devuelve array de { x, y, z } para comparar con la escena real.
+   */
+  private simulateSegmentBlocks(segment: WallSegmentDTO): { x: number; y: number; z: number }[] {
+    const result: { x: number; y: number; z: number }[] = [];
+    const alturaEntrepiso = this.floorManager.getFloorHeight();
+    const baseY = (segment.floorLevel - 1) * alturaEntrepiso;
+    const L = segment.blockSize === 'half' ? 1.5 : 3.0;
+    const step = L - HENDIDURA;
+
+    let dx = 0, dz = 0;
+    if (segment.direction === '+x') dx = step;
+    else if (segment.direction === '-x') dx = -step;
+    else if (segment.direction === '+z') dz = step;
+    else if (segment.direction === '-z') dz = -step;
+
+    for (let i = 0; i < segment.blockCount; i++) {
+      const gx = segment.startX + i * dx;
+      const gz = segment.startZ + i * dz;
+      result.push({ x: gx, y: baseY, z: gz });
+    }
+
+    return result;
+  }
+
+  private findDeletedRaisedBlocks(
+    level: number,
+    baseY: number,
+    allSegments: WallSegmentDTO[],
+    allModifications: BlockModificationDTO[]
+  ): BlockModificationDTO[] {
+    const deleted: BlockModificationDTO[] = [];
+    const blockStep = this.alturaBloque + 0.2;
+    const raisedCount = 16;
+    const levelSegments = allSegments.filter(s => s.floorLevel === level);
+    const levelMods = allModifications.filter(m => m.floorLevel === level && m.type === 'added');
+
+    // Obtener paredes reales del piso
+    const walls = this.sceneService.getWalls(level);
+    const wallSet = new Set<string>();
+    for (const w of walls) {
+      wallSet.add(`${Math.round(w.position.x * 100)},${Math.round(w.position.y * 100)},${Math.round(w.position.z * 100)}`);
+    }
+
+    // Obtener posiciones base desde segmentos
+    const basePositions: { x: number; z: number }[] = [];
+    for (const seg of levelSegments) {
+      const simBlocks = this.simulateSegmentBlocks(seg);
+      for (const b of simBlocks) {
+        basePositions.push({ x: b.x, z: b.z });
+      }
+    }
+
+    // También desde modificaciones 'added' que están a nivel del suelo
+    for (const mod of levelMods) {
+      if (Math.abs(mod.positionY - baseY) < 0.1) {
+        basePositions.push({ x: mod.positionX, z: mod.positionZ });
+      }
+    }
+
+    // Obtener decoraciones del piso para excluir huecos
+    const decorations = this.sceneService.getScene().children.filter(obj =>
+      obj.userData['floorLevel'] === level &&
+      (obj.userData['typeMaterial'] === 'door' || obj.userData['typeMaterial'] === 'window')
+    );
+
+    // Por cada posición base, verificar raised blocks esperados
+    for (const bp of basePositions) {
+      for (let i = 1; i <= raisedCount; i++) {
+        const ry = baseY + i * blockStep;
+        const key = `${Math.round(bp.x * 100)},${Math.round(ry * 100)},${Math.round(bp.z * 100)}`;
+
+        if (!wallSet.has(key)) {
+          // Verificar si es un hueco de decoración
+          const isDecorationHole = decorations.some(deco => {
+            const sameX = Math.abs(bp.x - deco.position.x) < 0.75;
+            const sameZ = Math.abs(bp.z - deco.position.z) < 0.75;
+            const decoHeight = deco.userData['typeMaterial'] === 'door' ? 6 : 3;
+            const startY = deco.userData['typeMaterial'] === 'window'
+              ? deco.position.y + 2
+              : deco.position.y;
+            return ry >= startY && ry < startY + decoHeight;
+          });
+
+          if (!isDecorationHole) {
+            deleted.push({
+              type: 'deleted',
+              positionX: bp.x,
+              positionY: Math.round(ry * 100) / 100,
+              positionZ: bp.z,
+              blockSize: 'full',
+              rotationY: 0,
+              floorLevel: level,
+            });
+          }
+        }
+      }
+    }
+
+    if (deleted.length > 0) {
+      console.log(`[findDeletedRaisedBlocks] Floor ${level}: ${deleted.length} deleted raised blocks`);
+    }
+    return deleted;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // NUEVO SISTEMA DE CARGA: RECONSTRUCCIÓN DESDE SEGMENTOS
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  /**
+   * Reconstruye la escena completa desde el nuevo formato de segmentos.
+   */
+  loadFromSegments(
+    wallSegments: WallSegmentDTO[],
+    modifications: BlockModificationDTO[],
+    floors: FloorMetadataDTO[],
+    materialsData: MaterialsResponse[]
+  ): void {
+    if (!this.moldeBloque) return;
+
+    this.numBlocks = 0;
+    this.numColumns = 0;
+
+    const alturaEntrepiso = this.floorManager.getFloorHeight();
+
+    console.log(`[loadFromSegments] Starting: ${wallSegments.length} segments, ${modifications.length} modifications, ${floors.length} floors, ${materialsData?.length || 0} materials`);
+
+    // 1. Reconstruir floors metadata
+    for (const fm of floors) {
+      console.log(`[loadFromSegments] Floor meta: level=${fm.level}, wallsBuilt=${fm.wallsBuilt}, hasSlab=${fm.hasFloorSlab}, hasCeiling=${fm.hasCeilingSlab}`);
+      if (fm.level > 1) {
+        const baseY = (fm.level - 1) * alturaEntrepiso;
+        (this.floorManager as any).floors.push({
+          level: fm.level,
+          baseY,
+          opacity: fm.opacity,
+          slab: null,
+          area: fm.area,
+        });
+      } else {
+        const floorData = this.floorManager.getFloors().find(f => f.level === 1);
+        if (floorData) {
+          floorData.opacity = fm.opacity;
+          floorData.area = fm.area;
+        }
+      }
+    }
+    this.floorManager['floorsUpdated$'].next([...this.floorManager.getFloors()]);
+    console.log(`[loadFromSegments] Floors after init: ${this.floorManager.getFloorCount()}`);
+
+    // 2. Reconstruir segmentos: colocar bloques base
+    for (const seg of wallSegments) {
+      this.rebuildSegment(seg);
+    }
+
+    // 3. Aplicar modificaciones 'added' (bloques sueltos no pertenecientes a segmentos)
+    for (const mod of modifications) {
+      if (mod.type === 'added') {
+        console.log(`[loadFromSegments] Added block at (${mod.positionX}, ${mod.positionY}, ${mod.positionZ}) floor=${mod.floorLevel}`);
+        this.buildCube(mod.positionX, mod.positionZ, mod.blockSize as 'full' | 'half', mod.floorLevel, false);
+      }
+    }
+
+    // 4. Si wallsBuilt, levantar muros por piso
+    for (const fm of floors) {
+      if (fm.wallsBuilt) {
+        console.log(`[loadFromSegments] Building walls for floor ${fm.level}`);
+        this.setActiveFloor(fm.level);
+        this.buildFloors(16);
+        console.log(`[loadFromSegments] After buildFloors floor ${fm.level}: ${this.sceneService.getWalls(fm.level).length} walls`);
+      } else {
+        console.log(`[loadFromSegments] Skipping buildFloors for floor ${fm.level} (wallsBuilt=false)`);
+      }
+    }
+
+    // 4b. Aplicar modificaciones 'deleted' (bloques que el usuario eliminó)
+    let deletedCount = 0;
+    for (const mod of modifications) {
+      if (mod.type === 'deleted') {
+        const removed = this.removeSingleBlock(mod.positionX, mod.positionY, mod.positionZ, mod.floorLevel);
+        if (removed) deletedCount++;
+      }
+    }
+    if (deletedCount > 0) console.log(`[loadFromSegments] Removed ${deletedCount} deleted blocks`);
+
+    // 5. Reconstruir columnas, bloques sueltos y decoraciones desde materials legacy
+    if (materialsData) {
+      console.log(`[loadFromSegments] Processing ${materialsData.length} legacy materials`);
+
+      // 5a. Columnas primero
+      for (const data of materialsData) {
+        if (data.typeMaterial === 'column') {
+          const col = this.rebuildColumnFromData(data);
+          if (col) {
+            this.sceneService.add(col);
+            this.numColumns++;
+          }
+        }
+      }
+      console.log(`[loadFromSegments] Rebuilt ${this.numColumns} columns`);
+
+      // 5b. Bloques raised que no generó buildFloors (ej: encima de puertas)
+      let raisedRestored = 0;
+      for (const data of materialsData) {
+        if (data.typeMaterial?.includes('block')) {
+          const baseY = ((data.floorLevel || 1) - 1) * alturaEntrepiso;
+          if (Math.abs(data.positionY - baseY) > 0.1) {
+            const existing = this.sceneService.getWalls(data.floorLevel).some(w =>
+              Math.abs(w.position.x - data.positionX) < 0.1 &&
+              Math.abs(w.position.z - data.positionZ) < 0.1 &&
+              Math.abs(w.position.y - data.positionY) < 0.1
+            );
+            if (!existing) {
+              const block = this.rebuildBlockFromData(data);
+              if (block) {
+                this.sceneService.add(block);
+                this.numBlocks++;
+                raisedRestored++;
+              }
+            }
+          }
+        }
+      }
+      if (raisedRestored > 0) console.log(`[loadFromSegments] Restored ${raisedRestored} raised blocks from legacy materials`);
+
+      // 5c. Decoraciones (puertas/ventanas) y eliminar bloques solapados
+      for (const data of materialsData) {
+        if (data.typeMaterial === 'door' || data.typeMaterial === 'window') {
+          console.log(`[loadFromSegments] Placing ${data.typeMaterial} at (${data.positionX}, ${data.positionY}, ${data.positionZ})`);
+          this.rebuildDecorationFromData(data);
+          const removed = this.removeBlocksOverlappingDecoration(data);
+          console.log(`[loadFromSegments] Removed ${removed} overlapping blocks for ${data.typeMaterial}`);
+        }
+      }
+    }
+
+    // 6. Generar losas de piso donde corresponda
+    for (const fm of floors) {
+      if (fm.hasFloorSlab) {
+        console.log(`[loadFromSegments] Generating floor slab for level ${fm.level}`);
+        this.setActiveFloor(fm.level);
+        this.buildGroundFloor();
+      }
+    }
+
+    // 6b. Generar losas entre pisos automáticamente si hay paredes debajo
+    for (let idx = 0; idx < floors.length - 1; idx++) {
+      const currentLevel = floors[idx].level;
+      const nextLevel = floors[idx + 1].level;
+      const wallsBelow = this.sceneService.getWalls(currentLevel);
+      if (wallsBelow.length >= 2) {
+        const slabName = `techo_piso_${currentLevel}`;
+        if (!this.sceneService.getScene().getObjectByName(slabName)) {
+          console.log(`[loadFromSegments] Auto-generating ceiling slab between floor ${currentLevel} and ${nextLevel}`);
+          const baseY = (nextLevel - 1) * alturaEntrepiso;
+          this.floorManager['buildSlab'](wallsBelow, baseY);
+        }
+      }
+    }
+
+    // 7. Aplicar opacidades
+    for (const fm of floors) {
+      this.sceneService.updateFloorOpacity(fm.level, fm.opacity);
+    }
+
+    console.log(`[loadFromSegments] Done. Total: ${this.numBlocks} blocks, ${this.numColumns} columns`);
+  }
+
+  private removeBlocksOverlappingDecoration(data: any): number {
+    const level = data.floorLevel || 1;
+    const decorationHeight = data.typeMaterial === 'door' ? 6 : 3;
+    const walls = this.sceneService.getWalls(level);
+
+    // Las ventanas tienen un offset de -2 en Y durante addDecorationToScene()
+    const startY = data.typeMaterial === 'window' ? data.positionY + 2 : data.positionY;
+
+    const toRemove = walls.filter(w => {
+      const sameX = Math.abs(w.position.x - data.positionX) < 0.75;
+      const sameZ = Math.abs(w.position.z - data.positionZ) < 0.75;
+      const isAbove = w.position.y >= startY;
+      const isWithin = w.position.y < startY + decorationHeight;
+      return sameX && sameZ && isAbove && isWithin;
+    });
+
+    toRemove.forEach(w => {
+      this.sceneService.remove(w);
+      this.numBlocks = Math.max(0, this.numBlocks - 1);
+    });
+
+    return toRemove.length;
+  }
+
+  private setActiveFloor(level: number): void {
+    // Forzar el piso activo sin emitir eventos (uso interno)
+    (this.floorManager as any).currentFloor = level;
+  }
+
+  private rebuildSegment(seg: WallSegmentDTO): void {
+    const alturaEntrepiso = this.floorManager.getFloorHeight();
+    const baseY = (seg.floorLevel - 1) * alturaEntrepiso;
+    const L = seg.blockSize === 'half' ? 1.5 : 3.0;
+    const step = L - HENDIDURA;
+
+    let dx = 0, dz = 0;
+    if (seg.direction === '+x') dx = step;
+    else if (seg.direction === '-x') dx = -step;
+    else if (seg.direction === '+z') dz = step;
+    else if (seg.direction === '-z') dz = -step;
+
+    const isRotated = seg.direction === '+x' || seg.direction === '-x';
+    const isStarter = true;
+
+    console.log(`[rebuildSegment] Floor ${seg.floorLevel}: start(${seg.startX},${seg.startZ}) dir=${seg.direction} count=${seg.blockCount} baseY=${baseY} step=${step}`);
+
+    let placed = 0;
+    for (let i = 0; i < seg.blockCount; i++) {
+      const x = seg.startX + i * dx;
+      const z = seg.startZ + i * dz;
+
+      // Verificar si ya existe un bloque en esta posición
+      const existing = this.sceneService.getWalls(seg.floorLevel).some(w =>
+        Math.abs(w.position.x - x) < 0.1 && Math.abs(w.position.z - z) < 0.1 &&
+        Math.abs(w.position.y - baseY) < 0.1
+      );
+      if (existing) {
+        console.log(`[rebuildSegment] Skipping duplicate at (${x}, ${baseY}, ${z})`);
+        continue;
+      }
+
+      const cube = this.cloneWall(seg.blockSize as 'full' | 'half');
+      cube.position.set(x, baseY, z);
+      cube.rotation.y = isRotated ? Math.PI / 2 : 0;
+      cube.userData['isModelElement'] = true;
+      cube.userData['typeMaterial'] = seg.blockSize === 'half' ? 'block-half' : 'block-full';
+      cube.userData['assetPath'] = 'buildBlock';
+      cube.userData['floorLevel'] = seg.floorLevel;
+      cube.userData['blockSize'] = seg.blockSize;
+      cube.userData['isStarterBlock'] = i === 0;
+      this.sceneService.add(cube);
+      this.numBlocks++;
+      placed++;
+    }
+    console.log(`[rebuildSegment] Placed ${placed}/${seg.blockCount} blocks`);
+  }
+
+  private removeSingleBlock(x: number, y: number, z: number, level: number): boolean {
+    const walls = this.sceneService.getWalls(level);
+    const block = walls.find(w =>
+      Math.abs(w.position.x - x) < 0.1 &&
+      Math.abs(w.position.y - y) < 0.1 &&
+      Math.abs(w.position.z - z) < 0.1
+    );
+    if (block) {
+      this.sceneService.remove(block);
+      this.numBlocks = Math.max(0, this.numBlocks - 1);
+      return true;
+    }
+    return false;
   }
 
 }

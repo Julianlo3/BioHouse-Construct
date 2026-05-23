@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { ModelStateService } from '../../../services/ModelStateService';
 import { AuthService } from '../../../core/services/auth.service';
 import { ReportServiceService } from '../../../services/report-service.service';
-import { ReportRequest } from '../DTO/ReportRequest';
+import { PriceRequest } from '../DTO/PriceRequest';
 import { OverlayService } from '../../../services/overlay';
 
 @Component({
@@ -441,23 +441,38 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.deactivateBlockMode();
     this.deactivateDecorationMode();
     this.deactivateDeleteMode();
-    let floors;
-    floors = this.floorManagerService.getFloors();
+
+    let floors = this.floorManagerService.getFloors();
     console.log('Calculando el precio para pisos #' + floors.length);
+
     let areas: number[] = [];
     for (let index = 0; index < floors.length; index++) {
       console.log('Area piso# ' + floors[index].area);
       areas.push(floors[index].area);
     }
     console.log('Area total ' + areas);
-    let report: ReportRequest = {
-      idClient: 1,
-      idPModel: floors.length,
+
+    // 1. Obtener ID del cliente autenticado (con fallback a 1)
+    const user = this.authService.getUser();
+    const clientId = user ? user.id : 1;
+
+    // 2. Obtener ID del modelado actual
+    const modelId = this.modelStateService.getCurrentModel().id;
+
+    // 3. Crear el objeto DTO con los valores dinámicos
+    let report: PriceRequest = {
+      idClient: clientId,
+      idPModel: modelId,
       areas: areas,
     };
 
     console.log(
-      'Enviando datos' + report.idClient + report.idPModel + report.areas,
+      'Enviando datos - Cliente ID: ' +
+        report.idClient +
+        ', Modelo ID: ' +
+        report.idPModel +
+        ', Áreas: ' +
+        report.areas,
     );
 
     this.reportService.generateReport(report)?.subscribe({

@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, Observable, tap, map } from 'rxjs';
+import { Proyecto } from '../models/proyecto.model';
 
 export interface ClienteAsesor {
   id: number;
@@ -24,81 +26,38 @@ export interface Asesor {
 @Injectable({ providedIn: 'root' })
 export class AsesorService {
 
-  private asesoresSubject = new BehaviorSubject<Asesor[]>([
-    {
-      id: 1,
-      nombre: 'Pedro',
-      apellido: 'Ramírez',
-      correo: 'pedro@ejemplo.com',
-      telefono: '+57 300 111 2233',
-      departamento: 'Valle del Cauca',
-      municipio: 'Cali',
-      estado: 'activo',
-      clientes: [
-        { id: 1, nombre: 'Juan', apellido: 'García', correo: 'juan@ejemplo.com', telefono: '+57 301 111 1111' },
-        { id: 2, nombre: 'María', apellido: 'López', correo: 'maria@ejemplo.com', telefono: '+57 302 222 2222' },
-        { id: 3, nombre: 'Carlos', apellido: 'Martínez', correo: 'carlos@ejemplo.com', telefono: '+57 303 333 3333' },
-      ]
-    },
-    {
-      id: 2,
-      nombre: 'Laura',
-      apellido: 'Castillo',
-      correo: 'laura@ejemplo.com',
-      telefono: '+57 311 222 3344',
-      departamento: 'Bogotá D.C.',
-      municipio: 'Bogotá',
-      estado: 'activo',
-      clientes: [
-        { id: 4, nombre: 'Ana', apellido: 'Rodríguez', correo: 'ana@ejemplo.com', telefono: '+57 304 444 4444' },
-        { id: 5, nombre: 'Luis', apellido: 'Hernández', correo: 'luis@ejemplo.com', telefono: '+57 305 555 5555' },
-      ]
-    },
-    {
-      id: 3,
-      nombre: 'Andrés',
-      apellido: 'Mora',
-      correo: 'andres@ejemplo.com',
-      telefono: '+57 322 333 4455',
-      departamento: 'Antioquia',
-      municipio: 'Medellín',
-      estado: 'activo',
-      clientes: [
-        { id: 6, nombre: 'Paula', apellido: 'Sánchez', correo: 'paula@ejemplo.com', telefono: '+57 306 666 6666' },
-        { id: 7, nombre: 'Diego', apellido: 'Pérez', correo: 'diego@ejemplo.com', telefono: '+57 307 777 7777' },
-        { id: 8, nombre: 'Sofía', apellido: 'González', correo: 'sofia@ejemplo.com', telefono: '+57 308 888 8888' },
-        { id: 9, nombre: 'Marcos', apellido: 'Torres', correo: 'marcos@ejemplo.com', telefono: '+57 309 999 9999' },
-      ]
-    },
-    {
-      id: 4,
-      nombre: 'Camila',
-      apellido: 'Vargas',
-      correo: 'camila@ejemplo.com',
-      telefono: '+57 333 444 5566',
-      departamento: 'Cauca',
-      municipio: 'Popayán',
-      estado: 'inactivo',
-      clientes: [
-        { id: 10, nombre: 'Elena', apellido: 'Díaz', correo: 'elena@ejemplo.com', telefono: '+57 310 111 0000' },
-      ]
-    },
-    {
-      id: 5,
-      nombre: 'Ricardo',
-      apellido: 'Peña',
-      correo: 'ricardo@ejemplo.com',
-      telefono: '+57 344 555 6677',
-      departamento: 'Valle del Cauca',
-      municipio: 'Buenaventura',
-      estado: 'activo',
-      clientes: []
-    },
-  ]);
-
+  private apiUrl = 'http://localhost:8081/api/v1/asesores';
+  private asesoresSubject = new BehaviorSubject<Asesor[]>([]);
   asesores$ = this.asesoresSubject.asObservable();
 
-  constructor() {}
+  constructor(private http: HttpClient) {
+    // Cargar asesores al inicializar el servicio
+    this.loadAsesores();
+  }
+
+  private loadAsesores(): void {
+    this.http.get<any[]>(`${this.apiUrl}/listarAsesores`)
+      .subscribe({
+        next: (asesores) => {
+          const mapeados = asesores.map(a => ({
+            id: a.id,
+            nombre: a.nombre,
+            apellido: a.apellido,
+            correo: a.correo,
+            telefono: a.telefono,
+            departamento: a.departamento || '',
+            municipio: a.municipio || '',
+            clientes: a.clientes || [],
+            estado: a.estado === true ? 'activo' : 'inactivo'
+          } as Asesor));
+          this.asesoresSubject.next(mapeados);
+        },
+        error: (err) => {
+          console.error('Error cargando asesores:', err);
+          this.asesoresSubject.next([]);
+        }
+      });
+  }
 
   getAsesores(): Observable<Asesor[]> {
     return this.asesores$;
@@ -108,64 +67,54 @@ export class AsesorService {
     return this.asesoresSubject.value;
   }
 
+  getAsesorById(id: number): Observable<Asesor> {
+    return this.http.get<any>(`${this.apiUrl}/${id}`).pipe(
+      map(a => ({
+        id: a.id,
+        nombre: a.nombre,
+        apellido: a.apellido,
+        correo: a.correo,
+        telefono: a.telefono,
+        departamento: a.departamento || '',
+        municipio: a.municipio || '',
+        clientes: a.clientes || [],
+        estado: a.estado === true ? 'activo' : 'inactivo'
+      } as Asesor))
+    );
+  }
+
+  cambiarEstadoAsesor(id: number, estado: boolean): Observable<any> {
+    return this.http.put(`${this.apiUrl}/${id}/estado?estado=${estado}`, {}).pipe(
+      tap(() => this.loadAsesores())
+    );
+  }
+
   addAsesor(asesor: Asesor): void {
-    const currentAsesores = this.asesoresSubject.value;
-    // Generar ID automáticamente
-    const newId = currentAsesores.length > 0 ? Math.max(...currentAsesores.map(a => a.id)) + 1 : 1;
-    const newAsesor: Asesor = {
-      ...asesor,
-      id: newId,
-      clientes: [],
-      estado: 'activo'
-    };
-    this.asesoresSubject.next([...currentAsesores, newAsesor]);
+    // Las creaciones de asesores se hacen a través del AdminService
+    // ya que es un endpoint de `/api/v1/usuarios/registro-asesor`
   }
 
   updateAsesor(id: number, asesor: Partial<Asesor>): void {
-    const currentAsesores = this.asesoresSubject.value;
-    const index = currentAsesores.findIndex(a => a.id === id);
-    if (index !== -1) {
-      currentAsesores[index] = { ...currentAsesores[index], ...asesor };
-      this.asesoresSubject.next([...currentAsesores]);
-    }
+    // Los updates de asesores se realizan a través del endpoint correspondiente
   }
 
   deleteAsesor(id: number): void {
-    const currentAsesores = this.asesoresSubject.value.filter(a => a.id !== id);
-    this.asesoresSubject.next(currentAsesores);
+    // Las eliminaciones se realizan a través del endpoint correspondiente
   }
 
   // ASIGNAR CLIENTE A ASESOR
   assignClienteToAsesor(asesorId: number, cliente: ClienteAsesor): void {
-    const currentAsesores = this.asesoresSubject.value;
-    const asesorIndex = currentAsesores.findIndex(a => a.id === asesorId);
-    
-    if (asesorIndex !== -1) {
-      const asesor = currentAsesores[asesorIndex];
-      // Verificar si el cliente ya está asignado
-      const clienteIndex = asesor.clientes.findIndex(c => c.id === cliente.id);
-      
-      if (clienteIndex === -1) {
-        // Agregar cliente
-        asesor.clientes = [...asesor.clientes, cliente];
-      } else {
-        // Actualizar cliente
-        asesor.clientes[clienteIndex] = cliente;
-      }
-      
-      this.asesoresSubject.next([...currentAsesores]);
-    }
+    // Esta funcionalidad requeriría un endpoint específico en el backend
   }
 
   // DESASIGNAR CLIENTE DE ASESOR
   unassignClienteFromAsesor(asesorId: number, clienteId: number): void {
-    const currentAsesores = this.asesoresSubject.value;
-    const asesorIndex = currentAsesores.findIndex(a => a.id === asesorId);
-    
-    if (asesorIndex !== -1) {
-      const asesor = currentAsesores[asesorIndex];
-      asesor.clientes = asesor.clientes.filter(c => c.id !== clienteId);
-      this.asesoresSubject.next([...currentAsesores]);
-    }
+    // Esta funcionalidad requeriría un endpoint específico en el backend
+  }
+
+  // OBTENER PROYECTOS ASIGNADOS
+  getProyectosAsignados(asesorId: number): Observable<Proyecto[]> {
+    // Este endpoint debería ser implementado en el backend
+    return this.http.get<Proyecto[]>(`${this.apiUrl}/${asesorId}/proyectos`);
   }
 }

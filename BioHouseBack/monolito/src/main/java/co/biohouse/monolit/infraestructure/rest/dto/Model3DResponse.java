@@ -17,6 +17,9 @@ public class Model3DResponse {
     private String city;
     private String department;
     private List<MaterialsResponse> materials;
+    private List<WallSegmentDTO> wallSegments;
+    private List<BlockModificationDTO> modifications;
+    private List<FloorMetadataDTO> floors;
     private UserRequest owner;
 
     public Model3DResponse() {
@@ -26,6 +29,9 @@ public class Model3DResponse {
         this.city = "";
         this.department = "";
         this.materials = new ArrayList<>();
+        this.wallSegments = new ArrayList<>();
+        this.modifications = new ArrayList<>();
+        this.floors = new ArrayList<>();
         this.owner = new UserRequest();
     }
 }

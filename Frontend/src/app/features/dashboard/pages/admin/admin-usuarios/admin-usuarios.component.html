@@ -56,8 +56,6 @@
             <th>Cliente</th>
             <th>Teléfono</th>
             <th>Región</th>
-            <th>Proyectos</th>
-            <th>Asesor</th>
             <th>Fecha registro</th>
             <th>Última sesión</th>
             <th>Estado</th>
@@ -91,19 +89,6 @@
               <span class="cell-text text-gray-400" *ngIf="!cliente.departamento">Sin región</span>
             </td>
 
-            <!-- PROYECTOS -->
-            <td>
-              <div class="proyectos-cell">
-                <!-- <span class="proyectos-count">{{ cliente.proyectos }}</span>-->
-                <span class="proyectos-label">proyectos</span>
-              </div>
-            </td>
-
-            <!-- ASESOR -->
-            <td>
-              <!-- <span class="cell-text">{{ getAsesorNombre(cliente.asesorId) }}</span> -->
-            </td>
-
             <!-- FECHA REGISTRO -->
             <td>
               <span class="cell-text">{{ cliente.fechaRegistro | date:'dd/MM/yyyy HH:mm'}}</span>
@@ -128,11 +113,6 @@
                         (click)="openDetail(cliente)"
                         title="Ver detalle">
                   👁️
-                </button>
-                <button class="btn-action btn-asesor"
-                        (click)="openAsesorModal(cliente)"
-                        title="Asignar asesor">
-                  👤
                 </button>
                 <button class="btn-action btn-estado"
                         (click)="openEstadoModal(cliente)"
@@ -179,20 +159,12 @@
             <span class="detail-value">{{ "+57 " + selectedCliente.telefono }}</span>
           </div>
           <div class="detail-item">
-            <span class="detail-label">Proyectos creados</span>
-            <!--<span class="detail-value">{{ selectedCliente.proyectos }}</span> -->
-          </div>
-          <div class="detail-item">
             <span class="detail-label">Fecha de registro</span>
             <span class="detail-value">{{ selectedCliente.fechaRegistro | date:'dd/MM/yyyy HH:mm'}}</span>
           </div>
           <div class="detail-item">
             <span class="detail-label">Última sesión</span>
             <span class="detail-value">{{ selectedCliente.ultimaSesion | date:'dd/MM/yyyy HH:mm' }}</span>
-          </div>
-          <div class="detail-item">
-            <span class="detail-label">Asesor asignado</span>
-           <!-- <span class="detail-value">{{ getAsesorNombre(selectedCliente.asesorId) }}</span> -->
           </div>
         </div>
 
@@ -242,38 +214,6 @@
     </div>
   </div>
 
-  <!-- MODAL ASIGNAR ASESOR -->
-  <div class="modal-overlay" *ngIf="showAsesorModal">
-    <div class="modal-backdrop" (click)="closeAsesorModal()"></div>
-    <div class="modal-card animate-fade">
 
-      <div class="modal-header-green">
-        <h2 class="modal-title">Asignar Asesor</h2>
-      </div>
-
-      <div class="modal-body" *ngIf="clienteToAssignAsesor">
-        <p class="estado-subtitle">
-          👤 <strong>{{ clienteToAssignAsesor.nombre }} {{ clienteToAssignAsesor.apellido }}</strong>
-        </p>
-
-        <div class="form-group">
-          <label class="form-label">Selecciona un asesor:</label>
-          <select [(ngModel)]="selectedAsesorId" class="form-select" (change)="onAsesorChange()">
-            <option [ngValue]="null">— Sin asesor asignado</option>
-            <option *ngFor="let asesor of asesores" [ngValue]="asesor.id">
-              {{ asesor.nombre }} {{ asesor.apellido }}
-            </option>
-          </select>
-        </div>
-
-      </div>
-
-      <div class="modal-footer">
-        <button class="btn-cancel-modal" (click)="closeAsesorModal()">Cancelar</button>
-         <!--<button class="btn-save-modal" (click)="saveAsesor()">Guardar Cambios</button> -->
-      </div>
-
-    </div>
-  </div>
 
 </div>

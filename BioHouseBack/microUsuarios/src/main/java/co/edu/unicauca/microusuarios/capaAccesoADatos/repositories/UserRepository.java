@@ -19,4 +19,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByAuth0Id(String auth0Id);
 
+    int countByRoleAndFechaRegistroGreaterThanEqual(Role role, java.time.LocalDateTime fechaInicioSemana);
+
+    List<User> findByRoleAndFechaRegistroGreaterThanEqual(Role role, java.time.LocalDateTime fechaInicioSemana);
+
+
+
 }

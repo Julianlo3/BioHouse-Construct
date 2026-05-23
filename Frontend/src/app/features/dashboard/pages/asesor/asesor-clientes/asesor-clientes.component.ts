@@ -1,6 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../../../../core/services/auth.service';
+import { AsesorService } from '../../../../../core/services/asesor.service';
+import { AdminService } from '../../../../../core/services/admin.service';
+import { forkJoin } from 'rxjs';
 
 interface Cliente {
   id: number;
@@ -8,10 +12,7 @@ interface Cliente {
   apellido: string;
   correo: string;
   telefono: string;
-  proyectos: number;
-  fechaRegistro: string;
-  ultimaSesion: string;
-  estado: string;
+  proyectosAsociados: number;
 }
 
 @Component({
@@ -20,48 +21,67 @@ interface Cliente {
   templateUrl: './asesor-clientes.component.html',
   styleUrl: './asesor-clientes.component.css'
 })
-export class AsesorClientesComponent {
+export class AsesorClientesComponent implements OnInit {
 
   searchTerm = '';
-  selectedEstado = '';
 
-  showDetailModal = false;
-  selectedCliente: Cliente | null = null;
+  clientes: Cliente[] = [];
+  isLoading = true;
 
-  clientes: Cliente[] = [
-    { id: 1, nombre: 'Juan',   apellido: 'Pérez',    correo: 'juan@ejemplo.com',   telefono: '+57 300 111 2233', proyectos: 3, fechaRegistro: '01/01/2026', ultimaSesion: 'Hoy, 10:30 am',   estado: 'Activo'   },
-    { id: 2, nombre: 'María',  apellido: 'López',    correo: 'maria@ejemplo.com',  telefono: '+57 311 222 3344', proyectos: 1, fechaRegistro: '15/01/2026', ultimaSesion: 'Ayer, 3:15 pm',   estado: 'Activo'   },
-    { id: 3, nombre: 'Carlos', apellido: 'Ruiz',     correo: 'carlos@ejemplo.com', telefono: '+57 322 333 4455', proyectos: 2, fechaRegistro: '20/01/2026', ultimaSesion: 'Hace 3 días',     estado: 'Inactivo' },
-    { id: 4, nombre: 'Ana',    apellido: 'Martínez', correo: 'ana@ejemplo.com',    telefono: '+57 333 444 5566', proyectos: 4, fechaRegistro: '05/02/2026', ultimaSesion: 'Hoy, 8:00 am',    estado: 'Activo'   },
-    { id: 5, nombre: 'Luis',   apellido: 'Gómez',    correo: 'luis@ejemplo.com',   telefono: '+57 344 555 6677', proyectos: 1, fechaRegistro: '10/02/2026', ultimaSesion: 'Hace una semana', estado: 'Inactivo' },
-  ];
+  constructor(
+    private authService: AuthService,
+    private asesorService: AsesorService,
+    private adminService: AdminService
+  ) {}
+
+  ngOnInit(): void {
+    const currentUser = this.authService.getUser();
+    if (currentUser && currentUser.id) {
+      forkJoin({
+        proyectos: this.asesorService.getProyectosAsignados(currentUser.id),
+        clientes: this.adminService.getClientes()
+      }).subscribe({
+        next: ({ proyectos, clientes }) => {
+          // Extraer IDs únicos de clientes a partir de los proyectos y contar proyectos
+          const clientProjectsCount: { [key: number]: number } = {};
+          (proyectos || []).forEach(p => {
+            clientProjectsCount[p.usuarioId] = (clientProjectsCount[p.usuarioId] || 0) + 1;
+          });
+
+          const uniqueClientIds = Object.keys(clientProjectsCount).map(id => parseInt(id, 10));
+
+          this.clientes = (clientes || [])
+            .filter(c => uniqueClientIds.includes(c.id))
+            .map(c => ({
+              id: c.id,
+              nombre: c.nombre,
+              apellido: c.apellido,
+              correo: c.email,
+              telefono: c.telefono,
+              proyectosAsociados: clientProjectsCount[c.id]
+            }));
+
+          this.isLoading = false;
+        },
+        error: (err) => {
+          console.error('Error cargando clientes de proyectos:', err);
+          this.isLoading = false;
+        }
+      });
+    } else {
+      this.isLoading = false;
+    }
+  }
 
   get filteredClientes(): Cliente[] {
     return this.clientes.filter(c => {
-      const matchSearch =
-        c.nombre.toLowerCase().includes(this.searchTerm.toLowerCase())   ||
-        c.apellido.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        c.correo.toLowerCase().includes(this.searchTerm.toLowerCase());
-      const matchEstado = this.selectedEstado ? c.estado === this.selectedEstado : true;
-      return matchSearch && matchEstado;
+      return c.nombre.toLowerCase().includes(this.searchTerm.toLowerCase())   ||
+             c.apellido.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+             c.correo.toLowerCase().includes(this.searchTerm.toLowerCase());
     });
   }
 
-  getBadgeClass(estado: string): string {
-    return estado === 'Activo' ? 'badge-activo' : 'badge-inactivo';
-  }
-
   getInitials(nombre: string, apellido: string): string {
-    return `${nombre[0]}${apellido[0]}`.toUpperCase();
+    return `${nombre?.[0] || ''}${apellido?.[0] || ''}`.toUpperCase();
   }
-
-  openDetail(cliente: Cliente): void {
-    this.selectedCliente = cliente;
-    this.showDetailModal = true;
-  }
-
-  closeDetail(): void {
-    this.showDetailModal = false;
-    this.selectedCliente = null;
-  }
-}
+}

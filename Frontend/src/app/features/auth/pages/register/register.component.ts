@@ -3,10 +3,11 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
+import { DataPolicyComponent } from '../data-policy/data-policy.component';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule, DataPolicyComponent],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css'
 })
@@ -14,6 +15,7 @@ export class RegisterComponent implements OnInit {
 
   registerForm!: FormGroup;
   isGoogle = false;
+  showDataPolicy = false;
 
   constructor(
     private fb: FormBuilder,
@@ -37,7 +39,8 @@ export class RegisterComponent implements OnInit {
       ],
       // Teléfono siempre editable
       telefono: ['', [Validators.required, Validators.pattern(/^[0-9+\s\-]{8,15}$/)]],
-      terms: [false, [Validators.requiredTrue]]
+      terms: [false, [Validators.requiredTrue]],
+      dataPolicy: [false, [Validators.requiredTrue]]
     });
   }
 
@@ -45,6 +48,20 @@ export class RegisterComponent implements OnInit {
   get apellido() { return this.registerForm.get('apellido'); }
   get telefono() { return this.registerForm.get('telefono'); }
   get terms() { return this.registerForm.get('terms'); }
+  get dataPolicy() { return this.registerForm.get('dataPolicy'); }
+
+  openDataPolicy() {
+    this.showDataPolicy = true;
+  }
+
+  closeDataPolicy() {
+    this.showDataPolicy = false;
+  }
+
+  onDataPolicyAccepted() {
+    this.registerForm.patchValue({ dataPolicy: true });
+    this.showDataPolicy = false;
+  }
 
   goToLogin() {
     this.router.navigate(['/login']);

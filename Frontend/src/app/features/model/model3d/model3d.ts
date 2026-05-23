@@ -68,6 +68,9 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   contextMenuY = 0;
   private contextMenuBlock: THREE.Object3D | null = null;
 
+  // ─── Eliminación multiple ───────────────────────────
+  private keydownListener!: (e: KeyboardEvent) => void;
+
   // =========================================================================
   // CICLO DE VIDA
   // =========================================================================
@@ -82,6 +85,7 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.subscription.unsubscribe();
     this.sceneService.dispose();
+    document.removeEventListener('keydown', this.keydownListener);
   }
 
   // =========================================================================
@@ -120,6 +124,13 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
         }, 150);
       }
     });
+
+    this.keydownListener = (e: KeyboardEvent) => {
+  if ((e.key === 'd' || e.key === 'D') && this.deleteService.isRemoveActive()) {
+    this.deleteService.requestDeleteConfirmation();
+  }
+};
+document.addEventListener('keydown', this.keydownListener);
 
     // Cargar el modelo del bloque
     this.blockBuilder.loadBlockModel(() => {
@@ -202,14 +213,18 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
       return;
     }
 
-      if (this.deleteService.isRemoveActive()) {
-    const decorationHit = this.selectionService.findDecorationIntersection(intersects);
-    if (decorationHit) {
-      const decorationRoot = this.selectionService.getDecorationRoot(decorationHit.object);
-      this.deleteService.notifyElementSelected(decorationRoot);
-      return;
-    }
+  if (this.deleteService.isRemoveActive()) {
+  const hit = this.selectionService.findIntersectionByTypeMaterial(
+    intersects, 'door', 'window', 'column'
+  );
+  if (hit) {
+    const root = this.selectionService.getRootByTypeMaterial(
+      hit.object, 'door', 'window', 'column'
+    );
+    this.deleteService.toggleElementSelection(root);
+    return;
   }
+}
     const cubeHit = this.selectionService.findIntersectionByUserData(
       intersects,
       'isMuro',
@@ -226,7 +241,7 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
 
       // Si estamos en modo de eliminación, notificar al DeleteService
       if (this.deleteService.isRemoveActive()) {
-        this.deleteService.notifyElementSelected(selectedGroup);
+        this.deleteService.toggleElementSelection(selectedGroup);
         return;
       }
 
@@ -503,14 +518,27 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     this.modelStateService.loadModel(modelData);
     this.floorManager.resetFloors();
 
-    this.blockBuilder.loadModelFromData(modelData.materials);
+    const hasNewFormat = modelData.wallSegments && modelData.wallSegments.length > 0;
 
-    if (!modelData.materials || modelData.materials.length === 0) {
-      this.blockBuilder.buildCube(0, 0, 'full', 1, true);
-      this.floorManager.markExistingWallsAsFloor1(this.sceneService.getWalls());
+    if (hasNewFormat) {
+      // NUEVO sistema de carga: reconstrucción desde segmentos
+      this.blockBuilder.loadFromSegments(
+        modelData.wallSegments,
+        modelData.modifications || [],
+        modelData.floors || [],
+        modelData.materials || []
+      );
+    } else {
+      // Sistema legacy: desde materiales individuales
+      this.blockBuilder.loadModelFromData(modelData.materials);
+
+      if (!modelData.materials || modelData.materials.length === 0) {
+        this.blockBuilder.buildCube(0, 0, 'full', 1, true);
+        this.floorManager.markExistingWallsAsFloor1(this.sceneService.getWalls());
+      }
+
+      this.floorManager.loadFloorsFromData(modelData.materials);
     }
-
-    this.floorManager.loadFloorsFromData(modelData.materials);
 
     if (this.sceneService.getWalls(1).length >= 3) {
       this.blockBuilder.buildGroundFloor();

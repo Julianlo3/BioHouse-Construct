@@ -118,6 +118,33 @@ export class SelectionService {
     return current;
   }
 
+
+  findIntersectionByTypeMaterial(
+  intersects: THREE.Intersection<THREE.Object3D>[],
+  ...types: string[]
+): THREE.Intersection<THREE.Object3D> | undefined {
+  return intersects.find((i) => {
+    let obj: THREE.Object3D | null = i.object;
+    while (obj) {
+      if (types.includes(obj.userData['typeMaterial'] ?? '')) return true;
+      obj = obj.parent;
+    }
+    return false;
+  });
+}
+
+getRootByTypeMaterial(
+  obj: THREE.Object3D,
+  ...types: string[]
+): THREE.Object3D {
+  let current: THREE.Object3D = obj;
+  while (current.parent) {
+    if (types.includes(current.userData['typeMaterial'] ?? '')) return current;
+    current = current.parent;
+  }
+  return obj;
+}
+
   /**
    * Encuentra una intersección específica por userData
    */

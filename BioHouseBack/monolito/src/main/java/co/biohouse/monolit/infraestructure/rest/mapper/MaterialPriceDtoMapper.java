@@ -14,8 +14,12 @@ public abstract class MaterialPriceDtoMapper {
     
     @ObjectFactory
     protected MaterialPrice createMaterialPrice(MaterialPriceDTO dto) {
+        // Si el DTO ya tiene UUID (actualización), lo usamos
+        // Si no tiene (creación), generamos uno nuevo
+        UUID uuidToUse = dto.getUuid() != null ? dto.getUuid() : UUID.randomUUID();
+        
         return new MaterialPrice(
-            UUID.randomUUID(),
+            uuidToUse,
             dto.getTypeMaterial(),
             dto.getDescription(),
             dto.getPrice(),

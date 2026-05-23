@@ -21,13 +21,15 @@ export class DeleteService {
   private selectedElementForDelete = new Subject<THREE.Object3D>();
   selectedElementForDelete$ = this.selectedElementForDelete.asObservable();
 
-  private showDeleteModal = new Subject<THREE.Object3D>();
+ private showDeleteModal = new Subject<void>();
   showDeleteModal$ = this.showDeleteModal.asObservable();
 
   private deletedElement = new Subject<THREE.Object3D>();
   deletedElement$ = this.deletedElement.asObservable();
 
   private currentSelectedElement: THREE.Object3D | null = null;
+
+  private pendingDeleteElements: THREE.Object3D[] = [];
 
   constructor(
     private selectionService: SelectionService,
@@ -47,6 +49,7 @@ export class DeleteService {
    * Cancela el modo de eliminación
    */
   cancelRemove(): void {
+    this.clearPendingSelection();
     this.isRemoveModeActive.next(false);
     this.currentSelectedElement = null;
   }
@@ -56,6 +59,45 @@ export class DeleteService {
    */
   isRemoveActive(): boolean {
     return this.isRemoveModeActive.value;
+  }
+
+// Multi seleccion: Permite seleccionar múltiples elementos para eliminación
+
+  toggleElementSelection(element: THREE.Object3D): void {
+    const index = this.pendingDeleteElements.indexOf(element);
+    if (index >= 0) {
+      // Ya estaba seleccionado → deseleccionar
+      this.removeHighlight(element);
+      this.pendingDeleteElements.splice(index, 1);
+    } else {
+      // No estaba → agregar y resaltar
+      this.applyHighlight(element);
+      this.pendingDeleteElements.push(element);
+    }
+  }
+
+    isElementSelected(element: THREE.Object3D): boolean {
+    return this.pendingDeleteElements.includes(element);
+  }
+
+    getPendingDeleteCount(): number {
+    return this.pendingDeleteElements.length;
+  }
+
+    clearPendingSelection(): void {
+    this.pendingDeleteElements.forEach(el => this.removeHighlight(el));
+    this.pendingDeleteElements = [];
+  }
+
+    requestDeleteConfirmation(): void {
+    if (this.pendingDeleteElements.length > 0) {
+      this.showDeleteModal.next();
+    }
+  }
+
+    deleteAllPending(): void {
+    [...this.pendingDeleteElements].forEach(el => this.deleteElement(el));
+    this.pendingDeleteElements = [];
   }
 
   /**
@@ -72,7 +114,6 @@ export class DeleteService {
   notifyElementSelected(element: THREE.Object3D): void {
     this.currentSelectedElement = element;
     this.selectedElementForDelete.next(element);
-    this.showDeleteModal.next(element);
   }
 
   /**
@@ -161,4 +202,25 @@ export class DeleteService {
 
     console.log(`Se agregaron ${blocksToAdd} bloques para restaurar la pared`);
   }
+
+  // ----------- Highlights
+
+    private applyHighlight(element: THREE.Object3D): void {
+    element.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        const mat = (obj.material as THREE.MeshStandardMaterial).clone();
+        mat.color.set(0xff0000);
+        obj.material = mat;
+      }
+    });
+  }
+
+  private removeHighlight(element: THREE.Object3D): void {
+    element.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        (obj.material as THREE.MeshStandardMaterial).color.set(0xffffff);
+      }
+    });
+  }
 }
+

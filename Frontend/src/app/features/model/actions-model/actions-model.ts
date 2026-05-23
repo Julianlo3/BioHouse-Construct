@@ -5,13 +5,16 @@ import { Subscription } from 'rxjs';
 import { SceneService } from '../../../services/scene';
 import { BlockBuilderService } from '../../../services/block-builder';
 import { SelectionService } from '../../../services/selection';
-import { FloorManagerService, FloorData } from '../../../services/floor-manager';
+import {
+  FloorManagerService,
+  FloorData,
+} from '../../../services/floor-manager';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ModelStateService } from '../../../services/ModelStateService';
 import { AuthService } from '../../../core/services/auth.service';
 import { ReportServiceService } from '../../../services/report-service.service';
-import { ReportRequest } from '../DTO/ReportRequest'
+import { ReportRequest } from '../DTO/ReportRequest';
 import { OverlayService } from '../../../services/overlay';
 
 @Component({
@@ -40,21 +43,19 @@ export class ActionsModel implements OnInit, OnDestroy {
   saveTitle: string = '';
   saveDescription: string = '';
 
-
   // ─── Estado de pisos ─────────────────────────────────────────────────────
   floors: FloorData[] = [];
   activeFloorLevel: number = 1;
   floorOpacity: number = 1.0;
   wallsBuilt: Map<number, boolean> = new Map([
-  [1, false],
-  [2, false],
-  [3, false],
-  [4, false],
-  [5, false],
+    [1, false],
+    [2, false],
+    [3, false],
+    [4, false],
+    [5, false],
   ]);
 
   private subscription: Subscription = new Subscription();
-
 
   constructor(
     private cdr: ChangeDetectorRef,
@@ -67,57 +68,55 @@ export class ActionsModel implements OnInit, OnDestroy {
     private modelStateService: ModelStateService,
     private authService: AuthService,
     private reportService: ReportServiceService,
-    private overlayService: OverlayService
-  ) { }
-
+    private overlayService: OverlayService,
+  ) {}
 
   ngOnInit(): void {
     this.subscription.add(
-      this.cubeSelectionService.raycasterActive$.subscribe(active => {
+      this.cubeSelectionService.raycasterActive$.subscribe((active) => {
         this.isAddBrickActive = active;
-      })
+      }),
     );
     this.subscription.add(
-      this.cubeSelectionService.decorationActive$.subscribe(active => {
+      this.cubeSelectionService.decorationActive$.subscribe((active) => {
         this.isDecorationsActive = active;
-      })
+      }),
     );
     this.subscription.add(
-      this.cubeSelectionService.opacity$.subscribe(value => {
+      this.cubeSelectionService.opacity$.subscribe((value) => {
         this.opacity = value;
-      })
+      }),
     );
     this.subscription.add(
-      this.cubeSelectionService.blockSize$.subscribe(size => {
+      this.cubeSelectionService.blockSize$.subscribe((size) => {
         this.currentBlockSize = size;
-      })
+      }),
     );
     this.subscription.add(
-      this.floorManagerService.floors$.subscribe(floors => {
+      this.floorManagerService.floors$.subscribe((floors) => {
         this.floors = floors;
-      })
+      }),
     );
     this.subscription.add(
-      this.floorManagerService.activeFloor$.subscribe(level => {
+      this.floorManagerService.activeFloor$.subscribe((level) => {
         this.activeFloorLevel = level;
         this.floorOpacity = this.floorManagerService.getFloorOpacity(level);
-      })
+      }),
     );
 
     this.subscription.add(
-      this.deleteService.isRemoveModeActive$.subscribe(active => {
+      this.deleteService.isRemoveModeActive$.subscribe((active) => {
         this.isDeleteModeActive = active;
-      })
+      }),
     );
 
-this.subscription.add(
-  this.deleteService.showDeleteModal$.subscribe(() => {
-    this.isDeleteModalOpen = true;
-    this.cdr.detectChanges();
-  })
-);
+    this.subscription.add(
+      this.deleteService.showDeleteModal$.subscribe(() => {
+        this.isDeleteModalOpen = true;
+        this.cdr.detectChanges();
+      }),
+    );
   }
-
 
   ngOnDestroy(): void {
     this.subscription.unsubscribe();
@@ -143,7 +142,7 @@ this.subscription.add(
       // Deactivate other modes before activating brick mode
       this.deactivateDecorationMode();
       this.deactivateDeleteMode();
-      
+
       if (!isCurrentlyActive) {
         this.cubeSelectionService.requestSelectCube();
       }
@@ -172,7 +171,7 @@ this.subscription.add(
   buildWall() {
     this.deactivateBlockMode();
     this.deactivateDecorationMode();
-    this.deactivateDeleteMode()
+    this.deactivateDeleteMode();
     this.isWallModalOpen = true;
   }
 
@@ -185,7 +184,10 @@ this.subscription.add(
 
   buildFloor() {
     this.floorArea = this.blockBuilderService.buildGroundFloor();
-    this.floorManagerService.setFloorArea(this.activeFloorLevel, this.floorArea);
+    this.floorManagerService.setFloorArea(
+      this.activeFloorLevel,
+      this.floorArea,
+    );
   }
 
   openAddFloorModal() {
@@ -195,7 +197,9 @@ this.subscription.add(
     if (this.canAddFloor()) {
       this.isFloorModalOpen = true;
     } else {
-      window.alert("No se pueden agregar más pisos o debe estar en el último piso.");
+      window.alert(
+        'No se pueden agregar más pisos o debe estar en el último piso.',
+      );
     }
   }
 
@@ -207,7 +211,9 @@ this.subscription.add(
   // ─── Gestión de pisos ────────────────────────────────────────────────────
 
   canAddFloor(): boolean {
-    return this.floors.length < 5 && this.activeFloorLevel === this.floors.length;
+    return (
+      this.floors.length < 5 && this.activeFloorLevel === this.floors.length
+    );
   }
 
   addFloor(): void {
@@ -232,11 +238,10 @@ this.subscription.add(
   }
 
   areWallsBuilt(level: number): boolean {
-  return this.wallsBuilt.get(level) ?? false;
+    return this.wallsBuilt.get(level) ?? false;
   }
 
   // ─── Decoraciones ────────────────────────────────────────────────────────
-
 
   onAddDecoration(decorationType: string) {
     const isCurrentlyActive = this.cubeSelectionService.isDecorationActive();
@@ -249,7 +254,7 @@ this.subscription.add(
       // Deactivate other modes before activating decoration mode
       this.deactivateBlockMode();
       this.deactivateDeleteMode();
-      
+
       if (!this.cubeSelectionService.isRaycasterActive()) {
         this.cubeSelectionService.setRaycasterActive(true);
       }
@@ -273,7 +278,7 @@ this.subscription.add(
       // Deactivate other modes before activating delete mode
       this.deactivateBlockMode();
       this.deactivateDecorationMode();
-      
+
       // Activar modo de eliminación
       this.deleteService.startRemove();
       this.cubeSelectionService.setRaycasterActive(true);
@@ -285,16 +290,15 @@ this.subscription.add(
   /**
    * Confirma la eliminación del elemento seleccionado
    */
-confirmDelete(): void {
-  this.deleteService.deleteAllPending(); 
-  this.isDeleteModalOpen = false;
-  this.isDeleteModeActive = false;
-  this.cubeSelectionService.setRaycasterActive(false);
-  this.deleteService.cancelRemove();
-  document.body.classList.remove('mouse-red-cursor');
-  this.cdr.detectChanges();
-}
-
+  confirmDelete(): void {
+    this.deleteService.deleteAllPending();
+    this.isDeleteModalOpen = false;
+    this.isDeleteModeActive = false;
+    this.cubeSelectionService.setRaycasterActive(false);
+    this.deleteService.cancelRemove();
+    document.body.classList.remove('mouse-red-cursor');
+    this.cdr.detectChanges();
+  }
 
   /**
    * Cancela la eliminación sin eliminar el elemento
@@ -304,15 +308,13 @@ confirmDelete(): void {
     this.deleteService.clearPendingSelection();
     this.isDeleteModalOpen = false;
     this.isDeleteModeActive = false;
-    
+
     // Desactivar raycaster y modo de eliminación
     this.cubeSelectionService.setRaycasterActive(false);
     this.deleteService.cancelRemove();
     document.body.classList.remove('mouse-red-cursor');
     this.cdr.detectChanges();
   }
-
-
 
   onOpacityChange(event: Event) {
     const input = event.target as HTMLInputElement;
@@ -324,7 +326,7 @@ confirmDelete(): void {
   // ─── Área ────────────────────────────────────────────────────────────────
 
   getActiveFloorArea(): number {
-    const floor = this.floors.find(f => f.level === this.activeFloorLevel);
+    const floor = this.floors.find((f) => f.level === this.activeFloorLevel);
     return floor ? floor.area : 0;
   }
 
@@ -334,16 +336,20 @@ confirmDelete(): void {
 
   calculateArea(): void {
     this.floorArea = this.blockBuilderService.buildGroundFloor();
-    this.floorManagerService.setFloorArea(this.activeFloorLevel, this.floorArea);
+    this.floorManagerService.setFloorArea(
+      this.activeFloorLevel,
+      this.floorArea,
+    );
   }
 
   getMessage(): string {
     if (this.isDeleteModeActive) {
-          const count = this.deleteService.getPendingDeleteCount();
-          const selMsg = count > 0
-      ? `${count} elemento${count > 1 ? 's' : ''} seleccionado${count > 1 ? 's' : ''} — presiona D para eliminar.`
-      : 'Haz clic en los elementos a eliminar.';
-    return `Modo eliminación: ${selMsg} Clic de nuevo sobre un elemento para deseleccionarlo.`;
+      const count = this.deleteService.getPendingDeleteCount();
+      const selMsg =
+        count > 0
+          ? `${count} elemento${count > 1 ? 's' : ''} seleccionado${count > 1 ? 's' : ''} — presiona D para eliminar.`
+          : 'Haz clic en los elementos a eliminar.';
+      return `Modo eliminación: ${selMsg} Clic de nuevo sobre un elemento para deseleccionarlo.`;
     }
     if (this.isDecorationsActive) {
       return 'Haz doble clic para seleccionar la posición del elemento. Utiliza la tecla Q para rotar y W (adelante), A (izquierda), S (atrás), D (derecha) para posicionar el elemento. ESC para cancelar.';
@@ -363,46 +369,44 @@ confirmDelete(): void {
     document.body.classList.remove('mouse-red-cursor');
   }
 
-// Desactivar funciones para asegurar que solo un modo esté activo a la vez 
-private deactivateBlockMode(): void {
-  if (this.isAddBrickActive) {
-    this.cubeSelectionService.setRaycasterActive(false);
-    this.selectionService.deselectCube();  
-    this.overlayService.clearButtons();     
-    document.body.classList.remove('mouse-red-cursor');
-    this.isBlockSubMenuOpen = false;
+  // Desactivar funciones para asegurar que solo un modo esté activo a la vez
+  private deactivateBlockMode(): void {
+    if (this.isAddBrickActive) {
+      this.cubeSelectionService.setRaycasterActive(false);
+      this.selectionService.deselectCube();
+      this.overlayService.clearButtons();
+      document.body.classList.remove('mouse-red-cursor');
+      this.isBlockSubMenuOpen = false;
+    }
   }
-}
 
-
-private deactivateDecorationMode(): void {
-  if (this.isDecorationsActive) {
-    this.cubeSelectionService.setDecorationActive(false);
-    this.selectionService.deselectCube();   
-    this.overlayService.clearButtons();
-    document.body.classList.remove('mouse-red-cursor');
-    this.isDecorationSubMenuOpen = false;
+  private deactivateDecorationMode(): void {
+    if (this.isDecorationsActive) {
+      this.cubeSelectionService.setDecorationActive(false);
+      this.selectionService.deselectCube();
+      this.overlayService.clearButtons();
+      document.body.classList.remove('mouse-red-cursor');
+      this.isDecorationSubMenuOpen = false;
+    }
   }
-}
 
-
-private deactivateDeleteMode(): void {
-  if (this.isDeleteModeActive) {
-    this.deleteService.cancelRemove();
-    this.cubeSelectionService.setRaycasterActive(false);
-    this.selectionService.deselectCube();   
-    this.overlayService.clearButtons();     
-    document.body.classList.remove('mouse-red-cursor');
-    this.isDeleteModeActive = false;
+  private deactivateDeleteMode(): void {
+    if (this.isDeleteModeActive) {
+      this.deleteService.cancelRemove();
+      this.cubeSelectionService.setRaycasterActive(false);
+      this.selectionService.deselectCube();
+      this.overlayService.clearButtons();
+      document.body.classList.remove('mouse-red-cursor');
+      this.isDeleteModeActive = false;
+    }
   }
-}
 
   // ─── Guardado ────────────────────────────────────────────────────────────
 
   saveModel() {
-      this.deactivateBlockMode();
-  this.deactivateDecorationMode();
-  this.deactivateDeleteMode();
+    this.deactivateBlockMode();
+    this.deactivateDecorationMode();
+    this.deactivateDeleteMode();
     const model = this.modelStateService.getCurrentModel();
     this.saveTitle = model.title || '';
     this.saveDescription = model.description || '';
@@ -420,47 +424,49 @@ private deactivateDeleteMode(): void {
       ? { id: user.id, username: user.nombre || user.email, email: user.email }
       : { id: 1, username: 'admin', email: 'admin@biohouse.co' };
 
-    this.modelStateService.updateBasicInfo(this.saveTitle, this.saveDescription, ownerRequest);
+    this.modelStateService.updateBasicInfo(
+      this.saveTitle,
+      this.saveDescription,
+      ownerRequest,
+    );
     this.cubeSelectionService.requestSaveModel();
     this.isSaveModalOpen = false;
   }
-
 
   cancelSaveModel() {
     this.isSaveModalOpen = false;
   }
 
-    generateReport(){
-        this.deactivateBlockMode();
-  this.deactivateDecorationMode();
-  this.deactivateDeleteMode();
+  generateReport() {
+    this.deactivateBlockMode();
+    this.deactivateDecorationMode();
+    this.deactivateDeleteMode();
     let floors;
     floors = this.floorManagerService.getFloors();
-    console.log("Calculando el precio para pisos #" + floors.length);
-    let area: number = 0;
+    console.log('Calculando el precio para pisos #' + floors.length);
+    let areas: number[] = [];
     for (let index = 0; index < floors.length; index++) {
-      console.log("Area piso# " + floors[index].area);
-      area += floors[index].area;
+      console.log('Area piso# ' + floors[index].area);
+      areas.push(floors[index].area);
     }
-    console.log("Area total " + area);
+    console.log('Area total ' + areas);
     let report: ReportRequest = {
-      id: 1,
-      numFloors: floors.length,
-      areaTotal: area
-    }
+      idClient: 1,
+      idPModel: floors.length,
+      areas: areas,
+    };
 
-    console.log("Enviando datos" + report.id + report.numFloors + report.areaTotal );
+    console.log(
+      'Enviando datos' + report.idClient + report.idPModel + report.areas,
+    );
 
     this.reportService.generateReport(report)?.subscribe({
       next: (response) => {
-        console.log("¡El reporte se envió con éxito al backend!", response);
+        console.log('¡El reporte se envió con éxito al backend!', response);
       },
       error: (error) => {
-        console.error("Hubo un error enviando el reporte al backend", error);
-    
-      }
+        console.error('Hubo un error enviando el reporte al backend', error);
+      },
     });
   }
-
-
 }

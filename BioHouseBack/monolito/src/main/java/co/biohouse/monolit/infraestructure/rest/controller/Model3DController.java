@@ -59,4 +59,17 @@ public class Model3DController {
         Model3D response = this.modelService.getModelById(request.getId());
         return ResponseEntity.ok(mapperDTO.model3DToModel3DResponse(response));
     }
+
+    @GetMapping("/all")
+    public ResponseEntity<List<ModelStateDTO>> listAllModels() {
+        List<Model3D> models = modelService.getAllModels();
+        List<ModelStateDTO> response = mapperDTO.modelListToModelStateDTOList(models);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/update-state")
+    public ResponseEntity<Void> updateModelState(@RequestBody ModelStateDTO stateDTO) {
+        boolean updated = modelService.updateModelState(stateDTO.getId(), stateDTO.getState());
+        return updated ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
+    }
 }

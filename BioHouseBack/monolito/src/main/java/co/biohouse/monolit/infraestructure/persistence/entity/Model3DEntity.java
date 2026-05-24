@@ -32,6 +32,9 @@ public class Model3DEntity {
     @Column
     private String department;
 
+    @Column(columnDefinition = "VARCHAR(50) DEFAULT 'Inicio'")
+    private String state = "Inicio";
+
     @OneToMany(mappedBy = "model", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<MaterialEntity> materials = new ArrayList<>();
 

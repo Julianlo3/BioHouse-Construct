@@ -131,6 +131,7 @@ public class MapperEntity {
         entity.setDescription(model.getDescription());
         entity.setCity(model.getCity());
         entity.setDepartment(model.getDepartment());
+        entity.setState(model.getState() != null ? model.getState() : "Inicio");
         entity.setOwner(userToUserEntity(owner));
         
         entity.setMaterials(materialListToMaterialEntityList(model.getMaterials(), entity));
@@ -180,6 +181,7 @@ public class MapperEntity {
         domainModel.setDescription(entity.getDescription());
         domainModel.setCity(entity.getCity());
         domainModel.setDepartment(entity.getDepartment());
+        domainModel.setState(entity.getState() != null ? entity.getState() : "Inicio");
         domainModel.setOwner(userEntityToUser(entity.getOwner()));
         
         domainModel.setMaterials(materialEntityListToMaterialList(entity.getMaterials()));

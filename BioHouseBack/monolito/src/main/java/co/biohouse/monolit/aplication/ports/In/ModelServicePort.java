@@ -8,6 +8,8 @@ public interface ModelServicePort {
     Model3D createModel(Model3D model);
     Model3D updateModel(Model3D model);
     List<Model3D> getListModels(User user);
+    List<Model3D> getAllModels();
     boolean deleteModel(Model3D model);
     Model3D getModelById(Long id);
+    boolean updateModelState(Long id, String state);
 }

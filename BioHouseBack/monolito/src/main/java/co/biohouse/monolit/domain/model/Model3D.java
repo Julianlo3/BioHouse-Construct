@@ -11,6 +11,7 @@ public class Model3D {
     private String description;
     private String city;
     private String department;
+    private String state = "Inicio";
     private List<Material> materials = new ArrayList<>();
     private List<WallSegment> wallSegments = new ArrayList<>();
     private List<BlockModification> modifications = new ArrayList<>();
@@ -55,6 +56,8 @@ public class Model3D {
     public void setCity(String city) { this.city = city; }
     public String getDepartment() { return department; }
     public void setDepartment(String department) { this.department = department; }
+    public String getState() { return state; }
+    public void setState(String state) { this.state = state; }
 
     public List<Material> getMaterials() {
         return materials;

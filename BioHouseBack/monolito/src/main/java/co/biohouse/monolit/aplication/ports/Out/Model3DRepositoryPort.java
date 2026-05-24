@@ -9,8 +9,10 @@ public interface Model3DRepositoryPort {
     Model3DEntity saveModel(Model3DEntity model);
     Model3DEntity getModelById(Long id);
     List<Model3DEntity> listModelByUser(Long userId);
+    List<Model3DEntity> listAllModels();
     boolean deleteModelById(Long id);
     Model3DEntity updateModel(Long id, Model3DEntity model);
+    boolean updateModelState(Long id, String state);
     
     // Materiales
     List<MaterialEntity> getMaterialsModel(Long modelId);

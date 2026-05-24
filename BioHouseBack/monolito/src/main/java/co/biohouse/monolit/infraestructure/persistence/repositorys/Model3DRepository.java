@@ -98,6 +98,13 @@ public class Model3DRepository implements Model3DRepositoryPort {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<Model3DEntity> listAllModels() {
+        return entityManager.createQuery("SELECT m FROM Model3DEntity m", Model3DEntity.class)
+                .getResultList();
+    }
+
+    @Override
     public boolean deleteModelById(Long id) {
         Model3DEntity model = entityManager.find(Model3DEntity.class, id);
         if (model != null) {
@@ -221,6 +228,22 @@ public class Model3DRepository implements Model3DRepositoryPort {
                     .setParameter("modelId", modelId)
                     .executeUpdate();
             return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @Override
+    @Transactional
+    public boolean updateModelState(Long id, String state) {
+        try {
+            Model3DEntity model = entityManager.find(Model3DEntity.class, id);
+            if (model != null) {
+                model.setState(state);
+                entityManager.merge(model);
+                return true;
+            }
+            return false;
         } catch (Exception e) {
             return false;
         }

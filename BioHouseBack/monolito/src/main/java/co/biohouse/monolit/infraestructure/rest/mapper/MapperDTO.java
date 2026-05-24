@@ -196,6 +196,7 @@ public class MapperDTO {
         model.setDescription(response.getDescription());
         model.setCity(response.getCity());
         model.setDepartment(response.getDepartment());
+        model.setState(response.getState() != null ? response.getState() : "Inicio");
         model.setOwner(userRequestToUser(response.getOwner()));
         model.setMaterials(materialsResponseListToMaterialList(response.getMaterials()));
         model.setWallSegments(wallSegmentDTOListToDomainList(response.getWallSegments()));
@@ -212,6 +213,7 @@ public class MapperDTO {
         response.setDescription(model.getDescription());
         response.setCity(model.getCity());
         response.setDepartment(model.getDepartment());
+        response.setState(model.getState() != null ? model.getState() : "Inicio");
         response.setMaterials(materialListToMaterialsResponseList(model.getMaterials()));
         response.setWallSegments(wallSegmentDomainListToDTOList(model.getWallSegments()));
         response.setModifications(blockModificationDomainListToDTOList(model.getModifications()));
@@ -247,5 +249,32 @@ public class MapperDTO {
             model.setMaterials(new ArrayList<>()); // Los Unique no tienen materiales
             return model;
         }).collect(Collectors.toList());
+    }
+
+    // --- MODEL STATE DTO MAPPING ---
+
+    public ModelStateDTO model3DToModelStateDTO(Model3D model) {
+        if (model == null) return null;
+        ModelStateDTO dto = new ModelStateDTO();
+        dto.setId(model.getId());
+        dto.setTitleOfModel(model.getTitle());
+        dto.setState(model.getState() != null ? model.getState() : "Inicio");
+        return dto;
+    }
+
+    public Model3D modelStateDTOToModel3D(ModelStateDTO dto) {
+        if (dto == null) return null;
+        Model3D model = new Model3D();
+        model.setId(dto.getId());
+        model.setTitle(dto.getTitleOfModel());
+        model.setState(dto.getState() != null ? dto.getState() : "Inicio");
+        return model;
+    }
+
+    public List<ModelStateDTO> modelListToModelStateDTOList(List<Model3D> models) {
+        if (models == null) return new ArrayList<>();
+        return models.stream()
+                .map(this::model3DToModelStateDTO)
+                .collect(Collectors.toList());
     }
 }

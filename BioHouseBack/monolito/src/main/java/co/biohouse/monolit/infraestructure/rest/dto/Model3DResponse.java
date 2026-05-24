@@ -16,6 +16,7 @@ public class Model3DResponse {
     private String description;
     private String city;
     private String department;
+    private String state;
     private List<MaterialsResponse> materials;
     private List<WallSegmentDTO> wallSegments;
     private List<BlockModificationDTO> modifications;
@@ -28,6 +29,7 @@ public class Model3DResponse {
         this.description = "";
         this.city = "";
         this.department = "";
+        this.state = "Inicio";
         this.materials = new ArrayList<>();
         this.wallSegments = new ArrayList<>();
         this.modifications = new ArrayList<>();

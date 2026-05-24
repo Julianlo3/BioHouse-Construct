@@ -44,6 +44,13 @@ public class Model3DService implements ModelServicePort {
     }
 
     @Override
+    public List<Model3D> getAllModels() {
+        return model3DRepository.listAllModels().stream()
+                .map(entity -> model3DMapper.model3DEntityToModel3D(entity))
+                .toList();
+    }
+
+    @Override
     @Transactional
     public boolean deleteModel(Model3D model) {
         return this.model3DRepository.deleteModelById(model.getId());
@@ -52,5 +59,11 @@ public class Model3DService implements ModelServicePort {
     @Override
     public Model3D getModelById(Long id){
         return this.model3DMapper.model3DEntityToModel3D(this.model3DRepository.getModelById(id));
+    }
+
+    @Override
+    @Transactional
+    public boolean updateModelState(Long id, String state) {
+        return this.model3DRepository.updateModelState(id, state);
     }
 }

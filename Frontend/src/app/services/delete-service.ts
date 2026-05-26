@@ -79,22 +79,22 @@ export class DeleteService {
     isElementSelected(element: THREE.Object3D): boolean {
     return this.pendingDeleteElements.includes(element);
   }
-
+  // Permite obtener la cantidad de elementos actualmente seleccionados para eliminación
     getPendingDeleteCount(): number {
     return this.pendingDeleteElements.length;
   }
-
+  // Limpia la selección pendiente, removiendo los highlights y vaciando la lista
     clearPendingSelection(): void {
     this.pendingDeleteElements.forEach(el => this.removeHighlight(el));
     this.pendingDeleteElements = [];
   }
-
+  // Solicita confirmación para eliminar los elementos seleccionados, mostrando un modal
     requestDeleteConfirmation(): void {
     if (this.pendingDeleteElements.length > 0) {
       this.showDeleteModal.next();
     }
   }
-
+  // Elimina todos los elementos que están pendientes de eliminación, llamando a deleteElement para cada uno
     deleteAllPending(): void {
     [...this.pendingDeleteElements].forEach(el => this.deleteElement(el));
     this.pendingDeleteElements = [];
@@ -205,20 +205,22 @@ export class DeleteService {
 
   // ----------- Highlights
 
+    // Aplica un highlight rojo a un elemento para indicar que está seleccionado para eliminación
     private applyHighlight(element: THREE.Object3D): void {
     element.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         const mat = (obj.material as THREE.MeshStandardMaterial).clone();
-        mat.color.set(0xff0000);
+        mat.color.set(0xff0000); // Rojo para resaltar
         obj.material = mat;
       }
     });
   }
 
+  // Remueve el highlight de un elemento, restaurando su color original
   private removeHighlight(element: THREE.Object3D): void {
     element.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
-        (obj.material as THREE.MeshStandardMaterial).color.set(0xffffff);
+        (obj.material as THREE.MeshStandardMaterial).color.set(0xffffff); // Blanco para restaurar
       }
     });
   }

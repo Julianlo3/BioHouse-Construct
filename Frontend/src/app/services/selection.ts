@@ -118,7 +118,9 @@ export class SelectionService {
     return current;
   }
 
-
+  /**
+   * Encuentra una intersección específica por typo de material
+   */
   findIntersectionByTypeMaterial(
   intersects: THREE.Intersection<THREE.Object3D>[],
   ...types: string[]
@@ -132,7 +134,9 @@ export class SelectionService {
     return false;
   });
 }
-
+/**
+ * Encuentra el grupo raíz de un tipo de material específico
+ */
 getRootByTypeMaterial(
   obj: THREE.Object3D,
   ...types: string[]

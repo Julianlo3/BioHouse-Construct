@@ -29,6 +29,20 @@
   letter-spacing: -0.5px;
 }
 
+.load-info {
+  color: #64748b;
+  margin-bottom: 1rem;
+}
+
+.load-error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+}
+
 .page-subtitle {
   font-size: 0.875rem;
   color: #94a3b8;

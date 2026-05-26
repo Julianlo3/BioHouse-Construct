@@ -1,5 +1,15 @@
 <div class="proyectos-container animate-fade">
 
+  <div
+    *ngIf="showFeedback"
+    class="feedback-banner"
+    [class.feedback-success]="feedbackType === 'success'"
+    [class.feedback-error]="feedbackType === 'error'"
+  >
+    <span>{{ feedbackMessage }}</span>
+    <button type="button" class="feedback-close" (click)="cerrarMensaje()">×</button>
+  </div>
+
   <!-- ENCABEZADO -->
   <div class="page-header">
     <div>
@@ -50,8 +60,8 @@
           <tr>
             <th>ID</th>
             <th>Proyecto</th>
-            <th>Dimensiones</th>
-            <th>Fecha</th>
+            <th>Cliente</th>
+            <th>Ubicación</th>
             <th>Estado</th>
             <th>Acciones</th>
           </tr>
@@ -66,17 +76,14 @@
               <div class="client-info">
                 <div>
                   <p class="client-name">{{ p.nombre }}</p>
-                  <p class="client-email">Dueño (Usuario ID): {{ p.usuarioId }}</p>
+                  <p class="client-email">{{ getNombreCliente(p) }}</p>
+                  <p class="client-email" *ngIf="p.clienteEmail">{{ p.clienteEmail }}</p>
                 </div>
               </div>
             </td>
 
             <td>
-              <span class="cell-text">{{ p.area }} m² / {{ p.numeroPisos }} piso(s)</span>
-            </td>
-
-            <td>
-              <span class="cell-text">{{ p.fecha | date:'dd/MM/yyyy' }}</span>
+              <span class="cell-text">{{ p.city || '—' }}, {{ p.department || '—' }}</span>
             </td>
 
             <td>
@@ -87,17 +94,49 @@
 
             <td>
               <div class="actions">
+                <button class="btn-action btn-edit"
+                        (click)="openEstadoModal(p)"
+                        title="Cambiar estado">
+                  ✏️
+                </button>
                 <button class="btn-action btn-asesor"
-                        title="Crear Cotización"
+                        title="Ver cotización del cliente"
                         routerLink="/asesor/cotizaciones"
                         [queryParams]="{ proyectoId: p.id }">
-                  📄
+                  👁️
                 </button>
               </div>
             </td>
           </tr>
         </tbody>
       </table>
+    </div>
+  </div>
+
+  <!-- MODAL CAMBIAR ESTADO -->
+  <div class="modal-overlay" *ngIf="showEstadoModal">
+    <div class="modal-backdrop" (click)="closeEstadoModal()"></div>
+    <div class="modal-card animate-fade">
+      <div class="modal-header-green">
+        <h2 class="modal-title">Cambiar estado del proyecto</h2>
+      </div>
+      <div class="modal-body" *ngIf="proyectoToEdit">
+        <p class="estado-subtitle">
+          Proyecto: <strong>{{ proyectoToEdit.nombre }}</strong>
+        </p>
+        <div class="form-group">
+          <label class="form-label">Nuevo estado</label>
+          <select [(ngModel)]="newEstado" class="form-select">
+            <option *ngFor="let e of estadosProyecto" [ngValue]="e">{{ e }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel-modal" (click)="closeEstadoModal()" [disabled]="guardandoEstado">Cancelar</button>
+        <button class="btn-save-modal" (click)="saveEstado()" [disabled]="guardandoEstado">
+          {{ guardandoEstado ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
     </div>
   </div>
 

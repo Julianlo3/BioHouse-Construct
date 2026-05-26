@@ -1,11 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { CotizacionService } from '../../../../../core/services/cotizacion.service';
 import { Cotizacion } from '../../../../../core/models/cotizacion.model';
 
 interface CotizacionUI {
   id: number;
+  estructuraId: number;
   cliente: string;
   correo: string;
   proyecto: string;
@@ -22,19 +24,27 @@ interface CotizacionUI {
 })
 export class AsesorCotizacionesComponent implements OnInit {
 
-  constructor(private cotizacionService: CotizacionService) {}
+  constructor(
+    private cotizacionService: CotizacionService,
+    private route: ActivatedRoute
+  ) {}
 
   searchTerm = '';
   selectedEstado = '';
   cotizaciones: CotizacionUI[] = [];
   isLoading = true;
+  proyectoIdFiltro: number | null = null;
 
   showEstadoModal = false;
   cotizacionToEdit: CotizacionUI | null = null;
   newEstado = '';
 
   ngOnInit(): void {
-    this.cargarCotizaciones();
+    this.route.queryParams.subscribe(params => {
+      const id = params['proyectoId'];
+      this.proyectoIdFiltro = id ? Number(id) : null;
+      this.cargarCotizaciones();
+    });
   }
 
   cargarCotizaciones(): void {
@@ -43,9 +53,10 @@ export class AsesorCotizacionesComponent implements OnInit {
       next: (cotizaciones: Cotizacion[]) => {
         this.cotizaciones = cotizaciones.map(c => ({
           id: c.id,
-          cliente: '',
+          estructuraId: c.estructuraId,
+          cliente: c.usuarioId ? `Cliente #${c.usuarioId}` : 'Cliente',
           correo: '',
-          proyecto: '',
+          proyecto: `Proyecto #${c.estructuraId}`,
           costoTotal: c.costoTotal,
           fecha: c.fecha,
           estado: c.estado
@@ -62,11 +73,14 @@ export class AsesorCotizacionesComponent implements OnInit {
 
   get filteredCotizaciones(): CotizacionUI[] {
     return this.cotizaciones.filter(c => {
+      const matchProyecto = this.proyectoIdFiltro
+        ? c.estructuraId === this.proyectoIdFiltro
+        : true;
       const matchSearch =
         c.cliente.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
         c.proyecto.toLowerCase().includes(this.searchTerm.toLowerCase());
       const matchEstado = this.selectedEstado ? c.estado === this.selectedEstado : true;
-      return matchSearch && matchEstado;
+      return matchProyecto && matchSearch && matchEstado;
     });
   }
 

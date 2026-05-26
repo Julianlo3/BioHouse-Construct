@@ -80,6 +80,7 @@ public class Model3DRepository implements Model3DRepositoryPort {
         try {
             return entityManager.createQuery(
                             "SELECT m FROM Model3DEntity m " +
+                            "LEFT JOIN FETCH m.owner " +
                             "LEFT JOIN FETCH m.materials " +
                             "WHERE m.id = :id",
                             Model3DEntity.class)
@@ -100,7 +101,9 @@ public class Model3DRepository implements Model3DRepositoryPort {
     @Override
     @Transactional(readOnly = true)
     public List<Model3DEntity> listAllModels() {
-        return entityManager.createQuery("SELECT m FROM Model3DEntity m", Model3DEntity.class)
+        return entityManager.createQuery(
+                        "SELECT DISTINCT m FROM Model3DEntity m LEFT JOIN FETCH m.owner",
+                        Model3DEntity.class)
                 .getResultList();
     }
 

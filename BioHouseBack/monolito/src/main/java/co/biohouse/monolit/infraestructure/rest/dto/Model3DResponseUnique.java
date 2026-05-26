@@ -15,6 +15,8 @@ public class Model3DResponseUnique {
     private String description;
     private String city;
     private String department;
+    private Long ownerId;
+    private String state;
 
     public Model3DResponseUnique() {
         this.id = 0L;
@@ -22,5 +24,7 @@ public class Model3DResponseUnique {
         this.description = "";
         this.city = "";
         this.department = "";
+        this.ownerId = null;
+        this.state = "Inicio";
     }
 }

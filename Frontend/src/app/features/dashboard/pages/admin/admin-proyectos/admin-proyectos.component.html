@@ -1,5 +1,17 @@
 <div class="proyectos-container animate-fade">
 
+  <!-- MENSAJE DE ÉXITO / ERROR -->
+  <div
+    *ngIf="showFeedback"
+    class="feedback-banner"
+    [class.feedback-success]="feedbackType === 'success'"
+    [class.feedback-error]="feedbackType === 'error'"
+  >
+    <span class="feedback-icon">{{ feedbackType === 'success' ? '✅' : '⚠️' }}</span>
+    <span class="feedback-text">{{ feedbackMessage }}</span>
+    <button type="button" class="feedback-close" (click)="cerrarMensaje()" aria-label="Cerrar">×</button>
+  </div>
+
   <!-- ENCABEZADO -->
   <div class="page-header">
     <div>
@@ -23,16 +35,6 @@
         class="search-input"
       />
     </div>
-    <div class="search-box select-box">
-      <span class="search-icon">🔽</span>
-      <select [(ngModel)]="selectedEstado" class="search-input">
-        <option value="">Todos los estados</option>
-        <option value="Borrador">Borrador</option>
-        <option value="Pendiente">Pendiente</option>
-        <option value="En proceso">En proceso</option>
-        <option value="Completado">Completado</option>
-      </select>
-    </div>
   </div>
 
   <!-- TABLA -->
@@ -50,9 +52,8 @@
           <tr>
             <th>ID</th>
             <th>Proyecto</th>
-            <th>Área / Pisos</th>
-            <th>Fecha</th>
-            <th>Estado</th>
+            <th>Ubicación</th>
+            <th>Descripción</th>
             <th>Asesor</th>
             <th>Acciones</th>
           </tr>
@@ -66,28 +67,21 @@
             <td>
               <div class="client-info">
                 <div>
-                  <p class="client-name">{{ p.nombre }}</p>
-                  <p class="client-email">Usuario ID: {{ p.usuarioId }}</p>
+                  <p class="client-name">{{ p.title }}</p>
                 </div>
               </div>
             </td>
 
             <td>
-              <span class="cell-text">{{ p.area }} m² / {{ p.numeroPisos }} piso(s)</span>
+              <span class="cell-text">{{ p.city }}, {{ p.department }}</span>
             </td>
 
             <td>
-              <span class="cell-text">{{ p.fecha | date:'dd/MM/yyyy' }}</span>
+              <span class="cell-text">{{ p.description }}</span>
             </td>
 
             <td>
-              <span class="badge" [ngClass]="getEstadoBadge(p.estado)">
-                {{ p.estado }}
-              </span>
-            </td>
-
-            <td>
-              <span class="cell-text">{{ getAsesorNombre(p.asesorId) }}</span>
+              <span class="cell-text">{{ getAsesorNombre(getAsesorIdProyecto(p.id)) }}</span>
             </td>
 
             <td>
@@ -116,7 +110,7 @@
 
       <div class="modal-body" *ngIf="proyectoToAssignAsesor">
         <p class="estado-subtitle">
-          Proyecto: <strong>{{ proyectoToAssignAsesor.nombre }}</strong>
+          Proyecto: <strong>{{ proyectoToAssignAsesor.title }}</strong>
         </p>
 
         <div class="form-group">

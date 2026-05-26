@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
@@ -20,6 +22,7 @@ public class Model3DController {
     private Model3DService modelService;
 
     private final MapperDTO mapperDTO = new MapperDTO();
+    private static final Logger logger = LoggerFactory.getLogger(Model3DController.class);
 
     
     @PostMapping("/save")
@@ -60,10 +63,31 @@ public class Model3DController {
         return ResponseEntity.ok(mapperDTO.model3DToModel3DResponse(response));
     }
 
+    @GetMapping("/{id}/owner")
+    public ResponseEntity<ModelOwnerDTO> getModelOwner(@PathVariable Long id) {
+        Model3D model = modelService.getModelById(id);
+        if (model == null) {
+            return ResponseEntity.notFound().build();
+        }
+        ModelOwnerDTO dto = new ModelOwnerDTO();
+        dto.setModelId(model.getId());
+        dto.setTitle(model.getTitle());
+        if (model.getOwner() != null) {
+            dto.setOwnerId(model.getOwner().getId());
+            dto.setOwnerEmail(model.getOwner().getEmail());
+        }
+        return ResponseEntity.ok(dto);
+    }
+
     @GetMapping("/all")
-    public ResponseEntity<List<ModelStateDTO>> listAllModels() {
+    public ResponseEntity<List<Model3DResponseUnique>> listAllModels() {
         List<Model3D> models = modelService.getAllModels();
-        List<ModelStateDTO> response = mapperDTO.modelListToModelStateDTOList(models);
+        logger.info("Total models retrieved: {}", models.size());
+        for (Model3D m : models) {
+            logger.info("Model ID: {}, Title: {}, Description: {}, City: {}, Department: {}", 
+                m.getId(), m.getTitle(), m.getDescription(), m.getCity(), m.getDepartment());
+        }
+        List<Model3DResponseUnique> response = mapperDTO.modelListToModelResponseUniqueList(models);
         return ResponseEntity.ok(response);
     }
 

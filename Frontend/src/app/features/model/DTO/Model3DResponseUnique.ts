@@ -4,4 +4,6 @@ export interface Model3DResponseUnique {
   description: string;
   city: string;
   department: string;
+  ownerId?: number;
+  state?: string;
 }

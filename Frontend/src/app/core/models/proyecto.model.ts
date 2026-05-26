@@ -11,6 +11,13 @@ export interface Proyecto {
   fecha: string;
   estado: EstadoProyectoEnum;
   asesorId?: number;
+  clienteNombre?: string;
+  clienteApellido?: string;
+  clienteEmail?: string;
+  clienteTelefono?: string;
+  description?: string;
+  city?: string;
+  department?: string;
 }
 
 export enum EstadoProyectoEnum {

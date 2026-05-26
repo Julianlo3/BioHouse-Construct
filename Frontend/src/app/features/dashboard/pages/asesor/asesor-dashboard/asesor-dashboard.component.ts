@@ -43,12 +43,14 @@ export class AsesorDashboardComponent implements OnInit {
     // Obtener proyectos asignados
     const currentUser = this.authService.getUser();
     if (currentUser && currentUser.id) {
-      this.asesorService.getProyectosAsignados(currentUser.id).subscribe({
+      this.asesorService.getProyectosAsignadosConClientes(currentUser.id).subscribe({
         next: (proyectos) => {
           this.recentProyectos = (proyectos || []).slice(0, 4).map(p => ({
             id: p.id,
             nombre: p.nombre,
-            clienteId: p.usuarioId,
+            cliente: p.clienteNombre
+              ? `${p.clienteNombre} ${p.clienteApellido || ''}`.trim()
+              : (p.usuarioId ? `Cliente #${p.usuarioId}` : 'Sin cliente'),
             fecha: p.fecha,
             estado: p.estado
           }));

@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AsesorService, Asesor } from '../../../../../core/services/asesor.service';
+import { AdminService } from '../../../../../core/services/admin.service';
+import { Proyecto } from '../../../../../core/models/proyecto.model';
 
 @Component({
   selector: 'app-admin-asesores',
@@ -38,8 +40,15 @@ export class AdminAsesoresComponent implements OnInit {
   asesorAActivar: Asesor | null = null;
 
   asesores: Asesor[] = [];
+  proyectosPorAsesor: Map<number, number> = new Map();
+  proyectosDetalle: Proyecto[] = [];
+  cargandoProyectosDetalle = false;
 
-  constructor(private router: Router, private asesorService: AsesorService) {}
+  constructor(
+    private router: Router,
+    private asesorService: AsesorService,
+    private adminService: AdminService
+  ) {}
 
   ngOnInit(): void {
     // Suscribirse a los cambios de asesores
@@ -48,6 +57,25 @@ export class AdminAsesoresComponent implements OnInit {
       const allRegions = this.asesores.map(a => a.departamento).filter(d => !!d) as string[];
       this.regions = Array.from(new Set(allRegions)).sort();
     });
+
+    this.cargarConteoProyectos();
+  }
+
+  private cargarConteoProyectos(): void {
+    this.adminService.getAsignacionesActivas().subscribe({
+      next: (asignaciones) => {
+        const conteo = new Map<number, number>();
+        asignaciones.forEach(a => {
+          conteo.set(a.asesorId, (conteo.get(a.asesorId) ?? 0) + 1);
+        });
+        this.proyectosPorAsesor = conteo;
+      },
+      error: (err) => console.error('Error cargando proyectos asignados:', err)
+    });
+  }
+
+  getProyectosCount(asesorId: number): number {
+    return this.proyectosPorAsesor.get(asesorId) ?? 0;
   }
 
   get filteredAsesores(): Asesor[] {
@@ -81,10 +109,6 @@ export class AdminAsesoresComponent implements OnInit {
     return this.asesores.length;
   }
 
-  get totalClientes(): number {
-    return this.asesores.reduce((sum, a) => sum + a.clientes.length, 0);
-  }
-
   getInitials(nombre: string, apellido: string): string {
     return `${nombre[0]}${apellido[0]}`.toUpperCase();
   }
@@ -108,12 +132,27 @@ export class AdminAsesoresComponent implements OnInit {
   // MODAL DETALLE
   openDetail(asesor: Asesor): void {
     this.selectedAsesor = asesor;
+    this.proyectosDetalle = [];
+    this.cargandoProyectosDetalle = true;
     this.showDetailModal = true;
+
+    this.asesorService.getProyectosAsignados(asesor.id).subscribe({
+      next: (proyectos) => {
+        this.proyectosDetalle = proyectos;
+        this.cargandoProyectosDetalle = false;
+      },
+      error: () => {
+        this.proyectosDetalle = [];
+        this.cargandoProyectosDetalle = false;
+      }
+    });
   }
 
   closeDetail(): void {
     this.showDetailModal = false;
     this.selectedAsesor = null;
+    this.proyectosDetalle = [];
+    this.cargandoProyectosDetalle = false;
   }
 
   // CREAR NUEVO ASESOR

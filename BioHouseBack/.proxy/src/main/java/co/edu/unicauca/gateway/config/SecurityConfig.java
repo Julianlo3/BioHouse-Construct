@@ -55,10 +55,13 @@ public class SecurityConfig {
                         // ONLY ADMIN
                         .pathMatchers("/api/v1/usuarios/registro-asesor").hasRole("ADMIN")
 
-                        // Endpoints monolito - solo CLIENTE
-                        .pathMatchers("/api/v1/models/**").hasRole("CLIENTE")
-                        .pathMatchers("/api/v1/proyectos/**").hasRole("CLIENTE")
-                        .pathMatchers("/api/v1/cotizaciones/**").hasRole("CLIENTE")
+                        // Lectura de modelos (owner del proyecto) también para asesores
+                        .pathMatchers(HttpMethod.GET, "/api/v1/models/**").hasAnyRole("CLIENTE", "ADMIN", "ASESOR")
+                        // Escritura de modelos - cliente y admin
+                        .pathMatchers("/api/v1/models/**").hasAnyRole("CLIENTE", "ADMIN")
+                        .pathMatchers("/api/v1/proyectos/**").hasAnyRole("CLIENTE", "ADMIN")
+                        .pathMatchers("/api/v1/cotizaciones/**").hasAnyRole("CLIENTE", "ADMIN", "ASESOR")
+                        .pathMatchers("/api/v1/asesores/**").hasAnyRole("ADMIN", "ASESOR")
 
                         .anyExchange().authenticated()
                 )

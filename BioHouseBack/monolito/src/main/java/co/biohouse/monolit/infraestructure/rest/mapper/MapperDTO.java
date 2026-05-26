@@ -233,6 +233,10 @@ public class MapperDTO {
             dto.setDescription(m.getDescription());
             dto.setCity(m.getCity());
             dto.setDepartment(m.getDepartment());
+            if (m.getOwner() != null) {
+                dto.setOwnerId(m.getOwner().getId());
+            }
+            dto.setState(m.getState());
             return dto;
         }).collect(Collectors.toList());
     }

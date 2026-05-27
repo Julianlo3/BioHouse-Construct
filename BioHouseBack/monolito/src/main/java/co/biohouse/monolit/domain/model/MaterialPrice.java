@@ -3,6 +3,8 @@ package co.biohouse.monolit.domain.model;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+// Modelo para los precios de los materiales
+
 public class MaterialPrice {
     private UUID uuid;
     private String typeMaterial;

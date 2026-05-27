@@ -1,5 +1,7 @@
 package co.biohouse.monolit.domain.model;
 
+// representa un segmento de pared en el modelo 3D
+
 public class WallSegment {
     private double startX, startZ;
     private String direction;

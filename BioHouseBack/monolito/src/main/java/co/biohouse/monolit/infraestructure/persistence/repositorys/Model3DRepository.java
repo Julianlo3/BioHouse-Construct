@@ -114,6 +114,7 @@ public class Model3DRepository implements Model3DRepositoryPort {
         return false;
     }
 
+    // Actualizar un modelo reemplazando todos los materiales, segmentos, modificaciones y pisos asociados
     @Override
     public Model3DEntity updateModel(Long id, Model3DEntity model) {
         Model3DEntity existing = entityManager.find(Model3DEntity.class, id);

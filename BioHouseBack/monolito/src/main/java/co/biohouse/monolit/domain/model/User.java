@@ -1,6 +1,6 @@
 package co.biohouse.monolit.domain.model;
 
-
+ // Usuario que estara relacionado con los modelados3D, para poder asignarles un propietario.
 public class User {
     private Long id;
     private String username;

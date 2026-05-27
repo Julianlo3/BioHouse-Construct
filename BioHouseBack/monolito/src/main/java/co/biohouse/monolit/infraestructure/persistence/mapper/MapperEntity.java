@@ -142,6 +142,7 @@ public class MapperEntity {
         return entity;
     }
 
+    // Mapear lista de Material a lista de MaterialEntity, asignando la referencia al Model3DEntity
     public List<MaterialEntity> materialListToMaterialEntityList(List<Material> materials, Model3DEntity modelEntity) {
         if (materials == null) return new ArrayList<>();
         return materials.stream().map(m -> {
@@ -173,6 +174,7 @@ public class MapperEntity {
         return new User(entity.getId(), entity.getUsername(), entity.getEmail());
     }
 
+    // Mapear Model3DEntity a Model3D, incluyendo sus relaciones
     public Model3D model3DEntityToModel3D(Model3DEntity entity) {
         if (entity == null) return null;
         Model3D domainModel = new Model3D();
@@ -192,6 +194,7 @@ public class MapperEntity {
         return domainModel;
     }
 
+    // Mapear lista de MaterialEntity a lista de Material
     public List<Material> materialEntityListToMaterialList(List<MaterialEntity> entities) {
         if (entities == null) return new ArrayList<>();
         return entities.stream().map(e -> {

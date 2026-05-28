@@ -16,6 +16,8 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ReportServiceService } from '../../../services/report-service.service';
 import { PriceRequest } from '../DTO/PriceRequest';
 import { OverlayService } from '../../../services/overlay';
+import { TutorialService } from '../../../services/tutorial.service';
+import { AfterViewInit } from '@angular/core';
 
 @Component({
   selector: 'app-actions-model',
@@ -23,7 +25,7 @@ import { OverlayService } from '../../../services/overlay';
   templateUrl: './actions-model.html',
   styleUrl: './actions-model.css',
 })
-export class ActionsModel implements OnInit, OnDestroy {
+export class ActionsModel implements OnInit, OnDestroy, AfterViewInit {
   isMenuOpen = false;
   isAddBrickActive = false;
   isBlockSubMenuOpen = false;
@@ -69,7 +71,11 @@ export class ActionsModel implements OnInit, OnDestroy {
     private authService: AuthService,
     private reportService: ReportServiceService,
     private overlayService: OverlayService,
+    private tutorial: TutorialService
   ) {}
+  ngAfterViewInit(): void {
+    this.tutorial.startModelTour();
+  }
 
   ngOnInit(): void {
     this.subscription.add(

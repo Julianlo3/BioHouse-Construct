@@ -51,7 +51,7 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     private overlayService: OverlayService,
     private modelStateService: ModelStateService,
     private floorManager: FloorManagerService,
-    private model3dService: Model3dService
+    private model3dService: Model3dService,
   ) { }
 
   // ─── Estado general ───────────────────────────────────────────────────────
@@ -548,4 +548,6 @@ document.addEventListener('keydown', this.keydownListener);
     this.cubeSelectionService.setFloorLevel(1);
   }
 
+
+  
 }

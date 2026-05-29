@@ -19,14 +19,19 @@ public class Model3DService implements ModelServicePort {
     @Autowired
     private  Model3DRepositoryPort model3DRepository;
 
-    private final MapperEntity model3DMapper = new MapperEntity();
+    @Autowired
+    private MapperEntity model3DMapper;
 
     @Override
     @Transactional
     public Model3D createModel(Model3D model) {
-        Model3DEntity response = new Model3DEntity();
-        response = this.model3DRepository.saveModel(model3DMapper.model3DToModel3DEntity(model, model.getOwner())); // El owner se asignará en el controlador
-        return this.model3DMapper.model3DEntityToModel3D(response);
+        try {
+            Model3DEntity response = new Model3DEntity();
+            response = this.model3DRepository.saveModel(model3DMapper.model3DToModel3DEntity(model, model.getOwner())); // El owner se asignará en el controlador
+            return this.model3DMapper.model3DEntityToModel3D(response);
+        } catch (Exception e) {
+            throw new RuntimeException("Error al crear el modelo 3D: " + e.getMessage(), e);
+        }
     }
 
     @Override
@@ -58,7 +63,17 @@ public class Model3DService implements ModelServicePort {
 
     @Override
     public Model3D getModelById(Long id){
-        return this.model3DMapper.model3DEntityToModel3D(this.model3DRepository.getModelById(id));
+        try {
+            Model3DEntity entity = this.model3DRepository.getModelById(id);
+            if (entity == null) {
+                throw new RuntimeException("Modelo no encontrado con ID: " + id);
+            }
+            return this.model3DMapper.model3DEntityToModel3D(entity);
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new RuntimeException("Error al obtener el modelo: " + e.getMessage(), e);
+        }
     }
 
     @Override

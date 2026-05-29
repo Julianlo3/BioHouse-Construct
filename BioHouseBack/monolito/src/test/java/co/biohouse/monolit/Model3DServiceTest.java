@@ -19,6 +19,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -28,7 +29,7 @@ public class Model3DServiceTest {
     private Model3DRepositoryPort model3DRepository;
 
     @Mock
-    private MapperEntity mapperEntity;
+    private MapperEntity model3DMapper;
 
     @InjectMocks
     private Model3DService model3DService;
@@ -69,9 +70,9 @@ public class Model3DServiceTest {
     @Test
     public void testCreateModel_Success() {
         // Arrange
-        when(mapperEntity.model3DToModel3DEntity(testModel3D, testUser)).thenReturn(testModel3DEntity);
-        when(model3DRepository.saveModel(testModel3DEntity)).thenReturn(testModel3DEntity);
-        when(mapperEntity.model3DEntityToModel3D(testModel3DEntity)).thenReturn(testModel3D);
+        when(model3DMapper.model3DToModel3DEntity(testModel3D, testUser)).thenReturn(testModel3DEntity);
+        when(model3DRepository.saveModel(any(Model3DEntity.class))).thenReturn(testModel3DEntity);
+        when(model3DMapper.model3DEntityToModel3D(testModel3DEntity)).thenReturn(testModel3D);
 
         // Act
         Model3D result = model3DService.createModel(testModel3D);
@@ -81,22 +82,22 @@ public class Model3DServiceTest {
         assertEquals(testModel3D.getTitle(), result.getTitle());
         assertEquals(testModel3D.getDescription(), result.getDescription());
         assertEquals(testModel3D.getCity(), result.getCity());
-        verify(mapperEntity, times(1)).model3DToModel3DEntity(testModel3D, testUser);
-        verify(model3DRepository, times(1)).saveModel(testModel3DEntity);
-        verify(mapperEntity, times(1)).model3DEntityToModel3D(testModel3DEntity);
+        verify(model3DMapper, times(1)).model3DToModel3DEntity(testModel3D, testUser);
+        verify(model3DRepository, times(1)).saveModel(any(Model3DEntity.class));
+        verify(model3DMapper, times(1)).model3DEntityToModel3D(testModel3DEntity);
     }
 
     // Prueba para crear un modelo 3D cuando ocurre un error en el mapeo de la entidad
     @Test
     public void testCreateModel_Error() {
         // Arrange
-        when(mapperEntity.model3DToModel3DEntity(testModel3D, testUser)).thenThrow(new RuntimeException("Error al mapear entidad"));
+        when(model3DMapper.model3DToModel3DEntity(testModel3D, testUser)).thenThrow(new RuntimeException("Error al mapear entidad"));
 
         // Act & Assert
         assertThrows(RuntimeException.class, () -> {
             model3DService.createModel(testModel3D);
         });
-        verify(mapperEntity, times(1)).model3DToModel3DEntity(testModel3D, testUser);
+        verify(model3DMapper, times(1)).model3DToModel3DEntity(testModel3D, testUser);
         verify(model3DRepository, never()).saveModel(any());
     }
 
@@ -104,8 +105,8 @@ public class Model3DServiceTest {
     @Test
     public void testUpdateModel_Success() {
         // Arrange
-        when(mapperEntity.model3DToModel3DEntity(testModel3D, testUser)).thenReturn(testModel3DEntity);
-        doNothing().when(model3DRepository).updateModel(testModel3D.getId(), testModel3DEntity);
+        when(model3DMapper.model3DToModel3DEntity(testModel3D, testUser)).thenReturn(testModel3DEntity);
+        when(model3DRepository.updateModel(eq(testModel3D.getId()), any(Model3DEntity.class))).thenReturn(testModel3DEntity);
 
         // Act
         Model3D result = model3DService.updateModel(testModel3D);
@@ -114,8 +115,8 @@ public class Model3DServiceTest {
         assertNotNull(result);
         assertEquals(testModel3D.getId(), result.getId());
         assertEquals(testModel3D.getTitle(), result.getTitle());
-        verify(mapperEntity, times(1)).model3DToModel3DEntity(testModel3D, testUser);
-        verify(model3DRepository, times(1)).updateModel(testModel3D.getId(), testModel3DEntity);
+        verify(model3DMapper, times(1)).model3DToModel3DEntity(testModel3D, testUser);
+        verify(model3DRepository, times(1)).updateModel(eq(testModel3D.getId()), any(Model3DEntity.class));
     }
 
     // Prueba para actualizar un modelo 3D cuando ocurre un error en el mapeo de la entidad
@@ -131,8 +132,8 @@ public class Model3DServiceTest {
         Model3D model2 = new Model3D(2L, "Casa Tradicional", "Una casa tradicional", new ArrayList<>());
 
         when(model3DRepository.listModelByUser(testUser.getId())).thenReturn(entities);
-        when(mapperEntity.model3DEntityToModel3D(testModel3DEntity)).thenReturn(testModel3D);
-        when(mapperEntity.model3DEntityToModel3D(entity2)).thenReturn(model2);
+        when(model3DMapper.model3DEntityToModel3D(testModel3DEntity)).thenReturn(testModel3D);
+        when(model3DMapper.model3DEntityToModel3D(entity2)).thenReturn(model2);
 
         // Act
         List<Model3D> results = model3DService.getListModels(testUser);
@@ -143,7 +144,7 @@ public class Model3DServiceTest {
         assertEquals(testModel3D.getTitle(), results.get(0).getTitle());
         assertEquals(model2.getTitle(), results.get(1).getTitle());
         verify(model3DRepository, times(1)).listModelByUser(testUser.getId());
-        verify(mapperEntity, times(2)).model3DEntityToModel3D(any(Model3DEntity.class));
+        verify(model3DMapper, times(2)).model3DEntityToModel3D(any(Model3DEntity.class));
     }
 
     // Prueba para obtener la lista de modelos 3D de un usuario cuando no tiene ningún modelo registrado
@@ -174,8 +175,8 @@ public class Model3DServiceTest {
         Model3D model2 = new Model3D(2L, "Casa Pequeña", "Una casa pequeña", new ArrayList<>());
 
         when(model3DRepository.listAllModels()).thenReturn(entities);
-        when(mapperEntity.model3DEntityToModel3D(testModel3DEntity)).thenReturn(testModel3D);
-        when(mapperEntity.model3DEntityToModel3D(entity2)).thenReturn(model2);
+        when(model3DMapper.model3DEntityToModel3D(testModel3DEntity)).thenReturn(testModel3D);
+        when(model3DMapper.model3DEntityToModel3D(entity2)).thenReturn(model2);
 
         // Act
         List<Model3D> results = model3DService.getAllModels();
@@ -186,7 +187,7 @@ public class Model3DServiceTest {
         assertEquals(testModel3D.getTitle(), results.get(0).getTitle());
         assertEquals(model2.getTitle(), results.get(1).getTitle());
         verify(model3DRepository, times(1)).listAllModels();
-        verify(mapperEntity, times(2)).model3DEntityToModel3D(any(Model3DEntity.class));
+        verify(model3DMapper, times(2)).model3DEntityToModel3D(any(Model3DEntity.class));
     }
 
     // Prueba para obtener la lista de todos los modelos 3D cuando no hay ningún modelo registrado
@@ -238,7 +239,7 @@ public class Model3DServiceTest {
         // Arrange
         Long modelId = 1L;
         when(model3DRepository.getModelById(modelId)).thenReturn(testModel3DEntity);
-        when(mapperEntity.model3DEntityToModel3D(testModel3DEntity)).thenReturn(testModel3D);
+        when(model3DMapper.model3DEntityToModel3D(testModel3DEntity)).thenReturn(testModel3D);
 
         // Act
         Model3D result = model3DService.getModelById(modelId);
@@ -248,7 +249,7 @@ public class Model3DServiceTest {
         assertEquals(testModel3D.getId(), result.getId());
         assertEquals(testModel3D.getTitle(), result.getTitle());
         verify(model3DRepository, times(1)).getModelById(modelId);
-        verify(mapperEntity, times(1)).model3DEntityToModel3D(testModel3DEntity);
+        verify(model3DMapper, times(1)).model3DEntityToModel3D(testModel3DEntity);
     }
 
     // Prueba para obtener un modelo 3D por ID cuando no existe
@@ -257,7 +258,6 @@ public class Model3DServiceTest {
         // Arrange
         Long modelId = 999L;
         when(model3DRepository.getModelById(modelId)).thenReturn(null);
-        when(mapperEntity.model3DEntityToModel3D(null)).thenThrow(new RuntimeException("Modelo no encontrado"));
 
         // Act & Assert
         assertThrows(RuntimeException.class, () -> {

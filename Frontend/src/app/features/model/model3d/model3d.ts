@@ -442,7 +442,7 @@ document.addEventListener('keydown', this.keydownListener);
     );
 
     const keyListener = (event: KeyboardEvent) => {
-      if ((event.key === 'l' || event.key === 'L') && this.decorationService.isAddingDecorationMode()) {
+      if ((event.key === 'c' || event.key === 'C') && this.decorationService.isAddingDecorationMode()) {
         this.addDecorationToScene(modelType);
       }
     };

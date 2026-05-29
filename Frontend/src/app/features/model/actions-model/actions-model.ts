@@ -401,7 +401,7 @@ export class ActionsModel implements OnInit, OnDestroy, AfterViewInit {
       return `Modo eliminación: ${selMsg} Clic de nuevo sobre un elemento para deseleccionarlo.`;
     }
     if (this.isDecorationsActive) {
-      return 'Haz doble clic para seleccionar la posición del elemento. Utiliza la tecla Q para rotar y W (adelante), A (izquierda), S (atrás), D (derecha) para posicionar el elemento. ESC para cancelar.';
+      return 'Haz doble clic para seleccionar la posición del elemento. Utiliza la tecla Q para rotar, C para confirmar la posicón y colocar la puerta. ESC para cancelar.';
     }
     if (this.isAddBrickActive) {
       return 'Haz doble clic para seleccionar un ladrillo y utilizar los botones de acción. Haz clic derecho para eliminar un ladrillo.';

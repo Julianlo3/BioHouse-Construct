@@ -1,5 +1,7 @@
 package co.biohouse.monolit.domain.model;
 
+// Representa Metadata de un piso en el modelo3D
+
 public class FloorMetadata {
     private int level;
     private boolean wallsBuilt;

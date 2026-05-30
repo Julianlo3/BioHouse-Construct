@@ -15,12 +15,15 @@ public class Price {
     public Price() {
     }
 
-    public Price(int id, int idClient, int idModel, float[] areas, float price) {
+
+    public Price(int id, int idClient, int idModel, float[] areas, float price, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.idClient = idClient;
         this.idModel = idModel;
         this.areas = areas;
         this.price = price;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
     }
 
     public Price(int idClient, int idModel, float[] areas, float price, LocalDateTime createdAt, LocalDateTime updatedAt) {

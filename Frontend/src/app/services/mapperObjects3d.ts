@@ -3,6 +3,9 @@ import * as THREE from 'three';
 import { MaterialsResponse } from '../features/model/DTO/dto';
 
 export class ModelMapper {
+  /**
+   * Convierte un objeto 3D de Three.js a un MaterialsResponse DTO.
+   */
   static toMaterialsResponse(object: THREE.Object3D): MaterialsResponse {
     return {
       typeMaterial: object.userData['typeMaterial'] || 'default',

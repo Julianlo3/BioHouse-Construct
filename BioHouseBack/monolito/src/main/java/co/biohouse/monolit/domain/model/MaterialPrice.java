@@ -3,6 +3,8 @@ package co.biohouse.monolit.domain.model;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+// Modelo para los precios de los materiales
+
 public class MaterialPrice {
     private UUID uuid;
     private String typeMaterial;
@@ -27,6 +29,12 @@ public class MaterialPrice {
         this.updatedAt = updatedAt;
     }
 
+    public MaterialPrice() {
+    }
+
+    public void setUuid(UUID uuid) {
+        this.uuid = uuid;
+    }
     // Getters and setters
     public UUID getUuid() {
         return uuid;
@@ -62,5 +70,13 @@ public class MaterialPrice {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 }

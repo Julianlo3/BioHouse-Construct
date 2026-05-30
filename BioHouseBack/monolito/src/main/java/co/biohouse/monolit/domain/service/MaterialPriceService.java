@@ -20,6 +20,7 @@ public class MaterialPriceService implements MaterialServicePort {
     private final MaterialRepositoryPort repositoryPort;
     private final MaterialPriceEntityMapper entityMapper;
 
+    // Crear MaterialPrice asignando la fecha de creación y actualización al mismo valor
     @Override
     public MaterialPrice createPrice(MaterialPrice materialPrice) {
         MaterialPriceEntity entity = entityMapper.toEntity(materialPrice);
@@ -30,6 +31,7 @@ public class MaterialPriceService implements MaterialServicePort {
         return entityMapper.toDomain(repositoryPort.savePrice(entity));
     }
 
+    // Actualizar MaterialPrice solo actualizando la fecha de actualización
     @Override
     public MaterialPrice updatePrice(MaterialPrice materialPrice) {
         MaterialPriceEntity entity = entityMapper.toEntity(materialPrice);
@@ -38,18 +40,19 @@ public class MaterialPriceService implements MaterialServicePort {
         return entityMapper.toDomain(repositoryPort.updatePrice(entity));
     }
 
+    // Obtener todos los precios de materiales y mapearlos a la capa de dominio
     @Override
     public List<MaterialPrice> getAllPrices() {
         return repositoryPort.getAllPrices().stream()
                 .map(entityMapper::toDomain)
                 .collect(Collectors.toList());
     }
-
+    // Buscar por tipo de material
     @Override
     public MaterialPrice getPriceByType(String typeMaterial) {
         return entityMapper.toDomain(repositoryPort.getPriceByType(typeMaterial).get());
     }
-
+    // Eliminar un MaterialPrice
     @Override
     public void deletePrice(java.util.UUID uuid) {
         repositoryPort.deletePrice(uuid);

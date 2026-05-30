@@ -1,6 +1,6 @@
 package co.biohouse.monolit.domain.model;
 
-// The model 3D have materials with data how position, rotation and type material
+// Material representa los elementos del modelo 3D
 
 public class Material {
     private String typeMaterial;

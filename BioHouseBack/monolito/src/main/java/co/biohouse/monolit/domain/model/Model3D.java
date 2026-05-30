@@ -3,7 +3,7 @@ package co.biohouse.monolit.domain.model;
 import java.util.ArrayList;
 import java.util.List;
 
-// The model 3D have materials with data how position, rotation and type material
+// Modelo 3D que contendrá información sobre su estructura , estado y materiales.
 
 public class Model3D {
     private Long id;

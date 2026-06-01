@@ -1,37 +1,23 @@
 <div id="actionButons">
   <nav class="center-nav">
-    <div id="toolsdiv" class="button-group">
+    <div class="button-group">
       <div class="has-submenu">
         <button
           class="action-button main-dark"
-          id="tool1"
           [class.active]="isAddBrickActive"
           (click)="toggleBlockSubMenu()"
         >
           <img src="/assets/brick-Icon.svg" alt="ladrillo" />
         </button>
         <ul class="decoration-submenu" [class.open]="isBlockSubMenuOpen">
-          <li>
-            <button
-              id="tuto"
-              class="decoration-button"
-              (click)="onAddBrick('full')"
-            >
-              Completo
-            </button>
-          </li>
-          <li>
-            <button class="decoration-button" (click)="onAddBrick('half')">
-              Medio
-            </button>
-          </li>
+          <li><button class="decoration-button" (click)="onAddBrick('full')">Completo</button></li>
+          <li><button class="decoration-button" (click)="onAddBrick('half')">Medio</button></li>
         </ul>
       </div>
 
       <img class="separator" src="/assets/next-Icon.svg" alt="next" />
 
       <button
-        id="tool2"
         class="action-button main-dark"
         [class.active]="isWallActive"
         [class.disabled-step]="areWallsRaised() || !hasMinimumBricks()"
@@ -44,7 +30,6 @@
 
       <div class="has-submenu">
         <button
-          id="tool3"
           class="action-button main-dark"
           [class.active]="isDecorationsActive"
           [class.disabled-step]="!areWallsRaised()"
@@ -52,30 +37,15 @@
         >
           <img src="/assets/door-Icon.svg" alt="puerta" />
         </button>
-        <ul
-          class="decoration-submenu"
-          [class.open]="isDecorationSubMenuOpen && areWallsRaised()"
-        >
-          <li>
-            <button class="decoration-button" (click)="onAddDecoration('door')">
-              Puerta
-            </button>
-          </li>
-          <li>
-            <button
-              class="decoration-button"
-              (click)="onAddDecoration('window')"
-            >
-              Ventana
-            </button>
-          </li>
+        <ul class="decoration-submenu" [class.open]="isDecorationSubMenuOpen && areWallsRaised()">
+          <li><button class="decoration-button" (click)="onAddDecoration('door')">Puerta</button></li>
+          <li><button class="decoration-button" (click)="onAddDecoration('window')">Ventana</button></li>
         </ul>
       </div>
 
       <img class="separator" src="/assets/next-Icon.svg" alt="next" />
 
       <button
-        id="tool4"
         class="action-button main-dark"
         [class.disabled-step]="!areWallsRaised()"
         (click)="openAddFloorModal()"
@@ -85,83 +55,58 @@
 
       <img class="separator" src="/assets/next-Icon.svg" alt="next" />
 
-      <button id="tool5" class="action-button main-dark" (click)="saveModel()">
+      <button class="action-button main-dark" (click)="saveModel()">
         <img src="/assets/house-Icon.svg" alt="casa" />
       </button>
 
       <img class="separator" src="/assets/next-Icon.svg" alt="next" />
 
-      <button
-        id="tool6"
-        class="action-button main-dark"
-        (click)="generateReport()"
-      >
+      <button class="action-button main-dark" (click)="generateReport()">
         <img src="/assets/report-text.svg" alt="Reporte" />
       </button>
+
     </div>
   </nav>
 
   <div class="side-panel">
-    <div id="sidePanelModel">
-      <div id="floorSelector">
-        <label class="panel-label">🏢 Pisos</label>
-        <div class="floor-tabs">
-          <button
-            *ngFor="let floor of floors"
-            class="floor-tab"
-            [class.active]="activeFloorLevel === floor.level"
-            (click)="selectFloor(floor.level)"
-          >
-            Piso {{ floor.level }}
-          </button>
-        </div>
-      </div>
-
-      <div id="opacityControl">
-        <label>Opacidad — Piso {{ activeFloorLevel }}</label>
-        <input
-          type="range"
-          min="0.1"
-          max="1.0"
-          step="0.05"
-          [value]="floorOpacity"
-          (input)="onFloorOpacityChange($event)"
-        />
-      </div>
-
-      <div id="lineGuides">
-        <button
-          (click)="toggleGuias()"
-          class="guias-btn"
-          [class.active]="guiasActivas"
-        >
-          {{ guiasActivas ? 'Guías VISIBLES' : 'Guías NO VISIBLES' }}
-        </button>
-
-        <button (click)="calculateArea()" class="calculate-area-btn">
-          Calcular Área
-        </button>
-
-        <div id="metricas">
-          <p>Piso activo: {{activeFloorLevel}} / {{floors.length}}</p>
-          <p>Bloques: {{getNumBlocks()}}</p>
-          <p>Columnas: {{getColumnCount()}}</p>
-          <p>
-            Área piso {{ activeFloorLevel }}: {{ getActiveFloorArea() |
-            number:'1.0-2' }} m²
-          </p>
-          <p>Área total: {{ getTotalArea() | number:'1.0-2' }} m²</p>
-        </div>
-      </div>
-      <div id="deleteMode">
-        <button
-          (click)="onDeleteMode()"
-          class="delete-btn"
-          [class.active]="isDeleteModeActive"
-        >
-          <img src="/assets/IconDelete.svg" alt="delete" />
+    <div id="floorSelector">
+      <label class="panel-label">🏢 Pisos</label>
+      <div class="floor-tabs">
+        <button *ngFor="let floor of floors" 
+                class="floor-tab"
+                [class.active]="activeFloorLevel === floor.level"
+                (click)="selectFloor(floor.level)">
+          Piso {{ floor.level }}
         </button>
       </div>
+    </div>
+
+    <div id="opacityControl">
+      <label>Opacidad — Piso {{ activeFloorLevel }}</label>
+      <input type="range" min="0.1" max="1.0" step="0.05"
+             [value]="floorOpacity"
+             (input)="onFloorOpacityChange($event)" />
+    </div>
+
+    <div id="lineGuides">
+      <button (click)="toggleGuias()" class="guias-btn" [class.active]="guiasActivas">
+        {{ guiasActivas ? 'Guías ON' : 'Guías OFF' }}
+      </button>
+
+      <button (click)="calculateArea()" class="calculate-area-btn">Calcular Área</button>
+
+      <div id="metricas">
+        <p>Piso activo: {{activeFloorLevel}} / {{floors.length}}</p>
+        <p>Bloques: {{getNumBlocks()}}</p>
+        <p>Columnas: {{getColumnCount()}}</p>
+        <p>Área piso {{ activeFloorLevel }}: {{ getActiveFloorArea() | number:'1.0-2' }} m²</p>
+        <p>Área total: {{ getTotalArea() | number:'1.0-2' }} m²</p>
+      </div>
+    </div>
+    <div id="deleteMode">
+      <button (click)="onDeleteMode()" class="delete-btn" [class.active]="isDeleteModeActive">
+        <img src="/assets/IconDelete.svg" alt="delete">
+      </button>
     </div>
   </div>
 </div>
@@ -171,23 +116,17 @@
     <h3>¿Está seguro de agregar un piso a la construcción?</h3>
     <div class="modal-actions">
       <button class="btn-confirm" (click)="confirmAddFloor()">Aceptar</button>
-      <button class="btn-cancel" (click)="isFloorModalOpen = false">
-        Rechazar
-      </button>
+      <button class="btn-cancel" (click)="isFloorModalOpen = false">Rechazar</button>
     </div>
   </div>
 </div>
 
 <div class="confirm-modal-overlay" *ngIf="isWallModalOpen">
   <div class="confirm-modal">
-    <h3>
-      ¿Deseas construir los muros de 2.5 metros (17 bloques) hacia arriba?
-    </h3>
+    <h3>¿Deseas construir los muros de 2.5 metros (17 bloques) hacia arriba?</h3>
     <div class="modal-actions">
       <button class="btn-confirm" (click)="confirmBuildWall()">Aceptar</button>
-      <button class="btn-cancel" (click)="isWallModalOpen = false">
-        Rechazar
-      </button>
+      <button class="btn-cancel" (click)="isWallModalOpen = false">Rechazar</button>
     </div>
   </div>
 </div>
@@ -215,22 +154,17 @@
 </div>
 
 <div id="tutorials">
-  <div
-    id="messageBox"
-    [class.show]="isAddBrickActive || isDecorationsActive || isDeleteModeActive"
-  >
+  <div id="messageBox" [class.show]="isAddBrickActive || isDecorationsActive || isDeleteModeActive">
     {{ getMessage() }}
   </div>
 </div>
 
 <div id="camare">
   <div class="camera-info-panel">
-    <img src="/assets/camera-Icon.svg" alt="Cámara" class="info-icon" />
+    <img src="/assets/camera-Icon.svg" alt="Cámara" class="info-icon">
     <p>
-      Mantén <strong>clic izquierdo</strong> para rotar la cámara y
-      <strong>clic derecho</strong> para moverla. <br />
-      Usa dos dedos en el <strong>panel táctil</strong> o la rueda del
-      <strong>mouse</strong> para el zoom.
+      Mantén <strong>clic izquierdo</strong> para rotar la cámara y <strong>clic derecho</strong> para moverla. <br>
+      Usa dos dedos en el <strong>panel táctil</strong> o la rueda del <strong>mouse</strong> para el zoom.
     </p>
   </div>
 </div>

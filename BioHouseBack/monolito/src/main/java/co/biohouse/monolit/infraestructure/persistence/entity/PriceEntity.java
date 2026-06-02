@@ -38,14 +38,13 @@ public class PriceEntity {
     private float areaTotal;
     @Column
     private float price;
-    @Column(nullable = false, updatable = false, columnDefinition = "TIMESTAMP DEFAULT NOW()")
+@org.hibernate.annotations.CreationTimestamp // Genera automáticamente la fecha al insertar
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
-    @Column(nullable = false, columnDefinition = "TIMESTAMP DEFAULT NOW()")
+    @org.hibernate.annotations.UpdateTimestamp // Genera automáticamente la fecha al actualizar
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
-    @PreUpdate
-    public void updateTimestamp() {
-        this.updatedAt = LocalDateTime.now();
-    }
+
 
 }

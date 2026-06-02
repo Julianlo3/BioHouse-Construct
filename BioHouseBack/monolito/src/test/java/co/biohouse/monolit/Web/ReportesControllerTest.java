@@ -1,4 +1,4 @@
-package co.biohouse.monolit;
+package co.biohouse.monolit.Web;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import co.biohouse.monolit.aplication.ports.Out.Model3DRepositoryPort;

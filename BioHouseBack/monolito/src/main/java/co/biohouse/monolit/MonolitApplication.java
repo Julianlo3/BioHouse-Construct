@@ -10,5 +10,5 @@ public class MonolitApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(MonolitApplication.class, args);
-    }
+    } 
 }

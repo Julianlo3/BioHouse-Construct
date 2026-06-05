@@ -8,10 +8,12 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RegistroAsesorDTO {
-    Long id;
-    String nombre;
-    String apellido;
-    String email;
-    String telefono;
-    Boolean estado;
+    private Long id;
+    private  String nombre;
+    private String apellido;
+    private String email;
+    private String telefono;
+    private Boolean estado;
+    private String departamento;
+    private String municipio;
 }

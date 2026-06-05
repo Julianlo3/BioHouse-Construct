@@ -152,7 +152,71 @@
             </span>
           </div>
 
+          <!-- DEPARTAMENTO + MUNICIPIO -->
+          <div class="form-grid full-width">
+
+            <!-- DEPARTAMENTO MODO LECTURA -->
+            <div class="form-group" *ngIf="!editMode">
+              <label class="form-label">Departamento</label>
+              <input
+                class="form-input"
+                [value]="editData.departamento || 'Sin departamento'"
+                readonly
+              />
+            </div>
+
+            <!-- DEPARTAMENTO MODO EDICIÓN -->
+            <div class="form-group" *ngIf="editMode">
+              <label class="form-label">Departamento</label>
+              <select
+                class="form-input editable"
+                [class.input-error]="errors['departamento']"
+                [(ngModel)]="editData.departamento"
+                (change)="onDepartamentoChange($event)"
+              >
+                <option value="">Seleccione departamento</option>
+                <option *ngFor="let d of departamentos" [value]="d.name">
+                  {{ d.name }}
+                </option>
+              </select>
+              <span class="error-msg" *ngIf="errors['departamento']">
+                {{ errors['departamento'] }}
+              </span>
+            </div>
+
+            <!-- MUNICIPIO MODO LECTURA -->
+            <div class="form-group" *ngIf="!editMode">
+              <label class="form-label">Municipio</label>
+              <input
+                class="form-input"
+                [value]="editData.municipio || 'Sin municipio'"
+                readonly
+              />
+            </div>
+
+            <!-- MUNICIPIO MODO EDICIÓN -->
+            <div class="form-group" *ngIf="editMode">
+              <label class="form-label">Municipio</label>
+              <select
+                class="form-input editable"
+                [class.input-error]="errors['municipio']"
+                [(ngModel)]="editData.municipio"
+              >
+                <option value="">Seleccione municipio</option>
+                <option *ngFor="let m of municipiosDisponibles" [value]="m.name">
+                  {{ m.name }}
+                </option>
+              </select>
+              <span class="error-msg" *ngIf="errors['municipio']">
+                {{ errors['municipio'] }}
+              </span>
+            </div>
+
+          </div>
+          <!-- FIN DEPARTAMENTO + MUNICIPIO -->
+
         </div>
+        <!-- FIN form-grid principal -->
 
         <!-- BOTONES EDICIÓN -->
         <div class="form-actions" *ngIf="editMode">
@@ -161,6 +225,7 @@
         </div>
 
       </div>
+      <!-- FIN form-card información personal -->
 
       <!-- SEGURIDAD — Recuperación de contraseña -->
       <div class="form-card">
@@ -170,7 +235,6 @@
             <h3 class="form-card-title">Seguridad</h3>
             <p class="form-card-subtitle">Cambia tu contraseña cuando quieras</p>
           </div>
-          <!-- 🔥 Botón solo visible si aún no se envió el correo -->
           <button
             class="btn-edit"
             *ngIf="!passwordEmailSent"
@@ -179,7 +243,7 @@
           </button>
         </div>
 
-        <!-- 🔥 Mensaje de confirmación después de enviar -->
+        <!-- Mensaje de confirmación después de enviar -->
         <div *ngIf="passwordEmailSent" style="
             display: flex;
             align-items: flex-start;
@@ -199,7 +263,6 @@
               Te enviamos un enlace a <strong>{{ user?.email }}</strong> para cambiar tu contraseña.
               Revisa tu bandeja de entrada.
             </p>
-            <!-- Opción de reenviar -->
             <button
               (click)="passwordEmailSent = false"
               style="
@@ -225,9 +288,13 @@
         </p>
 
       </div>
+      <!-- FIN form-card seguridad -->
 
     </div>
+    <!-- FIN profile-main -->
 
   </div>
+  <!-- FIN profile-grid -->
 
 </div>
+<!-- FIN profile-container -->

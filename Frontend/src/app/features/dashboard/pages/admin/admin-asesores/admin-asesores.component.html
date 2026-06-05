@@ -199,82 +199,130 @@
 
         <form class="edit-form">
 
-          <div class="form-group">
-            <label class="modal-label">Nombre <span class="char-count">{{ asesorEnEdicion.nombre.length || 0 }}/30</span></label>
-            <input
-              type="text"
-              class="form-input"
-              [ngClass]="{ 'form-input-error': erroresValidacion['nombre'] }"
-              [(ngModel)]="asesorEnEdicion.nombre"
-              (input)="limpiarErrorCampo('nombre')"
-              name="nombre"
-              maxlength="30"
-              placeholder="Ingrese el nombre"
-            />
-            <span class="form-error" *ngIf="erroresValidacion['nombre']">
-              {{ erroresValidacion['nombre'] }}
-            </span>
-          </div>
+      <!-- NOMBRE -->
+      <div class="form-group">
+        <label class="modal-label">
+          Nombre
+          <span class="char-count">
+            {{ asesorEnEdicion.nombre.length || 0 }}/30
+          </span>
+        </label>
 
-          <div class="form-group">
-            <label class="modal-label">Apellido <span class="char-count">{{ asesorEnEdicion.apellido.length || 0 }}/30</span></label>
-            <input
-              type="text"
-              class="form-input"
-              [ngClass]="{ 'form-input-error': erroresValidacion['apellido'] }"
-              [(ngModel)]="asesorEnEdicion.apellido"
-              (input)="limpiarErrorCampo('apellido')"
-              name="apellido"
-              maxlength="30"
-              placeholder="Ingrese el apellido"
-            />
-            <span class="form-error" *ngIf="erroresValidacion['apellido']">
-              {{ erroresValidacion['apellido'] }}
-            </span>
-          </div>
+        <input
+          type="text"
+          class="form-input"
+          [ngClass]="{ 'form-input-error': erroresValidacion['nombre'] }"
+          [(ngModel)]="asesorEnEdicion.nombre"
+          (input)="limpiarErrorCampo('nombre')"
+          name="nombre"
+          maxlength="30"
+          placeholder="Ingrese el nombre"
+        />
 
-          <div class="form-group">
-            <label class="modal-label">Correo <span class="char-count">{{ asesorEnEdicion.correo.length || 0 }}/60</span></label>
-            <input
-              type="email"
-              class="form-input"
-              [ngClass]="{ 'form-input-error': erroresValidacion['correo'] }"
-              [(ngModel)]="asesorEnEdicion.correo"
-              (input)="limpiarErrorCampo('correo')"
-              name="correo"
-              maxlength="60"
-              placeholder="Ingrese el correo"
-            />
-            <span class="form-error" *ngIf="erroresValidacion['correo']">
-              {{ erroresValidacion['correo'] }}
-            </span>
-          </div>
+        <span class="form-error" *ngIf="erroresValidacion['nombre']">
+          {{ erroresValidacion['nombre'] }}
+        </span>
+      </div>
 
-          <div class="form-group">
-            <label class="modal-label">Teléfono <span class="char-count">{{ asesorEnEdicion.telefono.length || 0 }}/15</span></label>
-            <input
-              type="tel"
-              class="form-input"
-              [ngClass]="{ 'form-input-error': erroresValidacion['telefono'] }"
-              [(ngModel)]="asesorEnEdicion.telefono"
-              (input)="limpiarErrorCampo('telefono')"
-              name="telefono"
-              maxlength="15"
-              placeholder="Ingrese el teléfono"
-            />
-            <span class="form-error" *ngIf="erroresValidacion['telefono']">
-              {{ erroresValidacion['telefono'] }}
-            </span>
-          </div>
+      <!-- APELLIDO -->
+      <div class="form-group">
+        <label class="modal-label">
+          Apellido
+          <span class="char-count">
+            {{ asesorEnEdicion.apellido.length || 0 }}/30
+          </span>
+        </label>
 
-        </form>
+        <input
+          type="text"
+          class="form-input"
+          [ngClass]="{ 'form-input-error': erroresValidacion['apellido'] }"
+          [(ngModel)]="asesorEnEdicion.apellido"
+          (input)="limpiarErrorCampo('apellido')"
+          name="apellido"
+          maxlength="30"
+          placeholder="Ingrese el apellido"
+        />
+
+        <span class="form-error" *ngIf="erroresValidacion['apellido']">
+          {{ erroresValidacion['apellido'] }}
+        </span>
+      </div>
+
+      <!-- TELÉFONO -->
+      <div class="form-group">
+        <label class="modal-label">
+          Teléfono
+          <span class="char-count">
+            {{ asesorEnEdicion.telefono.length || 0 }}/15
+          </span>
+        </label>
+
+        <input
+          type="tel"
+          class="form-input"
+          [ngClass]="{ 'form-input-error': erroresValidacion['telefono'] }"
+          [(ngModel)]="asesorEnEdicion.telefono"
+          (input)="limpiarErrorCampo('telefono')"
+          name="telefono"
+          maxlength="15"
+          placeholder="Ingrese el teléfono"
+        />
+
+        <span class="form-error" *ngIf="erroresValidacion['telefono']">
+          {{ erroresValidacion['telefono'] }}
+        </span>
+      </div>
+
+      <!-- Región -->
+
+      <div class="form-group">
+        <label class="modal-label">Departamento</label>
+
+        <select
+          class="form-input"
+          [(ngModel)]="asesorEnEdicion.departamento"
+          (change)="onDepartamentoChange()"
+          name="departamento">
+
+          <option value="">Seleccione un departamento</option>
+
+          <option
+            *ngFor="let departamento of departamentos"
+            [value]="departamento.name">
+            {{ departamento.name }}
+          </option>
+
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="modal-label">Municipio</label>
+
+        <select
+          class="form-input"
+          [(ngModel)]="asesorEnEdicion.municipio"
+          name="municipio">
+
+          <option value="">Seleccione un municipio</option>
+
+          <option
+            *ngFor="let municipio of municipiosDisponibles"
+            [value]="municipio.name">
+            {{ municipio.name }}
+          </option>
+
+        </select>
+      </div>
+
+    </form>
 
       </div>
 
       <div class="modal-footer">
         <button class="btn-cancel-modal" (click)="closeEdit()">Cancelar</button>
-        <button 
-          class="btn-save-modal" 
+        <button
+          class="btn-save-modal"
           (click)="saveAsesor()"
           [disabled]="verificarErrores() || verificarCamposVacios()"
           [title]="verificarErrores() ? 'Completa todos los campos correctamente' : verificarCamposVacios() ? 'Todos los campos son requeridos' : 'Guardar cambios'"

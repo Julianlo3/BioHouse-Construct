@@ -14,7 +14,9 @@ public class AsesorMapper {
                 u.getApellido(),
                 u.getEmail(),
                 u.getTelefono(),
-                u.getEstado()
+                u.getEstado(),
+                u.getDepartamento(),
+                u.getMunicipio()
         );
     }
 }

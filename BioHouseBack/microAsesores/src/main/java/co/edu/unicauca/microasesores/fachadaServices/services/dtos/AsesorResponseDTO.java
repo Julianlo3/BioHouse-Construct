@@ -22,4 +22,8 @@ public class AsesorResponseDTO {
 
     private Boolean estado;
 
+    private String departamento;
+
+    private String municipio;
+
 }

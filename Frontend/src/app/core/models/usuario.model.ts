@@ -5,6 +5,8 @@ export interface Usuario {
   apellido: string;
   email: string;
   telefono: string;
+  departamento: string;
+  municipio: string;
   imagenUrl?: string;
   role: RolEnum;
   fechaRegistro: string;

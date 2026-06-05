@@ -10,5 +10,6 @@ public interface AsesorService {
     void cambiarDisponibilidad(Long id, Boolean disponible);
     AsesorResponseDTO getAsesorById(Long id);
     public AsesorResponseDTO findByEmail(String email);
+    AsesorResponseDTO actualizarAsesor(Long id, ActualizarAsesorDTO dto);
 
 }

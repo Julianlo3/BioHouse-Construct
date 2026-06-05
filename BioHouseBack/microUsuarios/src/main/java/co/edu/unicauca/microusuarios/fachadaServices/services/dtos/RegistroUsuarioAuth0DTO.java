@@ -9,4 +9,6 @@ public class RegistroUsuarioAuth0DTO {
     private String apellido;
     private String imagenUrl; // Para guardar la foto de Google
     private String telefono;
+    private String departamento;
+    private String municipio;
 }

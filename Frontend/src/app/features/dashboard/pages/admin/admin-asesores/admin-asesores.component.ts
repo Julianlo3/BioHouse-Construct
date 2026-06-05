@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { AsesorService, Asesor } from '../../../../../core/services/asesor.service';
 import { AdminService } from '../../../../../core/services/admin.service';
 import { Proyecto } from '../../../../../core/models/proyecto.model';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-admin-asesores',
@@ -18,6 +19,8 @@ export class AdminAsesoresComponent implements OnInit {
   filtroEstado: 'todos' | 'activos' | 'inactivos' = 'activos';
   selectedRegion: string = '';
   regions: string[] = [];
+  departamentos: any[] = [];
+  municipiosDisponibles: any[] = [];
 
   // MODAL DETALLE
   showDetailModal = false;
@@ -47,14 +50,23 @@ export class AdminAsesoresComponent implements OnInit {
   constructor(
     private router: Router,
     private asesorService: AsesorService,
-    private adminService: AdminService
+    private adminService: AdminService,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
+
+    // Cargar departamentos desde la API
+    this.cargarDepartamentos();
+
     // Suscribirse a los cambios de asesores
     this.asesorService.getAsesores().subscribe(asesores => {
       this.asesores = asesores;
-      const allRegions = this.asesores.map(a => a.departamento).filter(d => !!d) as string[];
+
+      const allRegions = this.asesores
+        .map(a => a.departamento)
+        .filter(d => !!d) as string[];
+
       this.regions = Array.from(new Set(allRegions)).sort();
     });
 
@@ -121,11 +133,13 @@ export class AdminAsesoresComponent implements OnInit {
   // VERIFICAR SI CAMPOS ESTÁN VACÍOS
   verificarCamposVacios(): boolean {
     if (!this.asesorEnEdicion) return true;
+
     return (
       !this.asesorEnEdicion.nombre?.trim() ||
       !this.asesorEnEdicion.apellido?.trim() ||
-      !this.asesorEnEdicion.correo?.trim() ||
-      !this.asesorEnEdicion.telefono?.trim()
+      !this.asesorEnEdicion.telefono?.trim() ||
+      !this.asesorEnEdicion.departamento?.trim() ||
+      !this.asesorEnEdicion.municipio?.trim()
     );
   }
 
@@ -218,15 +232,6 @@ export class AdminAsesoresComponent implements OnInit {
       this.erroresValidacion['apellido'] = 'Máximo 30 caracteres';
     }
 
-    // VALIDAR CORREO
-    if (!this.asesorEnEdicion.correo || this.asesorEnEdicion.correo.trim() === '') {
-      this.erroresValidacion['correo'] = 'El correo es requerido';
-    } else if (!this.esCorreoValido(this.asesorEnEdicion.correo)) {
-      this.erroresValidacion['correo'] = 'El correo no es válido';
-    } else if (this.asesorEnEdicion.correo.length > 60) {
-      this.erroresValidacion['correo'] = 'Máximo 60 caracteres';
-    }
-
     // VALIDAR TELÉFONO
     if (!this.asesorEnEdicion.telefono || this.asesorEnEdicion.telefono.trim() === '') {
       this.erroresValidacion['telefono'] = 'El teléfono es requerido';
@@ -234,23 +239,41 @@ export class AdminAsesoresComponent implements OnInit {
       this.erroresValidacion['telefono'] = 'Teléfono inválido (7-15 dígitos)';
     }
 
+    if (!this.asesorEnEdicion.departamento?.trim()) {
+      this.erroresValidacion['departamento'] = 'El departamento es requerido';
+    }
+
+   if (!this.asesorEnEdicion.municipio?.trim()) {
+      this.erroresValidacion['municipio'] = 'El municipio es requerido';
+    }
+
     return Object.keys(this.erroresValidacion).length === 0;
   }
 
-  // VALIDAR EMAIL
-  esCorreoValido(correo: string): boolean {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return regex.test(correo);
-  }
 
   // CONFIRMAR GUARDAR
   confirmSave(): void {
-    if (this.asesorEnEdicion) {
-      this.asesorService.updateAsesor(this.asesorEnEdicion.id, this.asesorEnEdicion);
-    }
-    this.showConfirmModal = false;
-    this.erroresValidacion = {};
-    this.closeEdit();
+    if (!this.asesorEnEdicion) return;
+
+    const dto = {
+      nombre: this.asesorEnEdicion.nombre,
+      apellido: this.asesorEnEdicion.apellido,
+      telefono: this.asesorEnEdicion.telefono,
+      departamento: this.asesorEnEdicion.departamento,
+      municipio: this.asesorEnEdicion.municipio
+    };
+
+    this.asesorService.updateAsesor(this.asesorEnEdicion.id, dto)
+      .subscribe({
+        next: () => {
+          this.showConfirmModal = false;
+          this.closeEdit();
+        },
+        error: err => {
+          console.error('Error actualizando asesor', err);
+          this.showConfirmModal = false;
+        }
+      });
   }
 
   // CANCELAR CONFIRMACIÓN
@@ -284,10 +307,15 @@ export class AdminAsesoresComponent implements OnInit {
 
   // CONFIRMAR ACTIVACIÓN DEL ASESOR
   confirmActivate(): void {
-    if (this.asesorAActivar) {
-      this.asesorService.updateAsesor(this.asesorAActivar.id, { estado: 'activo' });
-      this.closeActivateModal();
-    }
+    if (!this.asesorAActivar) return;
+
+    this.asesorService.cambiarEstadoAsesor(
+      this.asesorAActivar.id,
+      true
+    ).subscribe({
+      next: () => this.closeActivateModal(),
+      error: err => console.error(err)
+    });
   }
 
   // CANCELAR ACTIVACIÓN
@@ -297,9 +325,52 @@ export class AdminAsesoresComponent implements OnInit {
 
   // DESABILITAR ASESOR - TOGGLE A INACTIVO
   disableAsesor(): void {
-    if (this.asesorAEliminar) {
-      this.asesorService.updateAsesor(this.asesorAEliminar.id, { estado: 'inactivo' });
-      this.closeDeleteModal();
+    if (!this.asesorAEliminar) return;
+
+    this.asesorService.cambiarEstadoAsesor(
+      this.asesorAEliminar.id,
+      false
+    ).subscribe({
+      next: () => this.closeDeleteModal(),
+      error: err => console.error(err)
+    });
+  }
+
+
+  cargarDepartamentos(): void {
+    this.adminService.getDepartamentos().subscribe({
+      next: (data) => this.departamentos = data,
+      error: (err) => console.error('Error cargando departamentos', err)
+    });
+  }
+
+
+  onDepartamentoChange(): void {
+
+    const departamento = this.departamentos.find(
+      d => d.name === this.asesorEnEdicion?.departamento
+    );
+
+    if (!departamento) {
+      this.municipiosDisponibles = [];
+      return;
     }
+
+    this.http
+      .get<any[]>(
+        `https://api-colombia.com/api/v1/Department/${departamento.id}/cities`
+      )
+      .subscribe({
+        next: (municipios) => {
+          this.municipiosDisponibles = municipios;
+
+          if (this.asesorEnEdicion) {
+            this.asesorEnEdicion.municipio = '';
+          }
+        },
+        error: (err) => {
+          console.error('Error cargando municipios', err);
+        }
+      });
   }
 }

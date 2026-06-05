@@ -102,6 +102,16 @@ public class UserServiceImpl implements UserService{
                 user.setTelefono(dto.getTelefono());
             }
 
+            if ((user.getDepartamento() == null || user.getDepartamento().isBlank())
+                    && dto.getDepartamento() != null) {
+                user.setDepartamento(dto.getDepartamento());
+            }
+
+            if ((user.getMunicipio() == null || user.getMunicipio().isBlank())
+                    && dto.getMunicipio() != null) {
+                user.setMunicipio(dto.getMunicipio());
+            }
+
         } else {
             // =================================================================
             // CASO 2: Usuario NUEVO (Registro real desde cero)
@@ -115,6 +125,8 @@ public class UserServiceImpl implements UserService{
                     .role(rolDesdeAuth0) // Aquí sí usamos lo que diga Auth0 o Cliente por defecto
                     .estado(true)
                     .telefono(dto.getTelefono())
+                    .departamento(dto.getDepartamento())
+                    .municipio(dto.getMunicipio())
                     .ultimaSesion(LocalDateTime.now())
                     .build();
         }
@@ -131,7 +143,9 @@ public class UserServiceImpl implements UserService{
                         saved.getApellido(),
                         saved.getEmail(),
                         saved.getTelefono(),
-                        saved.getEstado()
+                        saved.getEstado(),
+                        saved.getDepartamento(),
+                        saved.getMunicipio()
                 );
                 asesorClient.crearAsesor(peticionAsesor);
             } catch (Exception e) {
@@ -160,6 +174,8 @@ public class UserServiceImpl implements UserService{
                 .apellido(dto.getApellido())
                 .email(dto.getEmail())
                 .telefono(dto.getTelefono())
+                .departamento(dto.getDepartamento())
+                .municipio(dto.getMunicipio())
                 .role(Role.ASESOR)
                 .estado(true)
                 .build();
@@ -177,7 +193,9 @@ public class UserServiceImpl implements UserService{
                 respuestaUsuarios.getApellido(),
                 respuestaUsuarios.getEmail(),
                 respuestaUsuarios.getTelefono(),
-                respuestaUsuarios.getEstado()
+                respuestaUsuarios.getEstado(),
+                respuestaUsuarios.getDepartamento(),
+                respuestaUsuarios.getMunicipio()
         );
 
         asesorClient.crearAsesor(peticionAsesor);
@@ -235,6 +253,14 @@ public class UserServiceImpl implements UserService{
             user.setTelefono(dto.getTelefono());
         }
 
+        if (dto.getDepartamento() != null && !dto.getDepartamento().isBlank()) {
+            user.setDepartamento(dto.getDepartamento());
+        }
+
+        if (dto.getMunicipio() != null && !dto.getMunicipio().isBlank()) {
+            user.setMunicipio(dto.getMunicipio());
+        }
+
         User saved = userRepository.save(user);
 
         return userMapper.toUserResponseDTO(saved);
@@ -275,6 +301,14 @@ public class UserServiceImpl implements UserService{
         }
         if (dto.getTelefono() != null && !dto.getTelefono().isBlank()) {
             user.setTelefono(dto.getTelefono());
+        }
+
+        if (dto.getDepartamento() != null && !dto.getDepartamento().isBlank()) {
+            user.setDepartamento(dto.getDepartamento());
+        }
+
+        if (dto.getMunicipio() != null && !dto.getMunicipio().isBlank()) {
+            user.setMunicipio(dto.getMunicipio());
         }
 
         User saved = userRepository.save(user);

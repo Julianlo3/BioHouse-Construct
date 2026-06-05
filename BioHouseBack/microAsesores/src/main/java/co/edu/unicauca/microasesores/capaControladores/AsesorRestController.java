@@ -2,6 +2,7 @@ package co.edu.unicauca.microasesores.capaControladores;
 
 import co.edu.unicauca.microasesores.fachadaServices.services.AsesorService;
 import co.edu.unicauca.microasesores.fachadaServices.services.AsignacionService;
+import co.edu.unicauca.microasesores.fachadaServices.services.dtos.ActualizarAsesorDTO;
 import co.edu.unicauca.microasesores.fachadaServices.services.dtos.AsesorResponseDTO;
 import co.edu.unicauca.microasesores.fachadaServices.services.dtos.ProyectoAsignadoDTO;
 import co.edu.unicauca.microasesores.fachadaServices.services.dtos.RegistroAsesorDTO;
@@ -89,6 +90,18 @@ public class AsesorRestController {
             @RequestParam String email) {
 
         AsesorResponseDTO response = asesorService.findByEmail(email);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<AsesorResponseDTO> actualizarAsesor(
+            @PathVariable Long id,
+            @RequestBody ActualizarAsesorDTO dto
+    ) {
+
+        AsesorResponseDTO response =
+                asesorService.actualizarAsesor(id, dto);
 
         return ResponseEntity.ok(response);
     }

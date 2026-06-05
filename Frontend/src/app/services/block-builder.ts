@@ -5,33 +5,49 @@ import { AssetLoaderService } from './asset-loader';
 import { FloorManagerService } from './floor-manager';
 import { WallSegmentDTO, BlockModificationDTO, FloorMetadataDTO, MaterialsResponse } from '../features/model/DTO/dto';
 
+/** Largo del bloque completo en unidades del motor (3.0 = 0.75m reales). */
 const LARGO = 3.0;
+/** Ancho del bloque (profundidad) en unidades del motor. */
 const ANCHO = 0.4;
+/** Hendidura o separacion entre bloques contiguos para evitar z-fighting. */
 const HENDIDURA = 0.17;
+/** Distancia desde el centro del bloque para posicionar columnas. */
 const DIST_COL = 1.7;
+/** Flag global que indica si ya se coloco la columna trasera del segmento actual. */
 let COLUMNATRASERA = false;
 
+/** Dimensiones de la puerta en unidades del motor (ancho x alto). */
 const DOOR_DIMENSIONS = { width: 3, height: 6 };
+/** Dimensiones de la ventana en unidades del motor. */
 const WINDOW_DIMENSIONS = { width: 3, height: 3 };
 
 @Injectable({ providedIn: 'root' })
 export class BlockBuilderService {
 
+  /** Modelo GLB del bloque (clonado para cada instancia). */
   private moldeBloque: THREE.Object3D | null = null;
+  /** Altura del bloque despues del escalado del GLB original. */
   private alturaBloque = 1;
+  /** Opacidad global de los bloques (0.0 - 1.0). */
   private opacity = 1.0;
 
-  // Contadores públicos
+  /** Contador total de bloques colocados en la escena. */
   private numBlocks = 0;
+  /** Contador total de columnas colocadas. */
   private numColumns = 0;
 
-  // Seguimiento del segmento recto activo
-  // Un segmento es una serie de bloques en la misma dirección sin giros
+  /** Seguimiento del segmento recto activo durante la construccion.
+   *  Un segmento es una serie de bloques consecutivos en la misma direccion sin giros.
+   *  Se usa para validar el limite de 6 bloques y para colocar columnas cada 6 bloques. */
   private segmento: {
-    origen: THREE.Object3D;   // primer bloque desde donde se partió
-    dirX: number;             // dirección normalizada (-1, 0, +1)
+    /** Primer bloque desde donde se partio el segmento. */
+    origen: THREE.Object3D;
+    /** Direccion normalizada del segmento en eje X (-1, 0, +1). */
+    dirX: number;
+    /** Direccion normalizada del segmento en eje Z (-1, 0, +1). */
     dirZ: number;
-    contador: number;         // cuántos bloques se han puesto en este segmento
+    /** Contador acumulado de longitud del segmento (1.0 por full, 0.5 por half). */
+    contador: number;
   } | null = null;
 
   constructor(
@@ -42,6 +58,10 @@ export class BlockBuilderService {
 
   // ─── Carga del modelo ──────────────────────────────────────────────────────
 
+  /** Carga el modelo GLB del bloque desde AssetLoaderService,
+   *  lo escala a las dimensiones correctas (LARGO x 0.6 de alto),
+   *  configura el material de concreto y sincroniza la altura de piso
+   *  con FloorManagerService. */
   loadBlockModel(onSuccess: () => void): void {
     this.assetLoader.loadBlockModel(
       (gltf) => {
@@ -95,7 +115,13 @@ export class BlockBuilderService {
 
   // ─── API pública ───────────────────────────────────────────────────────────
 
-  /** Primer bloque — colocado en coordenadas absolutas */
+  /** Coloca un bloque en coordenadas absolutas (x, z).
+   *  La altura Y se determina segun el piso activo en FloorManagerService.
+   *  @param x - Coordenada X absoluta.
+   *  @param z - Coordenada Z absoluta.
+   *  @param blockSize - Tamano del bloque ('full' | 'half').
+   *  @param floorLevel - Nivel de piso (opcional, usa el activo por defecto).
+   *  @param isStarter - Indica si es el bloque inicial/guia del piso. */
   buildCube(x: number, z: number, blockSize: 'full' | 'half' = 'full', floorLevel?: number, isStarter: boolean = false): void {
     if (!this.moldeBloque) return;
     const level = floorLevel ?? this.floorManager.getActiveFloorLevel();
@@ -112,22 +138,30 @@ export class BlockBuilderService {
     this.numBlocks++;
   }
 
+  /** Devuelve la longitud acumulada del segmento activo (0 si no hay segmento).
+   *  @returns Contador del segmento (1.0 por full block, 0.5 por half). */
   getSecuenceBlocks(): number {
     return this.segmento?.contador ?? 0;
   }
 
-  /**
-   * Construye el siguiente bloque a partir del seleccionado.
+  /** Construye el siguiente bloque a partir del seleccionado.
+   *  Delega en colocarBloqueRecto o colocarBloqueEsquina segun el label.
    *
-   * Los offsets llegan desde OverlayService ya calculados:
+   *  Los offsets llegan desde OverlayService ya calculados:
+   *   label                | offsetX | offsetZ | rotateY
+   *   ---------------------|---------|---------|--------
+   *   adelante / atras     |    0    |   ±3    |  false
+   *   derecha / izquierda  |   ±3    |    0    |  true
+   *   esquina-*            |  ±1.7   |  ±1.3   |  true
+   *   frontal-* / trasera-*|  ±1.3   |  ±1.7   |  false
    *
-   *  label                | offsetX | offsetZ | rotateY
-   *  ---------------------|---------|---------|--------
-   *  adelante / atras     |    0    |   ±3    |  false
-   *  derecha / izquierda  |   ±3    |    0    |  true
-   *  esquina-*            |  ±1.7   |  ±1.3   |  true
-   *  frontal-* / trasera-*|  ±1.3   |  ±1.7   |  false
-   */
+   *  @param selectedCube - Bloque seleccionado como referencia.
+   *  @param offsetX - Desplazamiento en X desde el bloque seleccionado.
+   *  @param offsetZ - Desplazamiento en Z.
+   *  @param rotateY - Si debe rotar el bloque 90 grados en Y.
+   *  @param label - Identificador del boton presionado (adelante, esquina, etc).
+   *  @param newBlockSize - Tamano del nuevo bloque.
+   *  @returns El nuevo bloque, o null si no se pudo colocar. */
   createBlockFromSelection(
     selectedCube: THREE.Object3D,
     offsetX: number,
@@ -149,6 +183,17 @@ export class BlockBuilderService {
 
   // ─── Bloque recto ──────────────────────────────────────────────────────────
 
+  /** Coloca un bloque en linea recta respecto al bloque de referencia.
+   *  Mantiene el seguimiento del segmento activo para validar el limite
+   *  de 6 bloques consecutivos y colocar columnas cada 6 bloques.
+   *
+   *  @param ref - Bloque de referencia desde donde se coloca.
+   *  @param offsetX - Desplazamiento en X (normalizado a direccion).
+   *  @param offsetZ - Desplazamiento en Z (normalizado a direccion).
+   *  @param rotateY - Si el bloque debe rotarse 90 grados.
+   *  @param label - Identificador del boton.
+   *  @param newBlockSize - Tamano del nuevo bloque.
+   *  @returns El nuevo bloque colocado, o null si excede el limite. */
   private colocarBloqueRecto(
     ref: THREE.Object3D,
     offsetX: number,
@@ -157,11 +202,9 @@ export class BlockBuilderService {
     label: string,
     newBlockSize: 'full' | 'half'
   ): THREE.Object3D | null {
-    // Dirección normalizada de este movimiento
     const dirX = Math.sign(offsetX);
     const dirZ = Math.sign(offsetZ);
 
-    // ¿Continúa el mismo segmento o empieza uno nuevo?
     const mismaDireccion = this.segmento
       && this.segmento.dirX === dirX
       && this.segmento.dirZ === dirZ;
@@ -178,7 +221,6 @@ export class BlockBuilderService {
     }
 
     if (!mismaDireccion) {
-      // Nueva dirección → nuevo segmento, el origen es el bloque actual
       this.segmento = { origen: ref, dirX, dirZ, contador: 0 };
     }
 
@@ -229,6 +271,10 @@ export class BlockBuilderService {
 
   // ─── Bloque de esquina / giro ──────────────────────────────────────────────
 
+  /** Coloca un bloque en esquina respecto al bloque de referencia.
+   *  En una esquina, primero se coloca una columna en el vertice de union
+   *  y luego el nuevo bloque parte desde esa columna en la nueva direccion.
+   *  Resetea el segmento activo porque un giro siempre inicia un nuevo segmento. */
   private colocarBloqueEsquina(
     ref: THREE.Object3D,
     offsetX: number,
@@ -309,16 +355,17 @@ export class BlockBuilderService {
 
   // ─── Columnas ──────────────────────────────────────────────────────────────
 
-  /**
-   * Coloca una columna en el borde del bloque de referencia.
+  /** Coloca una columna en el borde del bloque de referencia.
    *
-   * La columna va perpendicular a la dirección de avance, al extremo del largo.
+   *  La columna va perpendicular a la direccion de avance, al extremo del largo.
+   *  Avance en Z -> columna desplazada +/-DIST_COL en Z (al final del largo).
+   *  Avance en X -> columna desplazada +/-DIST_COL en X (al final del largo).
+   *  Altura fija de 10 unidades (equivalente a ~2.5m reales).
    *
-   *  Avance en Z → columna desplazada ±DIST_COL en Z (al final del largo)
-   *  Avance en X → columna desplazada ±DIST_COL en X (al final del largo)
-   *
-   * @param lado  +1 = extremo de avance (delantero), -1 = extremo de origen (trasero)
-   */
+   *  @param refBloque - Bloque de referencia para posicionar la columna.
+   *  @param dirX - Direccion normalizada del segmento en X.
+   *  @param dirZ - Direccion normalizada del segmento en Z.
+   *  @param lado +1 = extremo de avance (delantero), -1 = extremo de origen (trasero). */
   private colocarColumna(
     refBloque: THREE.Object3D,
     dirX: number,
@@ -355,6 +402,10 @@ export class BlockBuilderService {
 
   // ─── Pisos ─────────────────────────────────────────────────────────────────
 
+  /** Construye N niveles de bloques hacia arriba sobre los muros del piso activo.
+   *  Cada nivel replica la posicion y rotacion de los bloques base, elevando
+   *  su posicion Y en (alturaBloque + 0.2) por nivel.
+   *  @param niveles - Numero de niveles a construir (tipicamente 16). */
   buildFloors(niveles: number): void {
     for (let i = 0; i < niveles; i++) this.buildFloor();
   }
@@ -393,7 +444,23 @@ export class BlockBuilderService {
     this.numBlocks += nuevos.length;
   }
 
-  /** Genera la losa del suelo interior para el piso activo */
+  /** Genera la losa del suelo interior para el piso activo.
+   *  Implementa el algoritmo "Wall-follower" (regla de la mano derecha)
+   *  para calcular el perimetro interior exacto de la estructura.
+   *
+   *  Algoritmo:
+   *  1. Construye un grafo donde los nodos son las esquinas de los bloques
+   *     y las aristas son los muros (cada muro conecta dos esquinas).
+   *  2. Encuentra el nodo mas externo (menor coordenada X).
+   *  3. Recorre el grafo con la regla de la mano derecha: en cada interseccion,
+   *     toma el giro mas cerrado a la derecha. Esto garantiza rodear solo
+   *     el contorno exterior, ignorando muros internos.
+   *  4. El poligono resultante se usa para calcular el area con
+   *     THREE.ShapeUtils.area().
+   *  5. Aplica un "inset" para descontar el grosor de la pared (0.1 unidades).
+   *  6. Convierte de unidades del motor a metros cuadrados (factor 0.0625).
+   *
+   *  @returns Area calculada en metros cuadrados reales (0 si no se pudo). */
   buildGroundFloor(): number {
     const activeLevel = this.floorManager.getActiveFloorLevel();
     const walls = this.sceneService.getWalls(activeLevel);
@@ -576,6 +643,9 @@ export class BlockBuilderService {
 
   // ─── Utilidades ────────────────────────────────────────────────────────────
 
+  /** Clona el modelo del bloque (moldeBloque) y configura el material,
+   *  sombras y userData. Si es half block, escala en Z a 0.5.
+   *  @param blockSize - Tamano del bloque a clonar. */
   private cloneWall(blockSize: 'full' | 'half' = 'full'): THREE.Object3D {
     const clone = this.moldeBloque!.clone();
     clone.name = 'muro';
@@ -599,18 +669,28 @@ export class BlockBuilderService {
     return clone;
   }
 
+  /** Establece la opacidad global de todos los bloques en la escena. */
   setOpacity(v: number): void {
     this.opacity = v;
     this.sceneService.updateWallsOpacity(v);
   }
 
+  /** Total de bloques colocados en la escena. */
   getBlockCount(): number { return this.numBlocks; }
+  /** Total de columnas colocadas. */
   getColumnCount(): number { return this.numColumns; }
+  /** Altura de un bloque individual (unidades del motor). */
   getBlockHeight(): number { return this.alturaBloque; }
+  /** Referencia al modelo GLB del bloque (molde para clonacion). */
   getBlockMold(): THREE.Object3D | null { return this.moldeBloque; }
+  /** Decrementa el contador de bloques (ej: al eliminar una decoracion). */
   decrementBlockCount(): void { this.numBlocks--; }
+  /** Incrementa el contador de bloques (ej: al restaurar una decoracion). */
   incrementBlockCount(): void { this.numBlocks++; }
 
+  /** Determina si un objeto debe mantenerse en el formato legacy materials.
+   *  Las columnas, decoraciones y bloques raised (no cubiertos por segmentos)
+   *  se conservan. Los bloques base ya estan representados en wallSegments. */
   public shouldKeepInMaterials(obj: THREE.Object3D): boolean {
     const t = obj.userData['typeMaterial'] as string;
 
@@ -637,8 +717,11 @@ export class BlockBuilderService {
 
 
 
-  // ─── Reconstrucción desde datos guardados ─────────────────────────────────
+  // ─── Reconstruccion desde datos guardados ─────────────────────────────────
 
+  /** Reconstruye un bloque desde datos del formato legacy (MaterialsResponse).
+   *  @param data - Datos del bloque (position, rotation, scale, typeMaterial).
+   *  @returns El objeto 3D reconstruido, o null si no hay molde. */
   rebuildBlockFromData(data: any): THREE.Object3D | null {
     if (!this.moldeBloque) return null;
     const blockSize = data.blockSize || 'full';
@@ -659,6 +742,8 @@ export class BlockBuilderService {
     return cube;
   }
 
+  /** Reconstruye una columna desde datos del formato legacy.
+   *  Crea un BoxGeometry con las dimensiones estandar de columna. */
   rebuildColumnFromData(data: any): THREE.Object3D | null {
     const geo = new THREE.BoxGeometry(ANCHO, 10, ANCHO);
     const mat = this.sceneService.getColumnMaterial();
@@ -674,12 +759,17 @@ export class BlockBuilderService {
     return col;
   }
 
+  /** Infiere el nivel de piso a partir de la posicion Y.
+   *  Usa la altura de entrepiso (10.4 unidades) para determinar el piso. */
   private inferFloorLevel(positionY: number): number {
     const alturaEntrepiso = 10.4;
     if (positionY <= alturaEntrepiso / 2) return 1;
     return Math.floor(positionY / alturaEntrepiso) + 1;
   }
 
+  /** Reconstruye una decoracion (puerta o ventana) desde datos del formato legacy.
+   *  Carga el modelo GLB, lo escala a las dimensiones correctas y lo coloca
+   *  en la posicion guardada. */
   rebuildDecorationFromData(data: any): void {
     const modelType = data.typeMaterial as 'door' | 'window';
     const modelPath = this.assetLoader.getDecorationPath(modelType);
@@ -706,6 +796,9 @@ export class BlockBuilderService {
     );
   }
 
+  /** Carga un modelo desde el formato legacy (lista plana de materiales).
+   *  Reconstruye bloques, columnas y decoraciones secuencialmente.
+   *  @param materialsData - Array de MaterialsResponse del backend. */
   loadModelFromData(materialsData: any[]): void {
     this.numBlocks = 0;
     this.numColumns = 0;
@@ -732,18 +825,16 @@ export class BlockBuilderService {
   }
 
 
-    // ─── Eliminación de bloques ────────────────────────────────────────────────
+    // ─── Eliminacion de bloques ────────────────────────────────────────────────
 
-  /**
-   * Elimina un bloque de la escena y ajusta los contadores y el segmento activo.
+  /** Elimina un bloque de la escena y ajusta los contadores y el segmento activo.
    *
-   * - Decrementa `numBlocks`.
-   * - Si el bloque eliminado era el origen del segmento activo → resetea el segmento.
-   * - Si era parte del segmento → resta su longitud del contador.
-   * - Limpia los slots "ocupados" de los bloques vecinos (radio ≤ 5 u) para que
-   *   los botones de construcción reaparezcan en esas posiciones.
-   * - Elimina y libera los recursos Three.js del bloque.
-   */
+   *  - Decrementa numBlocks.
+   *  - Si el bloque eliminado era el origen del segmento activo -> resetea el segmento.
+   *  - Si era parte del segmento -> resta su longitud del contador.
+   *  - Limpia los slots "ocupados" de los bloques vecinos (radio <= 5u) para que
+   *    los botones de construccion reaparezcan en esas posiciones.
+   *  - Elimina y libera los recursos Three.js del bloque. */
   deleteBlock(block: THREE.Object3D): void {
     // 1. Ajustar segmento activo
     if (this.segmento) {
@@ -791,6 +882,8 @@ export class BlockBuilderService {
     });
   }
 
+  /** Resetea los contadores de bloques y columnas a cero.
+   *  Se usa al cargar un nuevo modelo o limpiar la escena. */
     resetBlockCount(): void {
     this.numBlocks = 0;
     this.numColumns = 0;
@@ -798,13 +891,15 @@ export class BlockBuilderService {
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // NUEVO SISTEMA DE GUARDADO: EXTRACCIÓN DE SEGMENTOS DE PARED
+  // SISTEMA DE GUARDADO: EXTRACCION DE SEGMENTOS DE PARED
   // ═══════════════════════════════════════════════════════════════════════════
 
-  /**
-   * Extrae todos los datos de la escena en el nuevo formato compacto.
-   * Devuelve { wallSegments, modifications, floors } para enviar al backend.
-   */
+  /** Extrae todos los datos de la escena en el formato compacto.
+   *  Por cada piso: extrae segmentos de pared (WallSegmentDTO),
+   *  bloques anadidos fuera de segmentos (BlockModificationDTO added),
+   *  y metadatos de piso (FloorMetadataDTO).
+   *  Ademas detecta bloques raised eliminados por el usuario.
+   *  @returns Objeto con wallSegments, modifications y floors. */
   extractAllFloorsData(): {
     wallSegments: WallSegmentDTO[];
     modifications: BlockModificationDTO[];
@@ -863,6 +958,11 @@ export class BlockBuilderService {
     return { wallSegments, modifications, floors };
   }
 
+  /** Extrae segmentos, modificaciones y estado de construccion para un piso especifico.
+   *  1. Separa bloques base (en Y=baseY) de bloques elevados.
+   *  2. Si hay 16+ bloques elevados, wallsBuilt = true.
+   *  3. Agrupa bloques base colineales en segmentos de pared.
+   *  4. Bloques base que no forman segmentos -> modifications 'added'. */
   private extractSegmentsForFloor(level: number, baseY: number): {
     segments: WallSegmentDTO[];
     addedBlocks: BlockModificationDTO[];
@@ -908,6 +1008,10 @@ export class BlockBuilderService {
     return { segments, addedBlocks, wallsBuilt };
   }
 
+  /** Agrupa bloques base colineales y contiguos en segmentos de pared.
+   *  Separa bloques por rotacion (eje Z no rotados, eje X rotados)
+   *  y los ordena para detectar secuencias continuas.
+   *  @returns Segmentos detectados y lista de bloques usados. */
   private groupIntoWallSegments(
     baseBlocks: THREE.Object3D[],
     level: number
@@ -930,6 +1034,13 @@ export class BlockBuilderService {
     return { segments, usedBlocks };
   }
 
+  /** Construye segmentos de pared a partir de una lista de bloques alineados.
+   *  Los bloques se ordenan por coordenada perpendicular primero, luego por la del eje.
+   *  Se agrupan bloques contiguos (diferencia < 0.2u) en la misma linea
+   *  y se genera un WallSegmentDTO por grupo.
+   *  @param blocks - Bloques a agrupar (todos del mismo eje).
+   *  @param axis - Eje de alineacion ('x' | 'z').
+   *  @param step - Distancia entre centros de bloques (LARGO - HENDIDURA). */
   private buildSegmentsFromBlocks(
     blocks: THREE.Object3D[],
     axis: 'x' | 'z',
@@ -1102,12 +1213,21 @@ export class BlockBuilderService {
   }
 
   // ═══════════════════════════════════════════════════════════════════════════
-  // NUEVO SISTEMA DE CARGA: RECONSTRUCCIÓN DESDE SEGMENTOS
+  // SISTEMA DE CARGA: RECONSTRUCCION DESDE SEGMENTOS
   // ═══════════════════════════════════════════════════════════════════════════
 
-  /**
-   * Reconstruye la escena completa desde el nuevo formato de segmentos.
-   */
+  /** Reconstruye la escena completa desde el formato compacto.
+   *
+   *  Orden de reconstruccion:
+   *  1. Metadatos de pisos (FloorMetadataDTO).
+   *  2. Segmentos de pared (WallSegmentDTO) -> bloques base.
+   *  3. Modificaciones 'added' -> bloques sueltos.
+   *  4. Si wallsBuilt, levantar muros de 16 niveles por piso.
+   *  5. Modificaciones 'deleted' -> eliminar bloques que el usuario quito.
+   *  6. Formato legacy: columnas, bloques raised, decoraciones.
+   *  7. Losas de piso donde corresponda.
+   *  8. Losas entre pisos automaticas si hay paredes debajo.
+   *  9. Opacidades de cada piso. */
   loadFromSegments(
     wallSegments: WallSegmentDTO[],
     modifications: BlockModificationDTO[],
@@ -1264,6 +1384,9 @@ export class BlockBuilderService {
     console.log(`[loadFromSegments] Done. Total: ${this.numBlocks} blocks, ${this.numColumns} columns`);
   }
 
+  /** Elimina bloques que se solapan con una decoracion (puerta/ventana)
+   *  durante la carga desde datos guardados.
+   *  @returns Numero de bloques eliminados. */
   private removeBlocksOverlappingDecoration(data: any): number {
     const level = data.floorLevel || 1;
     const decorationHeight = data.typeMaterial === 'door' ? 6 : 3;
@@ -1288,11 +1411,15 @@ export class BlockBuilderService {
     return toRemove.length;
   }
 
+  /** Establece el piso activo internamente sin emitir eventos al observable. */
   private setActiveFloor(level: number): void {
     // Forzar el piso activo sin emitir eventos (uso interno)
     (this.floorManager as any).currentFloor = level;
   }
 
+  /** Reconstruye un segmento de pared a partir de WallSegmentDTO.
+   *  Coloca los bloques en las posiciones calculadas segun start, direccion y count.
+   *  Omite bloques que ya existen en la posicion (evita duplicados). */
   private rebuildSegment(seg: WallSegmentDTO): void {
     const alturaEntrepiso = this.floorManager.getFloorHeight();
     const baseY = (seg.floorLevel - 1) * alturaEntrepiso;
@@ -1341,6 +1468,9 @@ export class BlockBuilderService {
     console.log(`[rebuildSegment] Placed ${placed}/${seg.blockCount} blocks`);
   }
 
+  /** Elimina un bloque individual en una posicion especifica.
+   *  Busca por coordenadas (x, y, z) dentro del piso indicado.
+   *  @returns true si se elimino un bloque, false si no se encontro. */
   private removeSingleBlock(x: number, y: number, z: number, level: number): boolean {
     const walls = this.sceneService.getWalls(level);
     const block = walls.find(w =>

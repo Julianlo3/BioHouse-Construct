@@ -12,6 +12,9 @@ import {
   PriceRequest
 } from '../features/model/DTO/dto';
 
+/** Cliente HTTP para la API de modelos 3D del backend Spring Boot.
+ *  Endpoints base: http://localhost:8081/api/v1/models
+ *  Proporciona operaciones CRUD para modelos y generacion de reportes. */
 @Injectable({
   providedIn: 'root'
 })

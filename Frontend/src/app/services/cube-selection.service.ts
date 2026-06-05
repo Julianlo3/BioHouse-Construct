@@ -1,6 +1,18 @@
 import { Injectable } from '@angular/core';
 import { Subject, BehaviorSubject } from 'rxjs';
 
+/** Event bus central del editor 3D basado en RxJS.
+ *  Conecta la toolbar (ActionsModel) con el orquestador (Model3d)
+ *  a traves de Subjects y BehaviorSubjects.
+ *  Cada accion de la UI dispara un evento que Model3d consume:
+ *  - selectCube / raycasterActive: modo colocacion de bloques
+ *  - construirMuro: elevar muros de 16 niveles
+ *  - decorationActive / addDecoration: modo decoracion
+ *  - deleteMode: modo eliminacion multiple
+ *  - saveModel / loadModel: persistencia
+ *  - addFloor / floorLevel: gestion de pisos
+ *  - blockSize: tamano de bloque actual
+ *  - opacity: opacidad global */
 @Injectable({
   providedIn: 'root'
 })

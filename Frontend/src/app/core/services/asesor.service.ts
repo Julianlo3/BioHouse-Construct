@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, tap, map } from 'rxjs';
-import { Proyecto } from '../models/proyecto.model';
+import { BehaviorSubject, Observable, tap, map, forkJoin, of, switchMap, catchError } from 'rxjs';
+import { Proyecto, EstadoProyectoEnum } from '../models/proyecto.model';
+import { Usuario } from '../models/usuario.model';
 
 export interface ClienteAsesor {
   id: number;
@@ -27,6 +28,8 @@ export interface Asesor {
 export class AsesorService {
 
   private apiUrl = 'http://localhost:8081/api/v1/asesores';
+  private apiUrlUsuarios = 'http://localhost:8081/api/v1/usuarios';
+  private apiUrlModels = 'http://localhost:8081/api/v1/models';
   private asesoresSubject = new BehaviorSubject<Asesor[]>([]);
   asesores$ = this.asesoresSubject.asObservable();
 
@@ -114,7 +117,126 @@ export class AsesorService {
 
   // OBTENER PROYECTOS ASIGNADOS
   getProyectosAsignados(asesorId: number): Observable<Proyecto[]> {
-    // Este endpoint debería ser implementado en el backend
-    return this.http.get<Proyecto[]>(`${this.apiUrl}/${asesorId}/proyectos`);
+    return this.http.get<ProyectoAsignadoResponse[]>(`${this.apiUrl}/${asesorId}/proyectos`).pipe(
+      map(proyectos => proyectos.map(p => this.mapProyectoAsignado(p)))
+    );
   }
+
+  /**
+   * Proyectos asignados con datos del cliente (owner del modelado 3D al guardar el proyecto).
+   */
+  getProyectosAsignadosConClientes(asesorId: number): Observable<Proyecto[]> {
+    return forkJoin({
+      proyectos: this.getProyectosAsignados(asesorId),
+      clientes: this.http.get<Usuario[]>(`${this.apiUrlUsuarios}/clientes`)
+    }).pipe(
+      switchMap(({ proyectos, clientes }) => this.resolverOwnersYClientes(proyectos, clientes || []))
+    );
+  }
+
+  private resolverOwnersYClientes(proyectos: Proyecto[], clientes: Usuario[]): Observable<Proyecto[]> {
+    const clientesMap = new Map(clientes.map(c => [c.id, c]));
+    const sinOwner = proyectos.filter(p => !p.usuarioId || p.usuarioId <= 0);
+
+    if (sinOwner.length === 0) {
+      return of(this.aplicarDatosCliente(proyectos, clientesMap));
+    }
+
+    return forkJoin(
+      sinOwner.map(p =>
+        this.http.get<ModelOwnerResponse>(`${this.apiUrlModels}/${p.id}/owner`).pipe(
+          map(owner => ({ proyecto: p, ownerId: owner.ownerId })),
+          catchError(() => of({ proyecto: p, ownerId: undefined as number | undefined }))
+        )
+      )
+    ).pipe(
+      map(results => {
+        results.forEach(({ proyecto, ownerId }) => {
+          if (ownerId) {
+            proyecto.usuarioId = ownerId;
+          }
+        });
+        return this.aplicarDatosCliente(proyectos, clientesMap);
+      })
+    );
+  }
+
+  private aplicarDatosCliente(proyectos: Proyecto[], clientesMap: Map<number, Usuario>): Proyecto[] {
+    return proyectos.map(p => {
+      const cliente = p.usuarioId ? clientesMap.get(p.usuarioId) : undefined;
+      if (!cliente) {
+        return p;
+      }
+      return {
+        ...p,
+        clienteNombre: cliente.nombre,
+        clienteApellido: cliente.apellido,
+        clienteEmail: cliente.email,
+        clienteTelefono: cliente.telefono
+      };
+    });
+  }
+
+  actualizarEstadoProyecto(proyectoId: number, estado: EstadoProyectoEnum): Observable<Proyecto> {
+    return this.http.put<ProyectoAsignadoResponse>(
+      `${this.apiUrl}/proyectos/${proyectoId}/estado`,
+      { status: estado }
+    ).pipe(
+      map(proyecto => this.mapProyectoAsignado(proyecto))
+    );
+  }
+
+  private mapProyectoAsignado(p: ProyectoAsignadoResponse): Proyecto {
+    return {
+      id: p.id,
+      nombre: p.nombre,
+      usuarioId: p.usuarioId ?? 0,
+      ancho: 0,
+      largo: 0,
+      numeroPisos: 0,
+      puertas: 0,
+      ventanas: 0,
+      area: 0,
+      fecha: '',
+      estado: this.mapEstado(p.estado),
+      asesorId: p.asesorId,
+      clienteNombre: p.clienteNombre,
+      clienteApellido: p.clienteApellido,
+      clienteEmail: p.clienteEmail,
+      clienteTelefono: p.clienteTelefono,
+      description: p.description,
+      city: p.city,
+      department: p.department
+    };
+  }
+
+  private mapEstado(estado: string): EstadoProyectoEnum {
+    const normalizado = (estado || '').toLowerCase();
+    if (normalizado.includes('complet')) return EstadoProyectoEnum.COMPLETADO;
+    if (normalizado.includes('proceso')) return EstadoProyectoEnum.EN_PROCESO;
+    if (normalizado.includes('borrador')) return EstadoProyectoEnum.BORRADOR;
+    return EstadoProyectoEnum.PENDIENTE;
+  }
+}
+
+interface ModelOwnerResponse {
+  modelId: number;
+  title: string;
+  ownerId: number;
+  ownerEmail?: string;
+}
+
+interface ProyectoAsignadoResponse {
+  id: number;
+  nombre: string;
+  usuarioId?: number;
+  estado: string;
+  asesorId: number;
+  description?: string;
+  city?: string;
+  department?: string;
+  clienteNombre?: string;
+  clienteApellido?: string;
+  clienteEmail?: string;
+  clienteTelefono?: string;
 }

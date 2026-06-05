@@ -61,8 +61,8 @@ export class ReportesService {
     return this.http.get<any[]>(`http://localhost:8081/api/v1/usuarios/stats/clientes-semana`);
   }
 
-  getProyectosStats(): Observable<{totalProyectos: number, regionTop: string}> {
+  getProyectosStats(): Observable<{totalProyectos: number, regionTop: string, promedioArea?: number, promedioPrecio?: number}> {
     // Apunta al monolito a través del Gateway
-    return this.http.get<{totalProyectos: number, regionTop: string}>(`${this.apiUrl}/proyectos-stats`);
+    return this.http.get<{totalProyectos: number, regionTop: string, promedioArea?: number, promedioPrecio?: number}>(`${this.apiUrl}/proyectos-stats`);
   }
 }

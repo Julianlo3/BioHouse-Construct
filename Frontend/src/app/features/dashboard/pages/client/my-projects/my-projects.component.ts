@@ -7,6 +7,7 @@ import { AuthService } from '../../../../../core/services/auth.service';
 import { Model3DResponseUnique } from '../../../../model/DTO/dto';
 import colombiaRaw from '../../../../../assets/colombia.json';
 import { PdfService } from '../../../../../core/services/pdf.service';
+import { PriceRequest } from '../../../../model/DTO/dto';
 
 
 
@@ -22,7 +23,7 @@ export class MyProjectsComponent implements OnInit {
     private model3dService: Model3dService,
     private authService: AuthService,
     private pdfService: PdfService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.departments = this.colombiaData.map(d => d.departamento);
@@ -96,14 +97,14 @@ export class MyProjectsComponent implements OnInit {
     this.editDescription = project.description || '';
     this.editDepartment = project.department || '';
     this.editCity = project.city || '';
-    
+
     if (this.editDepartment) {
       const dept = this.colombiaData.find(d => d.departamento === this.editDepartment);
       this.editCities = dept ? dept.ciudades : [];
     } else {
       this.editCities = [];
     }
-    
+
     this.showEditModal = true;
   }
 
@@ -182,15 +183,43 @@ export class MyProjectsComponent implements OnInit {
   }
 
   exportToPDF(project: Model3DResponseUnique): void {
-    const mappedData = {
-      name: project.title || 'Proyecto sin nombre',
-      date: new Date().toLocaleDateString(),
-      status: 'Guardado',
-      area: 0,
-      floors: 0,
-      price: 0
-    };
-    this.pdfService.exportToPDF(mappedData, 'Proyecto');
+    const request = { id: project.id, title: '', description: '' };
+    this.model3dService.findModel(request).subscribe({
+      next: (fullModel) => {
+        const floors = fullModel.floors || [];
+        const areas = floors.map(f => f.area);
+        const totalArea = areas.reduce((sum, current) => sum + current, 0);
+
+        const user = this.authService.getUser();
+        const priceReq: PriceRequest = {
+          idClient: project.ownerId || (user ? user.id : 1),
+          idPModel: project.id,
+          areas: areas
+        };
+
+        this.model3dService.generateReport(priceReq).subscribe({
+          next: (response: any) => {
+            const mappedData = {
+              name: project.title || 'Proyecto sin nombre',
+              date: new Date().toLocaleDateString(),
+              status: project.state || 'Guardado',
+              area: totalArea,
+              floors: floors.length,
+              price: response.priceTotal || 0
+            };
+            this.pdfService.exportToPDF(mappedData, 'Proyecto');
+          },
+          error: (err) => {
+            console.error('Error calculando precio para reporte', err);
+            window.alert('Hubo un error al calcular el precio del proyecto.');
+          }
+        });
+      },
+      error: (err) => {
+        console.error('Error cargando detalles del proyecto', err);
+        window.alert('No se pudo cargar la información completa del proyecto.');
+      }
+    });
   }
 
 }

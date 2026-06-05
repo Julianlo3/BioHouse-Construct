@@ -42,6 +42,11 @@ export class ActionsModel implements OnInit, OnDestroy {
   isSaveModalOpen = false;
   saveTitle: string = '';
   saveDescription: string = '';
+  isReportModalOpen = false;
+  reportData: any = null;
+  isUnsavedModalOpen = false;
+  isUpdatePriceModalOpen = false;
+  isLoadingPrice = false;
 
   // ─── Estado de pisos ─────────────────────────────────────────────────────
   floors: FloorData[] = [];
@@ -481,6 +486,47 @@ export class ActionsModel implements OnInit, OnDestroy {
   }
 
   generateReport() {
+    // ─── Validar si el modelo está guardado ──────────────────────────────────
+    const modelId = this.modelStateService.getCurrentModel().id;
+    
+    console.warn('🔴 DEBUG generateReport() - modelId:', modelId);
+    console.warn('🔴 DEBUG generateReport() - Full model:', this.modelStateService.getCurrentModel());
+    
+    if (modelId === 0) {
+      console.warn('❌ VALIDACIÓN: Modelo NO guardado (id=0), mostrando modal...');
+      // Mostrar modal de advertencia
+      this.isUnsavedModalOpen = true;
+      this.cdr.detectChanges();
+      console.warn('Modal isUnsavedModalOpen ahora es:', this.isUnsavedModalOpen);
+      return;
+    }
+
+    // ─── Verificar si ya existe una cotización ──────────────────────────────
+    const existingPriceId = this.modelStateService.getLastPriceId();
+    const isUpdatingPrice = existingPriceId > 0;
+    
+    console.warn('🟡 Verificación de cotización existente:');
+    console.warn('   - existingPriceId:', existingPriceId);
+    console.warn('   - isUpdatingPrice:', isUpdatingPrice);
+
+    if (isUpdatingPrice) {
+      console.warn('✏️ Ya existe cotización previa (ID:', existingPriceId, ') - Se ACTUALIZARÁ');
+      this.isUpdatePriceModalOpen = true;
+      this.cdr.detectChanges();
+      return;
+    }
+
+    console.warn('✅ VALIDACIÓN: Modelo guardado (id=', modelId, '), generando cotización nueva...');
+    this.proceedWithPriceGeneration();
+  }
+
+  /**
+   * Lógica común para generar/actualizar la cotización
+   */
+  private proceedWithPriceGeneration() {
+    this.isLoadingPrice = true;
+    this.cdr.detectChanges();
+
     this.deactivateBlockMode();
     this.deactivateDecorationMode();
     this.deactivateDeleteMode();
@@ -499,7 +545,7 @@ export class ActionsModel implements OnInit, OnDestroy {
     const user = this.authService.getUser();
     const clientId = user ? user.id : 1;
 
-    // 2. Obtener ID del modelado actual
+    // 2. Obtener ID del modelo
     const modelId = this.modelStateService.getCurrentModel().id;
 
     // 3. Crear el objeto DTO con los valores dinámicos
@@ -518,13 +564,64 @@ export class ActionsModel implements OnInit, OnDestroy {
         report.areas,
     );
 
-    this.reportService.generateReport(report)?.subscribe({
+    // ─── Verificar si es una creación o actualización ──────────────────────
+    const existingPriceId = this.modelStateService.getLastPriceId();
+    const isUpdating = existingPriceId > 0;
+
+    const priceObservable = isUpdating
+      ? this.reportService.updateReport(existingPriceId, report)
+      : this.reportService.generateReport(report);
+
+    console.log(isUpdating ? '✏️ ACTUALIZANDO cotización ID:' + existingPriceId : '✨ CREANDO nueva cotización');
+
+    priceObservable?.subscribe({
       next: (response) => {
-        console.log('¡El reporte se envió con éxito al backend!', response);
+        console.log(
+          isUpdating 
+            ? '✅ Cotización actualizada correctamente!' 
+            : '✅ Cotización creada correctamente!',
+          response
+        );
+        
+        // ─── Guardar ID de cotización para futuras actualizaciones
+        const priceId = response.idPrice;
+        if (priceId) {
+          console.warn('💾 Guardando ID de cotización:', priceId);
+          this.modelStateService.setLastPriceId(priceId);
+        }
+        
+        this.reportData = response;
+        this.isReportModalOpen = true;
+        this.isLoadingPrice = false;
+        this.cdr.detectChanges();
       },
       error: (error) => {
-        console.error('Hubo un error enviando el reporte al backend', error);
+        console.error('Error al ' + (isUpdating ? 'actualizar' : 'generar') + ' cotización', error);
+        this.isLoadingPrice = false;
+        this.cdr.detectChanges();
+        window.alert('Hubo un error al ' + (isUpdating ? 'actualizar' : 'generar') + ' la cotización.');
       },
     });
+  }
+
+  closeUnsavedModal() {
+    this.isUnsavedModalOpen = false;
+    this.cdr.detectChanges();
+  }
+
+  closeUpdatePriceModal() {
+    this.isUpdatePriceModalOpen = false;
+    this.cdr.detectChanges();
+  }
+
+  confirmUpdatePrice() {
+    console.warn('✏️ Usuario confirmó actualizar cotización existente');
+    this.isUpdatePriceModalOpen = false;
+    this.proceedWithPriceGeneration();
+  }
+
+  closeReportModal() {
+    this.isReportModalOpen = false;
+    this.reportData = null;
   }
 }

@@ -1,11 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { CotizacionService } from '../../../../../core/services/cotizacion.service';
+import { AdminService } from '../../../../../core/services/admin.service';
+import { AsesorService } from '../../../../../core/services/asesor.service';
+import { AuthService } from '../../../../../core/services/auth.service';
 import { Cotizacion } from '../../../../../core/models/cotizacion.model';
 
 interface CotizacionUI {
   id: number;
+  estructuraId: number;
   cliente: string;
   correo: string;
   proyecto: string;
@@ -22,39 +27,90 @@ interface CotizacionUI {
 })
 export class AsesorCotizacionesComponent implements OnInit {
 
-  constructor(private cotizacionService: CotizacionService) {}
+  constructor(
+    private cotizacionService: CotizacionService,
+    private adminService: AdminService,
+    private asesorService: AsesorService,
+    private authService: AuthService,
+    private route: ActivatedRoute
+  ) { }
 
   searchTerm = '';
   selectedEstado = '';
   cotizaciones: CotizacionUI[] = [];
   isLoading = true;
+  proyectoIdFiltro: number | null = null;
+  proyectosAsignados: Set<number> = new Set(); // IDs de proyectos asignados al asesor
 
   showEstadoModal = false;
   cotizacionToEdit: CotizacionUI | null = null;
   newEstado = '';
 
+  // FEEDBACK
+  showFeedback = false;
+  feedbackMessage = '';
+  feedbackType: 'success' | 'error' = 'success';
+  private feedbackTimeout?: ReturnType<typeof setTimeout>;
+
   ngOnInit(): void {
-    this.cargarCotizaciones();
+    this.route.queryParams.subscribe(params => {
+      const id = params['proyectoId'];
+      this.proyectoIdFiltro = id ? Number(id) : null;
+      this.cargarCotizaciones();
+    });
   }
 
   cargarCotizaciones(): void {
     this.isLoading = true;
-    this.cotizacionService.getMisCotizaciones().subscribe({
-      next: (cotizaciones: Cotizacion[]) => {
-        this.cotizaciones = cotizaciones.map(c => ({
-          id: c.id,
-          cliente: '',
-          correo: '',
-          proyecto: '',
-          costoTotal: c.costoTotal,
-          fecha: c.fecha,
-          estado: c.estado
-        }));
-        this.isLoading = false;
+    const user = this.authService.getUser();
+    if (!user?.id) {
+      this.isLoading = false;
+      return;
+    }
+
+    // Obtener proyectos asignados al asesor
+    this.asesorService.getProyectosAsignados(user.id).subscribe({
+      next: (proyectosAsignados) => {
+        // Guardar los IDs de proyectos asignados
+        this.proyectosAsignados = new Set(proyectosAsignados.map(p => p.id));
+
+        // Cargar cotizaciones y filtrar por proyectos asignados
+        import('rxjs').then(({ forkJoin }) => {
+          forkJoin({
+            cotizaciones: this.cotizacionService.getMisCotizaciones(),
+            clientes: this.adminService.getClientes(),
+            proyectos: this.adminService.getAllProyectos()
+          }).subscribe({
+            next: ({ cotizaciones, clientes, proyectos }) => {
+              // Filtrar solo las cotizaciones de proyectos asignados al asesor
+              this.cotizaciones = cotizaciones
+                .filter(c => this.proyectosAsignados.has(c.estructuraId))
+                .map(c => {
+                  const clienteObj = clientes.find((user: any) => Number(user.id) === Number(c.usuarioId));
+                  const proyectoObj = proyectos.find((p: any) => Number(p.id) === Number(c.estructuraId));
+                  return {
+                    id: c.id,
+                    estructuraId: c.estructuraId,
+                    cliente: clienteObj ? `${clienteObj.nombre} ${clienteObj.apellido}`.trim() : `Cliente #${c.usuarioId}`,
+                    correo: clienteObj ? clienteObj.email : '',
+                    proyecto: proyectoObj ? proyectoObj.title : (Number(c.estructuraId) === 0 ? 'Modelo sin guardar' : `Proyecto #${c.estructuraId}`),
+                    costoTotal: c.costoTotal,
+                    fecha: c.fecha,
+                    estado: c.estado
+                  };
+                });
+              this.isLoading = false;
+            },
+            error: (err) => {
+              console.error('Error cargando cotizaciones:', err);
+              this.cotizaciones = [];
+              this.isLoading = false;
+            }
+          });
+        });
       },
       error: (err) => {
-        console.error('Error cargando cotizaciones:', err);
-        this.cotizaciones = [];
+        console.error('Error cargando proyectos asignados:', err);
         this.isLoading = false;
       }
     });
@@ -62,22 +118,25 @@ export class AsesorCotizacionesComponent implements OnInit {
 
   get filteredCotizaciones(): CotizacionUI[] {
     return this.cotizaciones.filter(c => {
+      const matchProyecto = this.proyectoIdFiltro
+        ? c.estructuraId === this.proyectoIdFiltro
+        : true;
       const matchSearch =
         c.cliente.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
         c.proyecto.toLowerCase().includes(this.searchTerm.toLowerCase());
       const matchEstado = this.selectedEstado ? c.estado === this.selectedEstado : true;
-      return matchSearch && matchEstado;
+      return matchProyecto && matchSearch && matchEstado;
     });
   }
 
   getBadgeClass(estado: string): string {
     switch (estado) {
-      case 'Pendiente':      return 'badge-pendiente';
-      case 'En contacto':    return 'badge-contacto';
+      case 'Pendiente': return 'badge-pendiente';
+      case 'En contacto': return 'badge-contacto';
       case 'En negociación': return 'badge-negociacion';
-      case 'Cerrado':        return 'badge-cerrado';
-      case 'Rechazado':      return 'badge-rechazado';
-      default:               return '';
+      case 'Cerrado': return 'badge-cerrado';
+      case 'Rechazado': return 'badge-rechazado';
+      default: return '';
     }
   }
 
@@ -106,12 +165,27 @@ export class AsesorCotizacionesComponent implements OnInit {
         next: () => {
           this.cotizacionToEdit!.estado = this.newEstado;
           this.closeEstadoModal();
+          this.mostrarFeedback('Estado actualizado correctamente', 'success');
         },
         error: (err) => {
           console.error('Error al cambiar estado:', err);
-          alert('Error al cambiar el estado de la cotización');
+          this.mostrarFeedback('Error al cambiar el estado de la cotización', 'error');
         }
       });
     }
+  }
+
+  private mostrarFeedback(mensaje: string, tipo: 'success' | 'error'): void {
+    this.feedbackMessage = mensaje;
+    this.feedbackType = tipo;
+    this.showFeedback = true;
+
+    if (this.feedbackTimeout) {
+      clearTimeout(this.feedbackTimeout);
+    }
+
+    this.feedbackTimeout = setTimeout(() => {
+      this.showFeedback = false;
+    }, 3000);
   }
 }

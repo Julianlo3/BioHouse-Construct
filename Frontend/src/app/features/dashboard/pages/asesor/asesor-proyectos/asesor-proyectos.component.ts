@@ -19,23 +19,44 @@ export class AsesorProyectosComponent implements OnInit {
   selectedEstado = '';
   proyectos: Proyecto[] = [];
 
+  showEstadoModal = false;
+  proyectoToEdit: Proyecto | null = null;
+  newEstado: EstadoProyectoEnum = EstadoProyectoEnum.PENDIENTE;
+  guardandoEstado = false;
+
+  feedbackMessage = '';
+  feedbackType: 'success' | 'error' = 'success';
+  showFeedback = false;
+  private feedbackTimeout?: ReturnType<typeof setTimeout>;
+
+  readonly estadosProyecto = [
+    EstadoProyectoEnum.BORRADOR,
+    EstadoProyectoEnum.PENDIENTE,
+    EstadoProyectoEnum.EN_PROCESO,
+    EstadoProyectoEnum.COMPLETADO
+  ];
+
   constructor(
     private asesorService: AsesorService,
     private authService: AuthService
   ) {}
 
   ngOnInit(): void {
+    this.cargarProyectos();
+  }
+
+  cargarProyectos(): void {
     const user = this.authService.getUser();
-    if (user && user.id) {
-      this.asesorService.getProyectosAsignados(user.id).subscribe({
-        next: (proyectos) => {
-          this.proyectos = proyectos || [];
-        },
-        error: (err) => {
-          console.warn('Endpoint de proyectos asignados aún no implementado en backend o error:', err);
-        }
-      });
-    }
+    if (!user?.id) return;
+
+      this.asesorService.getProyectosAsignadosConClientes(user.id).subscribe({
+      next: (proyectos) => {
+        this.proyectos = proyectos || [];
+      },
+      error: (err) => {
+        console.warn('Error cargando proyectos asignados:', err);
+      }
+    });
   }
 
   get filteredProyectos(): Proyecto[] {
@@ -44,6 +65,13 @@ export class AsesorProyectosComponent implements OnInit {
       const matchEstado = this.selectedEstado ? p.estado === this.selectedEstado : true;
       return matchSearch && matchEstado;
     });
+  }
+
+  getNombreCliente(p: Proyecto): string {
+    if (p.clienteNombre) {
+      return `${p.clienteNombre} ${p.clienteApellido || ''}`.trim();
+    }
+    return p.usuarioId ? `Cliente #${p.usuarioId}` : 'Sin cliente vinculado';
   }
 
   getEstadoBadge(estado: EstadoProyectoEnum | string): string {
@@ -57,5 +85,50 @@ export class AsesorProyectosComponent implements OnInit {
       default:
         return 'badge-inactivo';
     }
+  }
+
+  openEstadoModal(proyecto: Proyecto): void {
+    this.proyectoToEdit = proyecto;
+    this.newEstado = proyecto.estado;
+    this.showEstadoModal = true;
+  }
+
+  closeEstadoModal(): void {
+    this.showEstadoModal = false;
+    this.proyectoToEdit = null;
+    this.guardandoEstado = false;
+  }
+
+  saveEstado(): void {
+    if (!this.proyectoToEdit || this.guardandoEstado) return;
+
+    this.guardandoEstado = true;
+    this.asesorService.actualizarEstadoProyecto(this.proyectoToEdit.id, this.newEstado).subscribe({
+      next: (actualizado) => {
+        const idx = this.proyectos.findIndex(p => p.id === actualizado.id);
+        if (idx >= 0) {
+          this.proyectos[idx] = actualizado;
+        }
+        this.mostrarMensaje('Estado del proyecto actualizado correctamente', 'success');
+        this.closeEstadoModal();
+      },
+      error: () => {
+        this.mostrarMensaje('No se pudo actualizar el estado del proyecto', 'error');
+        this.guardandoEstado = false;
+      }
+    });
+  }
+
+  cerrarMensaje(): void {
+    this.showFeedback = false;
+    if (this.feedbackTimeout) clearTimeout(this.feedbackTimeout);
+  }
+
+  private mostrarMensaje(mensaje: string, tipo: 'success' | 'error'): void {
+    this.feedbackMessage = mensaje;
+    this.feedbackType = tipo;
+    this.showFeedback = true;
+    if (this.feedbackTimeout) clearTimeout(this.feedbackTimeout);
+    this.feedbackTimeout = setTimeout(() => this.cerrarMensaje(), 4500);
   }
 }

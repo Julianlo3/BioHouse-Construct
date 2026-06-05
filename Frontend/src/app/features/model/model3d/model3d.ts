@@ -8,6 +8,7 @@ import {
   OnDestroy,
   Input
 } from '@angular/core';
+import { Router } from '@angular/router';
 import * as THREE from 'three';
 import { CommonModule } from '@angular/common';
 import { ActionsModel } from '../actions-model/actions-model';
@@ -24,6 +25,7 @@ import { OverlayService } from '../../../services/overlay';
 import { ModelStateService } from '../../../services/ModelStateService';
 import { FloorManagerService } from '../../../services/floor-manager';
 import { Model3dService } from '../../../services/api-services';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-model3d',
@@ -51,7 +53,10 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     private overlayService: OverlayService,
     private modelStateService: ModelStateService,
     private floorManager: FloorManagerService,
-    private model3dService: Model3dService
+    private model3dService: Model3dService,
+    private router: Router,
+    private authService: AuthService,
+
   ) { }
 
   // ─── Estado general ───────────────────────────────────────────────────────
@@ -71,6 +76,9 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   // ─── Eliminación multiple ───────────────────────────
   private keydownListener!: (e: KeyboardEvent) => void;
 
+  // ─── Evento para botón atrás del navegador ──────────────────────────────
+  private popstateListener!: () => void;
+
   // =========================================================================
   // CICLO DE VIDA
   // =========================================================================
@@ -86,6 +94,7 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     this.subscription.unsubscribe();
     this.sceneService.dispose();
     document.removeEventListener('keydown', this.keydownListener);
+    window.removeEventListener('popstate', this.popstateListener);
   }
 
   // =========================================================================
@@ -131,6 +140,13 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   }
 };
 document.addEventListener('keydown', this.keydownListener);
+
+    // ─── Listener para detectar botón atrás del navegador ──────────────────
+    this.popstateListener = () => {
+      console.warn('⬅️ Botón atrás detectado, guardando modelo...');
+      this.saveModelAndGoBack();
+    };
+    window.addEventListener('popstate', this.popstateListener);
 
     // Cargar el modelo del bloque
     this.blockBuilder.loadBlockModel(() => {
@@ -496,6 +512,54 @@ document.addEventListener('keydown', this.keydownListener);
         window.alert('Modelo guardado correctamente');
       },
       error: (err) => console.error('Error al guardar', err)
+    });
+  }
+
+  /**
+   * Guarda el modelo y vuelve a la lista de proyectos según el rol del usuario
+   */
+  saveModelAndGoBack() {
+    const houseElements = this.sceneService.getScene().children.filter(
+      obj => obj.userData['isModelElement'] === true
+    );
+
+    this.modelStateService.save(houseElements).subscribe({
+      next: (response) => {
+        console.log('✅ Modelo guardado. Volviendo a proyectos...');
+        if (this.modelStateService.getCurrentModel().id === 0 && response.id) {
+          this.modelStateService.getCurrentModel().id = response.id;
+        }
+        // ─── Obtener rol del usuario y navegar a la ruta correcta ────────
+        const user = this.authService.getUser();
+        let projectsRoute = '/client/projects'; // Ruta por defecto para clientes
+
+        if (user?.role === 'ADMIN') {
+          projectsRoute = '/admin/proyectos';
+        } else if (user?.role === 'ASESOR') {
+          projectsRoute = '/asesor/proyectos';
+        } else if (user?.role === 'CLIENTE') {
+          projectsRoute = '/client/projects';
+        }
+
+        console.warn('🔙 Navegando a:', projectsRoute, '(rol del usuario:', user?.role, ')');
+        this.router.navigate([projectsRoute]);
+      },
+      error: (err) => {
+        console.error('❌ Error al guardar antes de volver:', err);
+        // Aún así vuelve, aunque hubo error
+        const user = this.authService.getUser();
+        let projectsRoute = '/client/projects'; // Ruta por defecto
+
+        if (user?.role === 'ADMIN') {
+          projectsRoute = '/admin/proyectos';
+        } else if (user?.role === 'ASESOR') {
+          projectsRoute = '/asesor/proyectos';
+        } else if (user?.role === 'CLIENTE') {
+          projectsRoute = '/client/projects';
+        }
+
+        this.router.navigate([projectsRoute]);
+      }
     });
   }
 

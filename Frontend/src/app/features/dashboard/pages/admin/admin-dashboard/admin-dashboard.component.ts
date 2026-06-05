@@ -58,25 +58,35 @@ export class AdminDashboardComponent implements OnInit {
   });
 
   // Cargar cotizaciones reales
-  this.adminService.getAllCotizaciones().subscribe({
-    next: (cotizaciones) => {
-      this.stats[2].value = cotizaciones.length;
-      
-      const totalValor = cotizaciones.reduce((acc, c) => acc + (c.costoTotal || 0), 0);
-      this.stats[3].value = `$${(totalValor / 1000000).toFixed(1)}M`; // Formato a millones
-      
-      this.recentQuotations = cotizaciones.slice(0, 4).map(c => ({
-        cliente: 'Cliente', // Ajustar si viene el nombre en el backend
-        proyecto: 'Proyecto BioHouse', 
-        valor: `$${(c.costoTotal || 0).toLocaleString('es-CO')}`,
-        estado: c.estado || 'Pendiente'
-      }));
-      this.isLoadingCotizaciones = false;
-    },
-    error: (err) => {
-      console.error('Error cargando cotizaciones:', err);
-      this.isLoadingCotizaciones = false;
-    }
+  import('rxjs').then(({ forkJoin }) => {
+    forkJoin({
+      cotizaciones: this.adminService.getAllCotizaciones(),
+      clientes: this.adminService.getClientes(),
+      proyectos: this.adminService.getAllProyectos()
+    }).subscribe({
+      next: ({ cotizaciones, clientes, proyectos }) => {
+        this.stats[2].value = cotizaciones.length;
+        
+        const totalValor = cotizaciones.reduce((acc, c) => acc + (c.costoTotal || 0), 0);
+        this.stats[3].value = `$${(totalValor / 1000000).toFixed(1)}M`; // Formato a millones
+        
+        this.recentQuotations = cotizaciones.slice(0, 4).map(c => {
+          const clienteObj = clientes.find((user: any) => Number(user.id) === Number(c.usuarioId));
+          const proyectoObj = proyectos.find((p: any) => Number(p.id) === Number(c.estructuraId));
+          return {
+            cliente: clienteObj ? `${clienteObj.nombre} ${clienteObj.apellido}`.trim() : `Cliente #${c.usuarioId}`,
+            proyecto: proyectoObj ? proyectoObj.title : (Number(c.estructuraId) === 0 ? 'Modelo sin guardar' : `Proyecto #${c.estructuraId}`),
+            valor: `$${(c.costoTotal || 0).toLocaleString('es-CO')}`,
+            estado: c.estado || 'Pendiente'
+          };
+        });
+        this.isLoadingCotizaciones = false;
+      },
+      error: (err) => {
+        console.error('Error cargando cotizaciones:', err);
+        this.isLoadingCotizaciones = false;
+      }
+    });
   });
 }
 

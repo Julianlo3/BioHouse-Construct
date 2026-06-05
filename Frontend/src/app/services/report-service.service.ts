@@ -19,4 +19,17 @@ export class ReportServiceService {
       return null;
     }
   }
+
+  /**
+   * Actualiza una cotización existente
+   */
+  updateReport(priceId: number, request: PriceRequest) {
+    try {
+      console.log("Actualizando cotización ID:", priceId);
+      return this.model3dService.updateReport(priceId, request);
+    } catch(e) {
+      console.log("Error actualizando cotización", e)
+      return null;
+    }
+  }
 } 

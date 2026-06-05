@@ -3,7 +3,10 @@
   <div class="page-header">
     <div>
       <h1 class="page-title">Cotizaciones</h1>
-      <p class="page-subtitle">Gestiona y actualiza el estado de las cotizaciones</p>
+      <p class="page-subtitle" *ngIf="!proyectoIdFiltro">Consulta las cotizaciones generadas por tus clientes desde el modelado 3D</p>
+      <p class="page-subtitle" *ngIf="proyectoIdFiltro">
+        Cotización del proyecto <strong>#{{ proyectoIdFiltro }}</strong> (generada por el cliente)
+      </p>
     </div>
     <div class="header-stat">
       <span class="header-stat-value">{{ cotizaciones.length }}</span>
@@ -30,11 +33,21 @@
     </div>
   </div>
 
+  <!-- FEEDBACK MESSAGE -->
+  <div class="feedback-message" 
+       *ngIf="showFeedback" 
+       [ngClass]="feedbackType === 'success' ? 'feedback-success' : 'feedback-error'">
+    {{ feedbackMessage }}
+  </div>
+
   <div class="table-card">
 
-    <div class="empty-state" *ngIf="filteredCotizaciones.length === 0">
+    <div class="empty-state" *ngIf="!isLoading && filteredCotizaciones.length === 0">
       <p class="empty-icon">📄</p>
-      <p class="empty-text">No se encontraron cotizaciones.</p>
+      <p class="empty-text" *ngIf="proyectoIdFiltro">
+        El cliente aún no ha generado una cotización para este proyecto desde el modelado 3D.
+      </p>
+      <p class="empty-text" *ngIf="!proyectoIdFiltro">No se encontraron cotizaciones.</p>
     </div>
 
     <div class="table-wrapper" *ngIf="filteredCotizaciones.length > 0">
@@ -64,7 +77,7 @@
             </td>
             <td><span class="project-name">{{ cot.proyecto }}</span></td>
             <td><span class="costo-value">${{ cot.costoTotal | number }}</span></td>
-            <td><span class="fecha-text">{{ cot.fecha }}</span></td>
+            <td><span class="fecha-text">{{ cot.fecha | date: 'short' }}</span></td>
             <td>
               <span class="badge" [ngClass]="getBadgeClass(cot.estado)">
                 {{ cot.estado }}

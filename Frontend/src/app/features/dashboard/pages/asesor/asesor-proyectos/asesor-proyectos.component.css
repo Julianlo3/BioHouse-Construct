@@ -569,6 +569,31 @@
 .btn-asesor { background-color: #eff6ff; color: #2563eb; }
 .btn-asesor:hover { background-color: #dbeafe; }
 
+.btn-edit { background-color: #fef3c7; color: #92400e; }
+.btn-edit:hover { background-color: #fde68a; }
+
+.feedback-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  border-radius: 0.75rem;
+  margin-bottom: 1.25rem;
+  font-weight: 600;
+}
+
+.feedback-success { background: #ecfdf5; border: 1px solid #86efac; color: #166534; }
+.feedback-error { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+
+.feedback-close {
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  cursor: pointer;
+  color: inherit;
+}
+
 
 .badge-warning { background-color: #fef3c7; color: #92400e; }
 

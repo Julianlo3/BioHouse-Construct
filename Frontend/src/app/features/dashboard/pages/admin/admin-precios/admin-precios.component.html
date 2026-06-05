@@ -8,8 +8,11 @@
     </div>
   </div>
 
+  <p class="load-error" *ngIf="loadError">{{ loadError }}</p>
+  <p class="load-info" *ngIf="isLoading">Cargando precio...</p>
+
   <!-- CARD ÚNICA -->
-  <div class="single-card-wrapper">
+  <div class="single-card-wrapper" *ngIf="!isLoading">
     <div class="material-card">
 
       <!-- CARD HEADER -->
@@ -17,6 +20,7 @@
         <div class="material-icon">🧱</div>
         <div class="material-info">
           <h3 class="material-nombre">{{ material.nombre }}</h3>
+          <p class="material-unidad" *ngIf="material.typeMaterial">Tipo en servidor: {{ material.typeMaterial }}</p>
           <p class="material-unidad">Por {{ material.unidad }}</p>
         </div>
         <span class="material-badge">Material principal</span>
@@ -39,7 +43,7 @@
 
       <!-- ACCIÓN -->
       <div class="card-footer">
-        <button class="btn-editar" (click)="openEditModal()">
+        <button class="btn-editar" (click)="openEditModal()" [disabled]="!puedeEditarPrecio || !!loadError">
           ✏️ Editar precio
         </button>
       </div>
@@ -100,7 +104,9 @@
 
       <div class="modal-footer">
         <button class="btn-cancel-modal" (click)="closeEditModal()">Cancelar</button>
-        <button class="btn-save-modal" (click)="validateAndSave()">Guardar cambios</button>
+        <button class="btn-save-modal" (click)="validateAndSave()" [disabled]="isSaving">
+          {{ isSaving ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
       </div>
 
     </div>

@@ -1,11 +1,11 @@
 package co.edu.unicauca.microasesores.capaAccesoADatos.repositories;
 
-import co.edu.unicauca.microasesores.capaAccesoADatos.models.Asesor;
 import co.edu.unicauca.microasesores.capaAccesoADatos.models.Asignacion;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface AsignacionRepository extends JpaRepository<Asignacion, Long> {
@@ -19,4 +19,6 @@ public interface AsignacionRepository extends JpaRepository<Asignacion, Long> {
     boolean existsByAsesorIdAndProyectoId(Long asesorId, Long proyectoId);
 
     List<Asignacion> findByEstado(String estado);
+
+    Optional<Asignacion> findByProyectoIdAndEstado(Long proyectoId, String estado);
 }

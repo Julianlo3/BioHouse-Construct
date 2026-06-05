@@ -42,6 +42,13 @@
     </div>
   </div>
 
+  <!-- FEEDBACK MESSAGE -->
+  <div class="feedback-message" 
+       *ngIf="showFeedback" 
+       [ngClass]="feedbackType === 'success' ? 'feedback-success' : 'feedback-error'">
+    {{ feedbackMessage }}
+  </div>
+
   <!-- TABLA -->
   <div class="table-card">
 
@@ -97,7 +104,7 @@
             </td>
 
             <td>
-              <span class="fecha-text">{{ cot.fecha }}</span>
+              <span class="fecha-text">{{ cot.fecha | date: 'short' }}</span>
             </td>
 
             <td>

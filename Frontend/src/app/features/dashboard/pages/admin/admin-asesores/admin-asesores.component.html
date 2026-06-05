@@ -55,7 +55,7 @@
             <th>Asesor</th>
             <th>Teléfono</th>
             <th>Región</th>
-            <th>Clientes</th>
+            <th>Proyectos</th>
             <th>Estado</th>
             <th>Acciones</th>
           </tr>
@@ -87,11 +87,11 @@
               <span class="cell-text text-gray-400" *ngIf="!asesor.departamento">Sin región</span>
             </td>
 
-            <!-- CLIENTES -->
+            <!-- PROYECTOS -->
             <td>
               <div class="proyectos-cell">
-                <span class="proyectos-count">{{ asesor.clientes.length }}</span>
-                <span class="proyectos-label">cliente{{ asesor.clientes.length !== 1 ? 's' : '' }}</span>
+                <span class="proyectos-count">{{ getProyectosCount(asesor.id) }}</span>
+                <span class="proyectos-label">proyecto{{ getProyectosCount(asesor.id) !== 1 ? 's' : '' }}</span>
               </div>
             </td>
 
@@ -107,8 +107,8 @@
               <div class="actions">
                 <button class="btn-action btn-detail"
                         (click)="openDetail(asesor)"
-                        [disabled]="asesor.clientes.length === 0"
-                        title="Ver clientes asignados">
+                        [disabled]="getProyectosCount(asesor.id) === 0"
+                        title="Ver proyectos asignados">
                   👁️
                 </button>
                 <button class="btn-action btn-edit"
@@ -139,13 +139,13 @@
 
   </div>
 
-  <!-- MODAL CLIENTES -->
+  <!-- MODAL PROYECTOS -->
   <div class="modal-overlay" *ngIf="showDetailModal">
     <div class="modal-backdrop" (click)="closeDetail()"></div>
     <div class="modal-card animate-fade">
 
       <div class="modal-header-green">
-        <h2 class="modal-title">Clientes Asignados</h2>
+        <h2 class="modal-title">Proyectos Asignados</h2>
       </div>
 
       <div class="modal-body" *ngIf="selectedAsesor">
@@ -157,22 +157,24 @@
           {{ selectedAsesor.nombre }} {{ selectedAsesor.apellido }}
         </h3>
 
-        <div class="clientes-list" *ngIf="selectedAsesor.clientes.length > 0">
-          <div class="cliente-item" *ngFor="let cliente of selectedAsesor.clientes">
-            <div class="cliente-avatar">
-              {{ getInitials(cliente.nombre, cliente.apellido) }}
-            </div>
+        <div class="empty-clientes" *ngIf="cargandoProyectosDetalle">
+          <p class="empty-text">Cargando proyectos...</p>
+        </div>
+
+        <div class="clientes-list" *ngIf="!cargandoProyectosDetalle && proyectosDetalle.length > 0">
+          <div class="cliente-item" *ngFor="let proyecto of proyectosDetalle">
+            <div class="cliente-avatar">🏗️</div>
             <div class="cliente-info">
-              <p class="cliente-name">{{ cliente.nombre }} {{ cliente.apellido }}</p>
-              <p class="cliente-email">{{ cliente.correo }}</p>
-              <p class="cliente-phone">{{ cliente.telefono }}</p>
+              <p class="cliente-name">{{ proyecto.nombre }}</p>
+              <p class="cliente-email">Estado: {{ proyecto.estado }}</p>
+              <p class="cliente-phone">ID proyecto: #{{ proyecto.id }}</p>
             </div>
           </div>
         </div>
 
-        <div class="empty-clientes" *ngIf="selectedAsesor.clientes.length === 0">
+        <div class="empty-clientes" *ngIf="!cargandoProyectosDetalle && proyectosDetalle.length === 0">
           <p class="empty-icon">📭</p>
-          <p class="empty-text">Sin clientes asignados</p>
+          <p class="empty-text">Sin proyectos asignados</p>
         </div>
 
       </div>

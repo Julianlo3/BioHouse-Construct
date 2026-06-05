@@ -40,9 +40,9 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>ID Proyecto</th>
-              <th>Nombre del Proyecto</th>
-              <th>Fecha</th>
+              <th>ID</th>
+              <th>Proyecto</th>
+              <th>Cliente</th>
               <th>Estado</th>
             </tr>
           </thead>
@@ -54,7 +54,7 @@
               <td>
                 <span class="project-name">{{ p.nombre }}</span>
               </td>
-              <td><span class="last-session">{{ p.fecha | date:'dd/MM/yyyy' }}</span></td>
+              <td><span class="client-name">{{ p.cliente }}</span></td>
               <td>
                 <span class="badge" [ngClass]="getBadgeClass(p.estado)">
                   {{ p.estado }}

@@ -56,6 +56,7 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     private model3dService: Model3dService,
     private router: Router,
     private authService: AuthService,
+
   ) { }
 
   // ─── Estado general ───────────────────────────────────────────────────────
@@ -457,7 +458,7 @@ document.addEventListener('keydown', this.keydownListener);
     );
 
     const keyListener = (event: KeyboardEvent) => {
-      if ((event.key === 'c' || event.key === 'C') && this.decorationService.isAddingDecorationMode()) {
+      if ((event.key === 'l' || event.key === 'L') && this.decorationService.isAddingDecorationMode()) {
         this.addDecorationToScene(modelType);
       }
     };
@@ -611,6 +612,4 @@ document.addEventListener('keydown', this.keydownListener);
     this.cubeSelectionService.setFloorLevel(1);
   }
 
-
-  
 }

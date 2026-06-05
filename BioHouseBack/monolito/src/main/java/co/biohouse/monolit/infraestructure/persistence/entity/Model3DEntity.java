@@ -32,7 +32,7 @@ public class Model3DEntity {
     @Column
     private String department;
 
-    @Column(columnDefinition = "VARCHAR(50) DEFAULT 'Inicio'")
+    @Column(length = 50, nullable = false)
     private String state = "Inicio";
 
     @OneToMany(mappedBy = "model", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)

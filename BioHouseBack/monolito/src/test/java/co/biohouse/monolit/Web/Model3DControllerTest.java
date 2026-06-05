@@ -1,4 +1,4 @@
-package co.biohouse.monolit;
+package co.biohouse.monolit.Web;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import co.biohouse.monolit.domain.model.Model3D;

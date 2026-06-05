@@ -40,6 +40,7 @@ public class PriceEntity {
     private float price;
     @Column
     private String estado;
+  
     @Column(nullable = false, updatable = false, columnDefinition = "TIMESTAMP DEFAULT NOW()")
     private LocalDateTime createdAt;
     @Column(nullable = false, columnDefinition = "TIMESTAMP DEFAULT NOW()")
@@ -49,5 +50,4 @@ public class PriceEntity {
     public void updateTimestamp() {
         this.updatedAt = LocalDateTime.now();
     }
-
 }

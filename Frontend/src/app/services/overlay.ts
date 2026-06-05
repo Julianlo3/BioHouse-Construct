@@ -15,6 +15,14 @@ export interface ButtonConfig {
   visible: boolean;
 }
 
+/** Gestiona los botones flotantes de accion rapida que aparecen alrededor
+ *  del bloque seleccionado en el editor 3D. Proyecta coordenadas 3D a
+ *  pantalla 2D para posicionar los botones en la interfaz HTML.
+ *  Los botones disponibles dependen de la orientacion del bloque:
+ *  - Bloques en eje Z: adelante, atras, esquinas
+ *  - Bloques en eje X: derecha, izquierda, frontales, traseras
+ *  Respeta slots "ocupados" para evitar mostrar botones duplicados
+ *  donde ya hay bloques colocados. */
 @Injectable({
   providedIn: 'root',
 })

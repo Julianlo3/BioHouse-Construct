@@ -11,6 +11,11 @@ interface DeletedDecorationInfo {
   height: number;
 }
 
+/** Gestiona el modo de eliminacion multiple de elementos 3D.
+ *  Permite seleccionar varios elementos (bloques, columnas, decoraciones)
+ *  con highlight rojo, confirmar con tecla D, y ejecuta la eliminacion.
+ *  Al eliminar decoraciones, restaura automaticamente los bloques
+ *  que fueron reemplazados por la puerta/ventana. */
 @Injectable({
   providedIn: 'root'
 })

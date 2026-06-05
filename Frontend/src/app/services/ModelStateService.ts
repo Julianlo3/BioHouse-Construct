@@ -5,6 +5,13 @@ import { AuthService } from '../core/services/auth.service';
 import { BlockBuilderService } from './block-builder';
 import * as THREE from 'three';
 
+/** Servicio de estado del modelo 3D actual.
+ *  Mantiene el modelo que se esta editando (currentModel) y provee
+ *  metodos para sincronizar la escena Three.js con los DTOs de la API.
+ *  El flujo tipico es:
+ *  1. syncFromScene() extrae wallSegments, modifications y floors
+ *  2. save() persiste via Model3dService (create o update segun tenga ID)
+ *  3. loadModel() carga un modelo existente desde datos de la API */
 @Injectable({
   providedIn: 'root'
 })

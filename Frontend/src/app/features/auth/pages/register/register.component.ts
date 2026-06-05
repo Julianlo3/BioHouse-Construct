@@ -4,6 +4,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { Router } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { DataPolicyComponent } from '../data-policy/data-policy.component';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-register',
@@ -17,15 +18,20 @@ export class RegisterComponent implements OnInit {
   isGoogle = false;
   showDataPolicy = false;
 
+  departamentos: any[] = [];
+  municipiosDisponibles: any[] = [];
+
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
     this.isGoogle = this.authService.isGoogleUser();
     const profile = this.authService.getAuth0Profile();
+    this.cargarDepartamentos();
 
     this.registerForm = this.fb.group({
       // Si es Google: precargado y deshabilitado
@@ -39,6 +45,8 @@ export class RegisterComponent implements OnInit {
       ],
       // Teléfono siempre editable
       telefono: ['', [Validators.required, Validators.pattern(/^[0-9+\s\-]{8,15}$/)]],
+      departamento: ['', [Validators.required]],
+      municipio: ['', [Validators.required]],
       terms: [false, [Validators.requiredTrue]],
       dataPolicy: [false, [Validators.requiredTrue]]
     });
@@ -85,5 +93,45 @@ export class RegisterComponent implements OnInit {
         console.error('❌ Error al completar perfil:', err);
       }
     });
+  }
+
+  cargarDepartamentos(): void {
+    this.http.get<any[]>('https://api-colombia.com/api/v1/Department')
+      .subscribe({
+        next: (data) => {
+          this.departamentos = data;
+        },
+        error: (err) => {
+          console.error('Error cargando departamentos', err);
+        }
+      });
+  }
+
+  onDepartamentoChange(event: any): void {
+    const departamentoName = event.target.value;
+
+    const departamento = this.departamentos.find(
+      d => d.name === departamentoName
+    );
+
+    if (!departamento) {
+      this.municipiosDisponibles = [];
+      return;
+    }
+
+    this.http
+      .get<any[]>(`https://api-colombia.com/api/v1/Department/${departamento.id}/cities`)
+      .subscribe({
+        next: (cities) => {
+          this.municipiosDisponibles = cities;
+
+          this.registerForm.patchValue({
+            municipio: ''
+          });
+        },
+        error: (err) => {
+          console.error('Error cargando municipios', err);
+        }
+      })
   }
 }

@@ -14,5 +14,7 @@ public class RegistroAsesorDTO {
     String email;
     String telefono;
     Boolean estado;
+    String departamento;
+    String municipio;
 }
 

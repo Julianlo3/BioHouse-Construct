@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminService } from '../../../../../core/services/admin.service';
 import { Usuario } from '../../../../../core/models/usuario.model';
+import { HttpClient } from '@angular/common/http';
 
 interface Cliente {
   id: number;
@@ -10,13 +11,11 @@ interface Cliente {
   apellido: string;
   email: string;
   telefono: string;
-  //departamento?: string;
-  //municipio?: string;
-  //proyectos: number;
+  departamento: string;
+  municipio: string;
   fechaRegistro: string;
   ultimaSesion: string;
   estado: boolean;
-  //asesorId: number | null;
 }
 
 @Component({
@@ -29,16 +28,12 @@ export class AdminUsuariosComponent implements OnInit {
 
   searchTerm = '';
   selectedEstado = '';
+  selectedRegion = '';
   clientes: Usuario[] = [];
 
- /* clientes: Cliente[] = [
-    { id: 1, nombre: 'Juan',   apellido: 'Pérez',    correo: 'juan@ejemplo.com',   telefono: '+57 300 111 2233', departamento: 'Valle del Cauca', municipio: 'Cali', proyectos: 3, fechaRegistro: '01/01/2026', ultimaSesion: 'Hoy, 10:30 am',    estado: 'Activo',   asesorId: 1 },
-    { id: 2, nombre: 'María',  apellido: 'López',    correo: 'maria@ejemplo.com',  telefono: '+57 311 222 3344', departamento: 'Antioquia', municipio: 'Medellín', proyectos: 1, fechaRegistro: '15/01/2026', ultimaSesion: 'Ayer, 3:15 pm',    estado: 'Activo',   asesorId: 2 },
-    { id: 3, nombre: 'Carlos', apellido: 'Ruiz',     correo: 'carlos@ejemplo.com', telefono: '+57 322 333 4455', departamento: 'Bogotá D.C.', municipio: 'Bogotá', proyectos: 2, fechaRegistro: '20/01/2026', ultimaSesion: 'Hace 3 días',      estado: 'Inactivo', asesorId: 3 },
-    { id: 4, nombre: 'Ana',    apellido: 'Martínez', correo: 'ana@ejemplo.com',    telefono: '+57 333 444 5566', departamento: 'Valle del Cauca', municipio: 'Palmira', proyectos: 4, fechaRegistro: '05/02/2026', ultimaSesion: 'Hoy, 8:00 am',     estado: 'Activo',   asesorId: 1 },
-    { id: 5, nombre: 'Luis',   apellido: 'Gómez',    correo: 'luis@ejemplo.com',   telefono: '+57 344 555 6677', departamento: 'Cundinamarca', municipio: 'Soacha', proyectos: 1, fechaRegistro: '10/02/2026', ultimaSesion: 'Hace una semana',  estado: 'Inactivo', asesorId: null },
-    { id: 6, nombre: 'Sofia',  apellido: 'Torres',   correo: 'sofia@ejemplo.com',  telefono: '+57 355 666 7788', departamento: 'Atlántico', municipio: 'Barranquilla', proyectos: 2, fechaRegistro: '14/02/2026', ultimaSesion: 'Hace 2 días',      estado: 'Activo',   asesorId: 2 },
-  ];*/
+  departamentos: any[] = [];
+  municipiosDisponibles: any[] = [];
+  regions: string[] = [];
 
   // MODAL DETALLE
   showDetailModal = false;
@@ -50,11 +45,13 @@ export class AdminUsuariosComponent implements OnInit {
   newEstado = true;
 
   constructor(
-    private adminService: AdminService
+    private adminService: AdminService,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
 
+    this.cargarDepartamentos();
     // Cargar clientes desde el backend
       this.adminService.getClientes().subscribe({
     next: (clientes) => {
@@ -63,7 +60,14 @@ export class AdminUsuariosComponent implements OnInit {
           new Date(b.fechaRegistro).getTime() -
           new Date(a.fechaRegistro).getTime()
         )
-    },
+          this.regions = Array.from(
+            new Set(
+              this.clientes
+                .map(c => c.departamento)
+                .filter(Boolean)
+            )
+          ).sort();
+     },
     error: (err) => console.error('❌ Error cargando clientes:', err)
   });
   }
@@ -75,9 +79,8 @@ export class AdminUsuariosComponent implements OnInit {
         c.apellido.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
         c.email.toLowerCase().includes(this.searchTerm.toLowerCase());
       const matchEstado = this.selectedEstado ? (c.estado ? 'Activo' : 'Inactivo') === this.selectedEstado : true;
-      //const matchRegion = this.selectedRegion ? c.departamento === this.selectedRegion : true;
-      return matchSearch && matchEstado;
-      //return matchSearch && matchEstado && matchRegion;
+      const matchRegion = this.selectedRegion ? (c.departamento || '') === this.selectedRegion: true;
+      return matchSearch && matchEstado && matchRegion;
     });
   }
 
@@ -131,6 +134,39 @@ saveEstado(): void {
       },
       error: (err) => {
         console.error('❌ Error actualizando estado:', err);
+      }
+    });
+}
+
+  cargarDepartamentos(): void {
+    this.adminService.getDepartamentos().subscribe({
+      next: (data) => this.departamentos = data,
+      error: (err) => console.error('Error cargando departamentos', err)
+    });
+  }
+
+onDepartamentoChange(departamentoName: string): void {
+
+  const departamento = this.departamentos.find(
+    d => d.name === departamentoName
+  );
+
+  if (!departamento) {
+    this.municipiosDisponibles = [];
+    return;
+  }
+
+  this.http
+    .get<any[]>(
+      `https://api-colombia.com/api/v1/Department/${departamento.id}/cities`
+    )
+    .subscribe({
+      next: (cities) => {
+        this.municipiosDisponibles = cities;
+      },
+      error: (err) => {
+        console.error('Error cargando municipios', err);
+        this.municipiosDisponibles = [];
       }
     });
 }

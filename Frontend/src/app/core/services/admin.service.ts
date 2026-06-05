@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Usuario } from '../models/usuario.model';
 import { Cotizacion } from '../models/cotizacion.model';
 import { MaterialPrice } from '../models/material.model';
 import { Proyecto } from '../models/proyecto.model';
 import { Model3DResponseUnique } from '../../features/model/DTO/dto';
+import { Observable, of } from 'rxjs';
+import { tap } from 'rxjs/operators';
+import { AsesorService } from './asesor.service';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -18,7 +20,10 @@ export class AdminService {
   private apiUrlReportes = 'http://localhost:8081/api/v1/reportes';
   private apiUrlModels = 'http://localhost:8081/api/v1/models'; // Endpoint de proyectos del monolito
 
-  constructor(private http: HttpClient) { }
+  private departamentosCache: any[] | null = null;
+
+  constructor(private http: HttpClient,
+    private asesorService: AsesorService) { }
 
   getPerfil(id: number): Observable<Usuario> {
     return this.http.get<Usuario>(`${this.apiUrl}/${id}`);
@@ -81,8 +86,10 @@ export class AdminService {
     return this.http.get<Usuario[]>(`${this.apiUrlAsesor}/listarAsesores`);
   }
 
-  crearAsesor(data: { nombre: string; apellido: string; email: string; telefono: string }): Observable<Usuario> {
-    return this.http.post<Usuario>(`${this.apiUrl}/registro-asesor`, data);
+  crearAsesor(data: { nombre: string; apellido: string; email: string; telefono: string; departamento: string; municipio: string }): Observable<Usuario> {
+    return this.http.post<Usuario>(`${this.apiUrl}/registro-asesor`, data).pipe(
+      tap(() => this.asesorService.recargarAsesores())
+    );
   }
 
   // PROYECTOS
@@ -105,6 +112,16 @@ export class AdminService {
   actualizarEstadoModelo(proyectoId: number, state: string): Observable<void> {
     return this.http.put<void>(`${this.apiUrlModels}/update-state`, { id: proyectoId, state });
   }
+
+  getDepartamentos(): Observable<any[]> {
+    if (this.departamentosCache) {
+      return of(this.departamentosCache);
+    }
+    return this.http
+      .get<any[]>('https://api-colombia.com/api/v1/Department')
+      .pipe(tap(data => this.departamentosCache = data));
+  }
+
 }
 
 export interface AsignacionProyecto {

@@ -11,15 +11,17 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 public class UserResponseDTO {
-    Long id;
-    String auth0Id;
-    String email;
-    String nombre;
-    String apellido;
-    String telefono;
-    String imagenUrl;
-    Role role;
-    LocalDateTime fechaRegistro;
-    LocalDateTime ultimaSesion;
-    Boolean estado;
+    private Long id;
+    private String auth0Id;
+    private String email;
+    private String nombre;
+    private String apellido;
+    private String telefono;
+    private String imagenUrl;
+    private String departamento;
+    private String municipio;
+    private Role role;
+    private LocalDateTime fechaRegistro;
+    private LocalDateTime ultimaSesion;
+    private Boolean estado;
 }

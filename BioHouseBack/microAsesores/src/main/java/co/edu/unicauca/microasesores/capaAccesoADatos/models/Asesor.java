@@ -18,8 +18,9 @@ public class Asesor {
 
     private String apellido;
 
-    //@Column(nullable = true)
-    //private String region;
+    private String departamento;
+
+    private String municipio;
 
     @Column(nullable = false, unique = true)
     private String email;

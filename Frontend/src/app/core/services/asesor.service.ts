@@ -18,8 +18,8 @@ export interface Asesor {
   apellido: string;
   correo: string;
   telefono: string;
-  departamento?: string;
-  municipio?: string;
+  departamento: string;
+  municipio: string;
   clientes: ClienteAsesor[];
   estado: 'activo' | 'inactivo';
 }
@@ -70,6 +70,10 @@ export class AsesorService {
     return this.asesoresSubject.value;
   }
 
+  recargarAsesores(): void {
+  this.loadAsesores();
+}
+
   getAsesorById(id: number): Observable<Asesor> {
     return this.http.get<any>(`${this.apiUrl}/${id}`).pipe(
       map(a => ({
@@ -86,23 +90,35 @@ export class AsesorService {
     );
   }
 
+  updateAsesor(
+  id: number,
+  data: {
+    nombre: string;
+    apellido: string;
+    telefono: string;
+    departamento: string;
+    municipio: string;
+  }
+): Observable<any> {
+
+  return this.http.put(
+    `${this.apiUrl}/${id}`,
+    data
+  ).pipe(
+    tap(() => this.loadAsesores())
+  );
+}
+
   cambiarEstadoAsesor(id: number, estado: boolean): Observable<any> {
     return this.http.put(`${this.apiUrl}/${id}/estado?estado=${estado}`, {}).pipe(
       tap(() => this.loadAsesores())
     );
   }
 
+
   addAsesor(asesor: Asesor): void {
     // Las creaciones de asesores se hacen a través del AdminService
     // ya que es un endpoint de `/api/v1/usuarios/registro-asesor`
-  }
-
-  updateAsesor(id: number, asesor: Partial<Asesor>): void {
-    // Los updates de asesores se realizan a través del endpoint correspondiente
-  }
-
-  deleteAsesor(id: number): void {
-    // Las eliminaciones se realizan a través del endpoint correspondiente
   }
 
   // ASIGNAR CLIENTE A ASESOR

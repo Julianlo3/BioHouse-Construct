@@ -17,6 +17,8 @@ public class UserMapper {
                 u.getApellido(),
                 u.getTelefono(),
                 u.getImagenUrl(),
+                u.getDepartamento(),
+                u.getMunicipio(),
                 u.getRole(),
                 u.getFechaRegistro(),
                 u.getUltimaSesion(),
@@ -31,7 +33,9 @@ public class UserMapper {
                 u.getApellido(),
                 u.getEmail(),
                 u.getTelefono(),
-                u.getEstado()
+                u.getEstado(),
+                u.getDepartamento(),
+                u.getMunicipio()
         );
     }
 }

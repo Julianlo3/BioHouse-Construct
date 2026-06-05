@@ -36,6 +36,12 @@ public class User {
     @Column(name = "imagen_url")
     private String imagenUrl;
 
+    @Column(name = "departamento")
+    private String departamento;
+
+    @Column(name = "municipio")
+    private String municipio;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;

@@ -3,6 +3,7 @@ package co.edu.unicauca.microasesores.fachadaServices.services;
 import co.edu.unicauca.microasesores.capaAccesoADatos.models.Asesor;
 import co.edu.unicauca.microasesores.capaAccesoADatos.repositories.AsesorRepository;
 import co.edu.unicauca.microasesores.fachadaServices.mappers.AsesorMapper;
+import co.edu.unicauca.microasesores.fachadaServices.services.dtos.ActualizarAsesorDTO;
 import co.edu.unicauca.microasesores.fachadaServices.services.dtos.AsesorResponseDTO;
 import co.edu.unicauca.microasesores.fachadaServices.services.dtos.RegistroAsesorDTO;
 import co.edu.unicauca.microasesores.infra.exceptions.ConflictException;
@@ -48,6 +49,8 @@ public class AsesorServiceImpl implements AsesorService {
         asesor.setApellido(dto.getApellido());
         asesor.setEmail(dto.getEmail());
         asesor.setTelefono(dto.getTelefono());
+        asesor.setDepartamento(dto.getDepartamento());
+        asesor.setMunicipio(dto.getMunicipio());
         asesor.setEstado(dto.getEstado());
 
         asesorRepository.save(asesor);
@@ -65,8 +68,10 @@ public class AsesorServiceImpl implements AsesorService {
                         asesor.getApellido(),
                         asesor.getEmail(),
                         asesor.getTelefono(),
-                        asesor.getEstado()
-                        //asesor.getDisponible()
+                        asesor.getEstado(),
+                        asesor.getDepartamento(),
+                        asesor.getMunicipio()
+
                 ))
                 .toList();
     }
@@ -102,6 +107,39 @@ public class AsesorServiceImpl implements AsesorService {
                 .orElseThrow(() -> new RuntimeException("NOT_FOUND: Usuario con email " + email + " no existe"));
 
         return asesorMapper.toAsesorResponseDTO(asesor);
+    }
+
+    @Override
+    @Transactional
+    public AsesorResponseDTO actualizarAsesor(Long id, ActualizarAsesorDTO dto) {
+
+        Asesor asesor = asesorRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Asesor no encontrado"));
+
+        if (dto.getNombre() != null && !dto.getNombre().isBlank()) {
+            asesor.setNombre(dto.getNombre());
+        }
+
+        if (dto.getApellido() != null && !dto.getApellido().isBlank()) {
+            asesor.setApellido(dto.getApellido());
+        }
+
+        if (dto.getTelefono() != null && !dto.getTelefono().isBlank()) {
+            asesor.setTelefono(dto.getTelefono());
+        }
+
+        if (dto.getDepartamento() != null && !dto.getDepartamento().isBlank()) {
+            asesor.setDepartamento(dto.getDepartamento());
+        }
+
+        if (dto.getMunicipio() != null && !dto.getMunicipio().isBlank()) {
+            asesor.setMunicipio(dto.getMunicipio());
+        }
+
+        Asesor saved = asesorRepository.save(asesor);
+
+        return asesorMapper.toAsesorResponseDTO(saved);
     }
 
 }

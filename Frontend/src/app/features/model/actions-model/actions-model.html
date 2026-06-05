@@ -214,6 +214,100 @@
   </div>
 </div>
 
+<div class="confirm-modal-overlay" *ngIf="isReportModalOpen">
+  <div class="report-modal">
+    <h3>Resumen de Cotización</h3>
+    
+    <div *ngIf="reportData">
+      <div class="report-grid">
+        <!-- Detalles del Proyecto -->
+        <div class="report-card">
+          <h4>🏗️ Detalles del Proyecto</h4>
+          <div class="report-item">
+            <span>Pisos Totales</span>
+            <span>{{ floors.length }}</span>
+          </div>
+          <div class="report-item">
+            <span>Área Total Construida</span>
+            <span>{{ getTotalArea() | number:'1.0-2' }} m²</span>
+          </div>
+        </div>
+
+        <!-- Materiales (Métricas Front) -->
+        <div class="report-card">
+          <h4>🧱 Materiales</h4>
+          <div class="report-item">
+            <span>Bloques Utilizados</span>
+            <span>{{ getNumBlocks() }}</span>
+          </div>
+          <div class="report-item">
+            <span>Columnas</span>
+            <span>{{ getColumnCount() }}</span>
+          </div>
+          <div class="report-item" style="flex-direction: column; gap: 5px; margin-top: 10px;">
+            <span style="color: #0b2e13; border-bottom: 1px dashed rgba(0,0,0,0.15); padding-bottom: 3px; font-size: 0.95rem; font-weight: bold;">Área por Piso</span>
+            <div *ngFor="let area of reportData.areas; let i = index" class="report-item" style="margin-bottom: 2px;">
+              <span>Piso {{ i + 1 }}</span>
+              <span>{{ area | number:'1.0-2' }} m²</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Costo Total -->
+      <div class="report-total-card">
+        <p>Inversión Estimada</p>
+        <h2>{{ reportData.priceTotal | currency:'USD' }}</h2>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-confirm" (click)="closeReportModal()">Aceptar y Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de advertencia: Modelo no guardado -->
+<div class="confirm-modal-overlay" *ngIf="isUnsavedModalOpen">
+  <div class="confirm-modal unsaved-modal">
+    <div class="modal-header">
+      <h3>⚠️ Modelo no Guardado</h3>
+    </div>
+    <p class="modal-desc">
+      Para poder generar una cotización, primero debes <strong>guardar el modelo</strong>. 
+      Esto asegura que tu proyecto esté almacenado correctamente en el sistema.
+    </p>
+    <div class="modal-info-box">
+      <p>💡 <strong>Consejo:</strong> Haz clic en el botón de guardar (icono de casa) para guardar tu modelo antes de continuar.</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-confirm" (click)="closeUnsavedModal()">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de confirmación: Actualizar cotización existente -->
+<div class="confirm-modal-overlay" *ngIf="isUpdatePriceModalOpen">
+  <div class="confirm-modal update-price-modal">
+    <div class="modal-header">
+      <h3>🔄 Actualizar Cotización</h3>
+    </div>
+    <p class="modal-desc">
+      Este proyecto ya tiene una cotización registrada. ¿Deseas <strong>actualizarla</strong> con los cambios recientes?
+    </p>
+    <div class="modal-info-box info-update">
+      <p>📝 Se reemplazará la cotización anterior con los nuevos datos del proyecto. Los cambios se guardarán automáticamente.</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-confirm" (click)="confirmUpdatePrice()" [disabled]="isLoadingPrice">
+        <span *ngIf="!isLoadingPrice">Sí, Actualizar</span>
+        <span *ngIf="isLoadingPrice">⏳ Actualizando...</span>
+      </button>
+      <button class="btn-cancel" (click)="closeUpdatePriceModal()" [disabled]="isLoadingPrice">Cancelar</button>
+    </div>
+  </div>
+</div>
+
 <div id="tutorials">
   <div
     id="messageBox"

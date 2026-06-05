@@ -31,4 +31,6 @@ public interface Model3DRepositoryPort {
     // Reportes
     long countTotalProyectos();
     String getRegionConMasProyectos();
+    Double getPromedioArea();
+    Double getPromedioPrecio();
 }

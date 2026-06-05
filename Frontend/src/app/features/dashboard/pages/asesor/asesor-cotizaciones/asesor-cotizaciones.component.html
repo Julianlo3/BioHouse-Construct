@@ -33,6 +33,13 @@
     </div>
   </div>
 
+  <!-- FEEDBACK MESSAGE -->
+  <div class="feedback-message" 
+       *ngIf="showFeedback" 
+       [ngClass]="feedbackType === 'success' ? 'feedback-success' : 'feedback-error'">
+    {{ feedbackMessage }}
+  </div>
+
   <div class="table-card">
 
     <div class="empty-state" *ngIf="!isLoading && filteredCotizaciones.length === 0">
@@ -70,7 +77,7 @@
             </td>
             <td><span class="project-name">{{ cot.proyecto }}</span></td>
             <td><span class="costo-value">${{ cot.costoTotal | number }}</span></td>
-            <td><span class="fecha-text">{{ cot.fecha }}</span></td>
+            <td><span class="fecha-text">{{ cot.fecha | date: 'short' }}</span></td>
             <td>
               <span class="badge" [ngClass]="getBadgeClass(cot.estado)">
                 {{ cot.estado }}

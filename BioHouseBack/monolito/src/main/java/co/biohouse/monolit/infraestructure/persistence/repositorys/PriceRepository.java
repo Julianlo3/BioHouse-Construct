@@ -8,6 +8,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Repository
 @RequiredArgsConstructor
@@ -25,5 +28,18 @@ public class PriceRepository implements PriceModelPort {
         entity.setUpdatedAt(LocalDateTime.now());
         PriceEntity savedEntity = priceJpaRepository.save(entity);
         return priceEntityMapper.toDomain(savedEntity);
+    }
+
+    @Override
+    public List<Price> getAllPrices() {
+        return priceJpaRepository.findAll().stream()
+                .map(priceEntityMapper::toDomain)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public Optional<Price> getPriceById(int id) {
+        return priceJpaRepository.findById(id)
+                .map(priceEntityMapper::toDomain);
     }
 }

@@ -9,9 +9,9 @@ export interface Cotizacion {
 }
 
 export enum EstadoCotizacionEnum {
-  PENDIENTE      = 'Pendiente',
-  EN_CONTACTO    = 'En contacto',
+  PENDIENTE = 'Pendiente',
+  EN_CONTACTO = 'En contacto',
   EN_NEGOCIACION = 'En negociación',
-  CERRADO        = 'Cerrado',
-  RECHAZADO      = 'Rechazado'
+  CERRADO = 'Cerrado',
+  RECHAZADO = 'Rechazado'
 }

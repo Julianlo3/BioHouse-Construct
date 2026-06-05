@@ -12,4 +12,6 @@ import lombok.NoArgsConstructor;
 public class ProyectosStatsDTO {
     private long totalProyectos;
     private String regionTop;
+    private double promedioArea;
+    private double promedioPrecio;
 }

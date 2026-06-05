@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { Usuario } from '../models/usuario.model';
 import { Cotizacion } from '../models/cotizacion.model';
 import { MaterialPrice } from '../models/material.model';
@@ -12,7 +13,7 @@ export class AdminService {
 
   private apiUrl = 'http://localhost:8081/api/v1/usuarios';
   private apiUrlAsesor = 'http://localhost:8081/api/v1/asesores';
-  private apiUrlCotizaciones = 'http://localhost:8081/api/v1/cotizaciones';
+  private apiUrlCotizaciones = 'http://localhost:8081/api/v1/models/price';
   private apiUrlMaterials = 'http://localhost:8081/api/v1/materials';
   private apiUrlReportes = 'http://localhost:8081/api/v1/reportes';
   private apiUrlModels = 'http://localhost:8081/api/v1/models'; // Endpoint de proyectos del monolito
@@ -39,11 +40,27 @@ export class AdminService {
 
   // COTIZACIONES
   getAllCotizaciones(): Observable<Cotizacion[]> {
-    return this.http.get<Cotizacion[]>(`${this.apiUrlCotizaciones}`);
+    return this.http.get<any[]>(`${this.apiUrlCotizaciones}`).pipe(
+      map(responses => responses.map(res => this.mapToCotizacion(res)))
+    );
   }
 
   getRecentQuotations(): Observable<Cotizacion[]> {
-    return this.http.get<Cotizacion[]>(`${this.apiUrlCotizaciones}/recientes`);
+    // Currently backend doesn't have /recientes, so we fetch all and let components slice it
+    return this.getAllCotizaciones();
+  }
+
+  private mapToCotizacion(res: any): Cotizacion {
+    // Definir un enum temporal si no está importado o mapear directamente
+    return {
+      id: res.idPrice,
+      estructuraId: res.idModel,
+      usuarioId: res.idClient,
+      totalMateriales: res.areas ? res.areas.length : 0,
+      costoTotal: res.priceTotal,
+      fecha: res.createdAt ? res.createdAt.toString() : new Date().toISOString(),
+      estado: res.estado || 'Pendiente'
+    } as Cotizacion;
   }
 
   // MATERIALES / PRECIOS (monolito → material_price)

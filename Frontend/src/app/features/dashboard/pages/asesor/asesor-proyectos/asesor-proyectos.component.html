@@ -68,30 +68,39 @@
         </thead>
         <tbody>
           <tr *ngFor="let p of filteredProyectos">
+            <!-- ID -->
             <td>
               <span class="cell-text font-bold">#{{ p.id }}</span>
             </td>
 
+            <!-- Proyecto -->
+            <td>
+              <span class="cell-text">{{ p.nombre }}</span>
+            </td>
+
+            <!-- Cliente -->
             <td>
               <div class="client-info">
                 <div>
-                  <p class="client-name">{{ p.nombre }}</p>
-                  <p class="client-email">{{ getNombreCliente(p) }}</p>
+                  <p class="client-name">{{ getNombreCliente(p) }}</p>
                   <p class="client-email" *ngIf="p.clienteEmail">{{ p.clienteEmail }}</p>
                 </div>
               </div>
             </td>
 
+            <!-- Ubicación -->
             <td>
               <span class="cell-text">{{ p.city || '—' }}, {{ p.department || '—' }}</span>
             </td>
 
+            <!-- Estado -->
             <td>
               <span class="badge" [ngClass]="getEstadoBadge(p.estado)">
                 {{ p.estado }}
               </span>
             </td>
 
+            <!-- Acciones -->
             <td>
               <div class="actions">
                 <button class="btn-action btn-edit"

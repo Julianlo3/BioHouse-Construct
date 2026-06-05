@@ -112,7 +112,7 @@ export class PdfService {
           ['Nombre del Proyecto', data.name || 'N/A'],
           ['Fecha Estimada', data.date || 'N/A'],
           ['Estado Actual', data.status || 'N/A'],
-          ['Área Construida', `${data.area || 0} Metros cuadrados (m²)`],
+          ['Área Construida', `${(data.area || 0).toFixed(2)} Metros cuadrados (m²)`],
           ['Número de pisos', `${data.floors || 0} piso(s)`]
         ];
 
@@ -162,7 +162,7 @@ export class PdfService {
     doc.save(filename);
   }
 
-  async exportDashboardToPDF(dashboardData: {clientesSemana: number, totalProyectos: number, regionTop: string, clientesSemanaList?: any[]}): Promise<void> {
+  async exportDashboardToPDF(dashboardData: {clientesSemana: number, totalProyectos: number, regionTop: string, clientesSemanaList?: any[], promedioArea?: number, promedioPrecio?: number}): Promise<void> {
     const doc = new jsPDF();
     const brandColor: [number, number, number] = [16, 185, 129];
     const darkText: [number, number, number] = [31, 41, 55];
@@ -203,7 +203,9 @@ export class PdfService {
     const tableBody = [
       ['Clientes registrados (Última Semana)', `${dashboardData.clientesSemana ?? 0}`],
       ['Total Proyectos Creados', `${dashboardData.totalProyectos ?? 0}`],
-      ['Región con más proyectos', dashboardData.regionTop || 'Sin datos']
+      ['Región con más proyectos', dashboardData.regionTop || 'Sin datos'],
+      ['Área Promedio por Proyecto', `${(dashboardData.promedioArea ?? 0).toFixed(2)} m²`],
+      ['Precio Promedio Estimado', new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP' }).format(dashboardData.promedioPrecio ?? 0)]
     ];
 
     autoTable(doc, {

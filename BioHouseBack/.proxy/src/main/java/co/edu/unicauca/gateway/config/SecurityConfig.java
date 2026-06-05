@@ -57,8 +57,8 @@ public class SecurityConfig {
 
                         // Lectura de modelos (owner del proyecto) también para asesores
                         .pathMatchers(HttpMethod.GET, "/api/v1/models/**").hasAnyRole("CLIENTE", "ADMIN", "ASESOR")
-                        // Escritura de modelos - cliente y admin
-                        .pathMatchers("/api/v1/models/**").hasAnyRole("CLIENTE", "ADMIN")
+                        // Escritura de modelos - cliente, admin y asesor (para cambiar estado de cotización)
+                        .pathMatchers("/api/v1/models/**").hasAnyRole("CLIENTE", "ADMIN", "ASESOR")
                         .pathMatchers("/api/v1/proyectos/**").hasAnyRole("CLIENTE", "ADMIN")
                         .pathMatchers("/api/v1/cotizaciones/**").hasAnyRole("CLIENTE", "ADMIN", "ASESOR")
                         .pathMatchers("/api/v1/asesores/**").hasAnyRole("ADMIN", "ASESOR")

@@ -63,7 +63,15 @@ export class Model3dService {
     return this.http.delete<void>(`${this.API_URL}/delete`, { body: request });
   }
 
-  generateReport(request: PriceRequest): Observable<void>{
-    return this.http.post<void>(`${this.API_URL}/price`,  request );
+  generateReport(request: PriceRequest): Observable<any> {
+    return this.http.post<any>(`${this.API_URL}/price`, request);
+  }
+
+  /**
+   * Actualiza una cotización existente.
+   * Mapea al @PutMapping("/price/{id}") del controlador.
+   */
+  updateReport(priceId: number, request: PriceRequest): Observable<any> {
+    return this.http.put<any>(`${this.API_URL}/price/${priceId}`, request);
   }
 }

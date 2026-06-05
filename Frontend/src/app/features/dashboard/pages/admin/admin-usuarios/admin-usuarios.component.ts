@@ -29,8 +29,6 @@ export class AdminUsuariosComponent implements OnInit {
 
   searchTerm = '';
   selectedEstado = '';
-  selectedRegion = '';
-  regions: string[] = [];
   clientes: Usuario[] = [];
 
  /* clientes: Cliente[] = [

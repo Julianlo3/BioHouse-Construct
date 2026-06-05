@@ -278,4 +278,26 @@ public class Model3DRepository implements Model3DRepositoryPort {
             return "Sin datos";
         }
     }
+
+    @Override
+    public Double getPromedioArea() {
+        try {
+            Double avg = entityManager.createQuery("SELECT AVG(p.areaTotal) FROM PriceEntity p", Double.class)
+                    .getSingleResult();
+            return avg != null ? avg : 0.0;
+        } catch (Exception e) {
+            return 0.0;
+        }
+    }
+
+    @Override
+    public Double getPromedioPrecio() {
+        try {
+            Double avg = entityManager.createQuery("SELECT AVG(p.price) FROM PriceEntity p", Double.class)
+                    .getSingleResult();
+            return avg != null ? avg : 0.0;
+        } catch (Exception e) {
+            return 0.0;
+        }
+    }
 }

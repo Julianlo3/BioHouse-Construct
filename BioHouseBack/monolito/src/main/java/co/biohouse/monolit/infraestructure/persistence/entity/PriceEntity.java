@@ -38,6 +38,8 @@ public class PriceEntity {
     private float areaTotal;
     @Column
     private float price;
+    @Column
+    private String estado;
     @Column(nullable = false, updatable = false, columnDefinition = "TIMESTAMP DEFAULT NOW()")
     private LocalDateTime createdAt;
     @Column(nullable = false, columnDefinition = "TIMESTAMP DEFAULT NOW()")

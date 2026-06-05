@@ -19,7 +19,8 @@ export class AdminReportesComponent implements OnInit {
     clientesSemana: 0,
     totalProyectos: 0,
     regionTop: 'Cargando...',
-    totalIngresos: 0
+    promedioPrecio: 0,
+    promedioArea: 0
   };
 
 
@@ -66,10 +67,14 @@ export class AdminReportesComponent implements OnInit {
       next: (res) => {
         this.kpis.totalProyectos = res.totalProyectos;
         this.kpis.regionTop = res.regionTop || 'Sin datos';
+        this.kpis.promedioArea = res.promedioArea || 0;
+        this.kpis.promedioPrecio = res.promedioPrecio || 0;
       },
       error: () => {
         this.kpis.totalProyectos = 0;
         this.kpis.regionTop = 'Sin datos';
+        this.kpis.promedioArea = 0;
+        this.kpis.promedioPrecio = 0;
       }
     });
   }
@@ -79,7 +84,9 @@ export class AdminReportesComponent implements OnInit {
       clientesSemana: this.kpis.clientesSemana,
       totalProyectos: this.kpis.totalProyectos,
       regionTop: this.kpis.regionTop,
-      clientesSemanaList: this.clientesSemanaList
+      clientesSemanaList: this.clientesSemanaList,
+      promedioArea: this.kpis.promedioArea,
+      promedioPrecio: this.kpis.promedioPrecio
     });
   }
 }

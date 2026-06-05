@@ -16,5 +16,7 @@ public class PriceResponse {
     private int idModel;
     private float priceTotal;
     private float[] areas;
+    private String estado;
+    private java.time.LocalDateTime createdAt;
 
 }

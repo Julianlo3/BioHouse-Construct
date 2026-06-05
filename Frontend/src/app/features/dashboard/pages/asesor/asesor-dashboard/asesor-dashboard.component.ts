@@ -27,6 +27,7 @@ export class AsesorDashboardComponent implements OnInit {
   recentCotizaciones: any[] = [];
   isLoadingProyectos = true;
   isLoadingCotizaciones = true;
+  proyectosAsignados: Set<number> = new Set(); // IDs de proyectos asignados
 
   constructor(
     private adminService: AdminService,
@@ -45,6 +46,9 @@ export class AsesorDashboardComponent implements OnInit {
     if (currentUser && currentUser.id) {
       this.asesorService.getProyectosAsignadosConClientes(currentUser.id).subscribe({
         next: (proyectos) => {
+          // Guardar los IDs de proyectos asignados
+          this.proyectosAsignados = new Set(proyectos.map(p => p.id));
+
           this.recentProyectos = (proyectos || []).slice(0, 4).map(p => ({
             id: p.id,
             nombre: p.nombre,
@@ -56,37 +60,58 @@ export class AsesorDashboardComponent implements OnInit {
           }));
           this.stats[0].value = (proyectos || []).length;
           this.isLoadingProyectos = false;
+
+          // Cargar cotizaciones después de obtener proyectos asignados
+          this.cargarCotizacionesAsignadas();
         },
         error: (err) => {
           console.error('Error cargando proyectos del asesor:', err);
           this.recentProyectos = [];
           this.isLoadingProyectos = false;
+          // Intentar cargar cotizaciones de todas formas
+          this.cargarCotizacionesAsignadas();
         }
       });
     } else {
       this.isLoadingProyectos = false;
+      this.cargarCotizacionesAsignadas();
     }
+  }
 
+  cargarCotizacionesAsignadas(): void {
     // Cargar cotizaciones
-    this.cotizacionService.getMisCotizaciones().subscribe({
-      next: (cotizaciones) => {
-        this.stats[1].value = cotizaciones.filter(c => c.estado === 'Pendiente').length;
-        this.stats[2].value = cotizaciones.filter(c => c.estado === 'Cerrado').length;
-        this.stats[3].value = cotizaciones.filter(c => c.estado === 'En negociación').length;
+    import('rxjs').then(({ forkJoin }) => {
+      forkJoin({
+        cotizaciones: this.cotizacionService.getMisCotizaciones(),
+        clientes: this.adminService.getClientes(),
+        proyectos: this.adminService.getAllProyectos()
+      }).subscribe({
+        next: ({ cotizaciones, clientes, proyectos }) => {
+          // Filtrar cotizaciones por proyectos asignados al asesor
+          const cotizacionesAsignadas = cotizaciones.filter(c => this.proyectosAsignados.has(c.estructuraId));
 
-        this.recentCotizaciones = cotizaciones.slice(0, 4).map(c => ({
-          cliente: 'Cliente', // No disponible en respuesta actual
-          proyecto: '', // No disponible
-          valor: `$${(c.costoTotal || 0).toLocaleString('es-CO')}`,
-          estado: c.estado
-        }));
-        this.isLoadingCotizaciones = false;
-      },
-      error: (err) => {
-        console.error('Error cargando cotizaciones:', err);
-        this.recentCotizaciones = [];
-        this.isLoadingCotizaciones = false;
-      }
+          this.stats[1].value = cotizacionesAsignadas.filter(c => c.estado === 'Pendiente').length;
+          this.stats[2].value = cotizacionesAsignadas.filter(c => c.estado === 'Cerrado').length;
+          this.stats[3].value = cotizacionesAsignadas.filter(c => c.estado === 'En negociación').length;
+
+          this.recentCotizaciones = cotizacionesAsignadas.slice(0, 4).map(c => {
+            const clienteObj = clientes.find((user: any) => Number(user.id) === Number(c.usuarioId));
+            const proyectoObj = proyectos.find((p: any) => Number(p.id) === Number(c.estructuraId));
+            return {
+              cliente: clienteObj ? `${clienteObj.nombre} ${clienteObj.apellido}`.trim() : `Cliente #${c.usuarioId}`,
+              proyecto: proyectoObj ? proyectoObj.title : (Number(c.estructuraId) === 0 ? 'Modelo sin guardar' : `Proyecto #${c.estructuraId}`),
+              valor: `$${(c.costoTotal || 0).toLocaleString('es-CO')}`,
+              estado: c.estado
+            };
+          });
+          this.isLoadingCotizaciones = false;
+        },
+        error: (err) => {
+          console.error('Error cargando cotizaciones:', err);
+          this.recentCotizaciones = [];
+          this.isLoadingCotizaciones = false;
+        }
+      });
     });
   }
 

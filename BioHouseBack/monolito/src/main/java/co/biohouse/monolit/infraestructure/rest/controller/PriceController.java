@@ -20,4 +20,25 @@ public class PriceController {
     public ResponseEntity<PriceResponse> generatePrice(@RequestBody PriceRequest request){
         return new ResponseEntity<>(modelPricePort.generatePrice(request), HttpStatus.CREATED);
     }
+
+    @GetMapping
+    public ResponseEntity<java.util.List<PriceResponse>> getAllPrices() {
+        return new ResponseEntity<>(modelPricePort.getAllPrices(), HttpStatus.OK);
+    }
+
+    // ─── Endpoint para actualizar cotización completa ─────────────────────
+    @PutMapping("/{id}")
+    public ResponseEntity<PriceResponse> updatePrice(
+            @PathVariable int id,
+            @RequestBody PriceRequest request) {
+        return new ResponseEntity<>(modelPricePort.updatePrice(id, request), HttpStatus.OK);
+    }
+
+    @PutMapping("/{id}/estado")
+    public ResponseEntity<PriceResponse> updatePriceStatus(
+            @PathVariable int id, 
+            @RequestBody java.util.Map<String, String> body) {
+        String estado = body.get("estado");
+        return new ResponseEntity<>(modelPricePort.updatePriceStatus(id, estado), HttpStatus.OK);
+    }
 }

@@ -1,0 +1,8 @@
+services:
+  microasesores:
+    image: microasesores
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    ports:
+      - 5001:5001

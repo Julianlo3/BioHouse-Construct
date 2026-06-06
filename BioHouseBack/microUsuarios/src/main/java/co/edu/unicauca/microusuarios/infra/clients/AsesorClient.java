@@ -12,7 +12,7 @@ public class AsesorClient {
     public AsesorClient(WebClient.Builder builder) {
 
         this.webClient = builder
-                .baseUrl("http://localhost:5001")
+                .baseUrl("http://microasesores:5001")
                 .build();
     }
 

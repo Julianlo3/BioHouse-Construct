@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://ep-fancy-haze-amupuyi4-pooler.c-5.us-east-1.aws.neon.tech/monolitodb?sslmode=require
-    username: neondb_owner
-    password: npg_mbAVYt0LR8zd
+    url: ${MONOLITO_DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
     hikari:

@@ -16,7 +16,7 @@ public class AsesorUsuarioClient {
     public AsesorUsuarioClient(WebClient.Builder builder) {
 
         this.webClient = builder
-                .baseUrl("http://localhost:5000")
+                .baseUrl("http://microusuarios:5000")
                 .build();
     }
 

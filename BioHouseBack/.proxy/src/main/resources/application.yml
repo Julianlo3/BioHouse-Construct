@@ -15,15 +15,15 @@ spring:
         webflux:
           routes:
             - id: microUsuarios
-              uri: http://localhost:5000
+              uri: ${USUARIOS_URL}
               predicates:
                 - Path=/api/v1/usuarios/**
             - id: microAsesores
-              uri: http://localhost:5001
+              uri: ${ASESORES_URL}
               predicates:
                 - Path=/api/v1/asesores/**
             - id: microMonolito
-              uri: http://localhost:5002
+              uri: ${MONOLITO_URL}
               predicates:
                 - Path=/api/v1/models/**,/api/v1/proyectos/**,/api/v1/cotizaciones/**,/api/v1/materials/**,/api/v1/reportes/**
 

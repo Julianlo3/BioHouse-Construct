@@ -1,0 +1,300 @@
+<div class="profile-container animate-fade">
+
+  <!-- ENCABEZADO -->
+  <div class="profile-header">
+    <div>
+      <h1 class="profile-title">Mi Perfil</h1>
+      <p class="profile-subtitle">Gestiona tu información personal</p>
+    </div>
+  </div>
+
+  <div class="profile-grid">
+
+    <!-- COLUMNA IZQUIERDA — Avatar + resumen -->
+    <div class="profile-sidebar">
+
+      <div class="avatar-card">
+        <div class="avatar-circle">
+          {{ getInitials() }}
+        </div>
+        <h2 class="avatar-name">{{ user?.nombre }} {{ user?.apellido }}</h2>
+        <p class="avatar-email">{{ user?.email }}</p>
+        <span class="avatar-badge">Cliente</span>
+      </div>
+
+      <!-- STATS -->
+      <div class="stats-card">
+        <h3 class="stats-title">Actividad</h3>
+
+        <div class="stat-item">
+          <span class="stat-icon">📁</span>
+          <div>
+            <p class="stat-label">Proyectos creados</p>
+            <p class="stat-value">{{ proyectosCount  }}</p>
+          </div>
+        </div>
+
+        <div class="stat-item">
+          <span class="stat-icon">📅</span>
+          <div>
+            <p class="stat-label">Fecha de registro</p>
+            <p class="stat-value">{{ user?.fechaRegistro | date:'dd/MM/yyyy HH:mm' }}</p>
+          </div>
+        </div>
+
+        <div class="stat-item">
+          <span class="stat-icon">🕐</span>
+          <div>
+            <p class="stat-label">Última sesión</p>
+            <p class="stat-value">{{ user?.ultimaSesion | date:'dd/MM/yyyy HH:mm' }}</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- COLUMNA DERECHA — Formulario -->
+    <div class="profile-main">
+
+      <!-- INFORMACIÓN PERSONAL -->
+      <div class="form-card">
+
+        <div class="form-card-header">
+          <div>
+            <h3 class="form-card-title">Información personal</h3>
+            <p class="form-card-subtitle">
+              {{ editMode ? 'Edita tus datos y guarda los cambios' : 'Revisa tu información personal' }}
+            </p>
+          </div>
+          <button class="btn-edit" *ngIf="!editMode" (click)="enableEdit()">
+            ✏️ Editar
+          </button>
+        </div>
+
+        <div class="form-grid">
+
+          <!-- NOMBRE -->
+          <div class="form-group">
+            <label class="form-label">Nombre</label>
+            <input
+              class="form-input"
+              [class.editable]="editMode"
+              [class.input-error]="errors['nombre']"
+              [readonly]="!editMode"
+              [(ngModel)]="editData.nombre"
+              maxlength="30"
+              placeholder="Tu nombre"
+            />
+            <span class="error-msg" *ngIf="errors['nombre']">
+              {{ errors['nombre'] }}
+            </span>
+          </div>
+
+          <!-- APELLIDO -->
+          <div class="form-group">
+            <label class="form-label">Apellido</label>
+            <input
+              class="form-input"
+              [class.editable]="editMode"
+              [class.input-error]="errors['apellido']"
+              [readonly]="!editMode"
+              [(ngModel)]="editData.apellido"
+              maxlength="30"
+              placeholder="Tu apellido"
+            />
+            <span class="error-msg" *ngIf="errors['apellido']">
+              {{ errors['apellido'] }}
+            </span>
+          </div>
+
+          <!-- CORREO — siempre readonly, viene de Auth0 -->
+          <div class="form-group full-width">
+            <label class="form-label">
+              Correo electrónico
+              <span style="
+                font-size: 10px;
+                background: #f0fdf4;
+                color: #16a34a;
+                border: 1px solid #bbf7d0;
+                border-radius: 20px;
+                padding: 2px 8px;
+                margin-left: 6px;
+                font-weight: 600;
+                text-transform: none;
+                letter-spacing: 0;
+              ">🔒</span>
+            </label>
+            <input
+              class="form-input"
+              [value]="user?.email"
+              readonly
+              placeholder="tu@correo.com"
+              type="email"
+            />
+          </div>
+
+          <!-- TELÉFONO -->
+          <div class="form-group full-width">
+            <label class="form-label">Teléfono</label>
+            <input
+              class="form-input"
+              [class.editable]="editMode"
+              [class.input-error]="errors['telefono']"
+              [readonly]="!editMode"
+              [(ngModel)]="editData.telefono"
+              maxlength="15"
+              placeholder="+57 300 000 0000"
+              type="tel"
+            />
+            <span class="error-msg" *ngIf="errors['telefono']">
+              {{ errors['telefono'] }}
+            </span>
+          </div>
+
+          <!-- DEPARTAMENTO + MUNICIPIO -->
+          <div class="form-grid full-width">
+
+            <!-- DEPARTAMENTO MODO LECTURA -->
+            <div class="form-group" *ngIf="!editMode">
+              <label class="form-label">Departamento</label>
+              <input
+                class="form-input"
+                [value]="editData.departamento || 'Sin departamento'"
+                readonly
+              />
+            </div>
+
+            <!-- DEPARTAMENTO MODO EDICIÓN -->
+            <div class="form-group" *ngIf="editMode">
+              <label class="form-label">Departamento</label>
+              <select
+                class="form-input editable"
+                [class.input-error]="errors['departamento']"
+                [(ngModel)]="editData.departamento"
+                (change)="onDepartamentoChange($event)"
+              >
+                <option value="">Seleccione departamento</option>
+                <option *ngFor="let d of departamentos" [value]="d.name">
+                  {{ d.name }}
+                </option>
+              </select>
+              <span class="error-msg" *ngIf="errors['departamento']">
+                {{ errors['departamento'] }}
+              </span>
+            </div>
+
+            <!-- MUNICIPIO MODO LECTURA -->
+            <div class="form-group" *ngIf="!editMode">
+              <label class="form-label">Municipio</label>
+              <input
+                class="form-input"
+                [value]="editData.municipio || 'Sin municipio'"
+                readonly
+              />
+            </div>
+
+            <!-- MUNICIPIO MODO EDICIÓN -->
+            <div class="form-group" *ngIf="editMode">
+              <label class="form-label">Municipio</label>
+              <select
+                class="form-input editable"
+                [class.input-error]="errors['municipio']"
+                [(ngModel)]="editData.municipio"
+              >
+                <option value="">Seleccione municipio</option>
+                <option *ngFor="let m of municipiosDisponibles" [value]="m.name">
+                  {{ m.name }}
+                </option>
+              </select>
+              <span class="error-msg" *ngIf="errors['municipio']">
+                {{ errors['municipio'] }}
+              </span>
+            </div>
+
+          </div>
+          <!-- FIN DEPARTAMENTO + MUNICIPIO -->
+
+        </div>
+        <!-- FIN form-grid principal -->
+
+        <!-- BOTONES EDICIÓN -->
+        <div class="form-actions" *ngIf="editMode">
+          <button class="btn-cancel-edit" (click)="cancelEdit()">Cancelar</button>
+          <button class="btn-save" (click)="saveChanges()">Guardar cambios</button>
+        </div>
+
+      </div>
+      <!-- FIN form-card información personal -->
+
+      <!-- SEGURIDAD — Recuperación de contraseña -->
+      <div class="form-card">
+
+        <div class="form-card-header">
+          <div>
+            <h3 class="form-card-title">Seguridad</h3>
+            <p class="form-card-subtitle">Cambia tu contraseña cuando quieras</p>
+          </div>
+          <button
+            class="btn-edit"
+            *ngIf="!passwordEmailSent"
+            (click)="sendPasswordReset()">
+            🔒 Cambiar
+          </button>
+        </div>
+
+        <!-- Mensaje de confirmación después de enviar -->
+        <div *ngIf="passwordEmailSent" style="
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: #f0fdf4;
+            border: 1.5px solid #bbf7d0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 12px;
+          ">
+          <span style="font-size: 20px;">✅</span>
+          <div>
+            <p style="font-size: 14px; font-weight: 700; color: #15803d; margin: 0 0 4px;">
+              Correo enviado
+            </p>
+            <p style="font-size: 13px; color: #166534; margin: 0; line-height: 1.5;">
+              Te enviamos un enlace a <strong>{{ user?.email }}</strong> para cambiar tu contraseña.
+              Revisa tu bandeja de entrada.
+            </p>
+            <button
+              (click)="passwordEmailSent = false"
+              style="
+                margin-top: 8px;
+                background: none;
+                border: none;
+                color: #16a34a;
+                font-size: 12px;
+                font-weight: 600;
+                cursor: pointer;
+                padding: 0;
+                text-decoration: underline;
+              ">
+              Reenviar correo
+            </button>
+          </div>
+        </div>
+
+        <!-- Hint cuando no se ha enviado nada -->
+        <p class="password-hint" *ngIf="!passwordEmailSent">
+          🔐 Tu contraseña está protegida. Al hacer clic en "Cambiar" recibirás
+          un correo con un enlace seguro para actualizarla.
+        </p>
+
+      </div>
+      <!-- FIN form-card seguridad -->
+
+    </div>
+    <!-- FIN profile-main -->
+
+  </div>
+  <!-- FIN profile-grid -->
+
+</div>
+<!-- FIN profile-container -->

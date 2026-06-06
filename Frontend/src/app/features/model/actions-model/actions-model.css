@@ -1,0 +1,792 @@
+:root {
+  --nat-1: #38752E;
+  /* Verde muy oscuro */
+  --nat-2: #B6F7AA;
+  /* Verde claro */
+  --nat-3: #76F55F;
+  /* Verde brillante */
+  --nat-4: #567551;
+  /* Verde mate */
+  --nat-5: #5DC24C;
+  /* Verde medio */
+  --white: #ffffff;
+  --black: #000000;
+}
+
+/* Contenedor General */
+#actionButons {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* Barra de Navegación Central */
+.center-nav {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  background-color: var(--nat-1);
+  padding: 10px 25px;
+  border-radius: 12px;
+  border: 1px solid var(--nat-4);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.button-group {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Botones Principales con Gradiente */
+.action-button.main-dark {
+  width: 50px;
+  height: 50px;
+  /* Gradiente solicitado */
+  background: linear-gradient(135deg, #34a853 0%, #2d9547 40%, #b4d435 100%);
+  border: 2px solid var(--nat-1);
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.action-button.main-dark:hover {
+  filter: brightness(1.1);
+  border-color: var(--white);
+}
+
+/* Estado activo en Blanco */
+.action-button.main-dark.active {
+  background: var(--white);
+  border-color: var(--nat-2);
+  box-shadow: 0 0 15px var(--nat-3);
+}
+
+/* Invertir color de icono si el fondo es blanco (opcional) */
+.action-button.main-dark.active img {
+  filter: invert(1) brightness(0.5);
+}
+
+.action-button img {
+  width: 26px;
+}
+
+/* Panel Lateral Agrupado */
+.side-panel {
+  position: absolute;
+  top: 90px;
+  left: 20px;
+  pointer-events: auto;
+  background-color: rgba(0, 0, 0, 0.85);
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid var(--nat-1);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 220px;
+}
+
+#opacityControl {
+  color: var(--nat-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+#opacityControl input {
+  cursor: pointer;
+  accent-color: var(--nat-3);
+}
+
+.guias-btn {
+  width: 100%;
+  background-color: var(--nat-1);
+  color: var(--white);
+  border: 1px solid var(--nat-5);
+  padding: 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.guias-btn.active {
+  background-color: var(--nat-3);
+  color: var(--black);
+}
+
+#metricas {
+  color: var(--nat-2);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  border-top: 1px solid var(--nat-4);
+  padding-top: 10px;
+}
+
+/* ─── Selector de Pisos ──────────────────────────────────────── */
+
+#floorSelector {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panel-label {
+  color: var(--nat-2);
+  font-size: 0.85rem;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+.floor-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.floor-tab {
+  flex: 1 1 calc(33% - 5px);
+  min-width: 48px;
+  padding: 6px 4px;
+  background-color: var(--nat-4);
+  color: var(--white);
+  border: 1px solid var(--nat-1);
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: bold;
+  text-align: center;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.floor-tab:hover {
+  background-color: var(--nat-5);
+  border-color: var(--nat-2);
+}
+
+.floor-tab.active {
+  background: linear-gradient(135deg, #34a853 0%, #b4d435 100%);
+  color: var(--black);
+  border-color: var(--nat-2);
+  box-shadow: 0 0 8px rgba(182, 247, 170, 0.5);
+}
+
+.add-floor-btn {
+  width: 100%;
+  padding: 8px;
+  background: linear-gradient(135deg, #2563eb 0%, #60a5fa 100%);
+  color: var(--white);
+  border: 1px solid #3b82f6;
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 0.8rem;
+  letter-spacing: 0.3px;
+  transition: all 0.2s ease;
+}
+
+.add-floor-btn:hover:not(:disabled) {
+  filter: brightness(1.15);
+  box-shadow: 0 0 10px rgba(96, 165, 250, 0.5);
+}
+
+.add-floor-btn:disabled {
+  background: #444;
+  border-color: #555;
+  color: #888;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Submenús alineados con Tipografía Negra */
+.has-submenu {
+  position: relative;
+}
+
+.decoration-submenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 10px;
+  background-color: var(--white);
+  /* Fondo claro para que resalte el texto negro */
+  border: 2px solid var(--nat-1);
+  padding: 6px;
+  border-radius: 6px;
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 120px;
+  z-index: 1001;
+}
+
+.decoration-submenu.open {
+  display: flex;
+}
+
+/* 1. Botones de decoración con fondo negro */
+.decoration-button {
+  background-color: #ffffff !important; 
+  color: #000000 !important; 
+  border: 1px solid var(--nat-1);
+  padding: 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-align: left;
+  transition: all 0.2s;
+}
+
+#delete-decoration{
+  background-color: #ff0000 !important;
+}
+
+.decoration-button:hover {
+  background-color: var(--nat-1);
+  color: var(--white);
+}
+
+/* 2. Color diferente para guías activas (Naranja brillante para resaltar) */
+.guias-btn.active {
+  background-color: #ff9800; 
+  color: var(--white);
+  border-color: #f57c00;
+  box-shadow: 0 0 10px rgba(255, 152, 0, 0.4);
+}
+
+/* 3. Estilos para el Modal de Confirmación */
+.confirm-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  pointer-events: auto;
+}
+
+.confirm-modal {
+  background: var(--nat-1);
+  padding: 30px;
+  border-radius: 15px;
+  border: 2px solid var(--nat-2);
+  text-align: center;
+  max-width: 400px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.confirm-modal h3 {
+  color: var(--white);
+  margin-bottom: 25px;
+  font-size: 1.1rem;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.btn-confirm, .btn-cancel {
+  padding: 10px 25px;
+  border-radius: 8px;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.btn-confirm {
+  background-color: var(--nat-3);
+  color: var(--black);
+}
+
+.btn-cancel {
+  background-color: #ff5252;
+  color: var(--white);
+}
+
+.btn-confirm:hover, .btn-cancel:hover {
+  transform: scale(1.05);
+}
+
+/* Estilos específicos para el modal de modelo no guardado */
+.unsaved-modal {
+  background: linear-gradient(135deg, var(--nat-1) 0%, #2d5a24 100%);
+  max-width: 450px;
+  padding: 40px;
+  border: 2px solid var(--nat-5);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6),
+              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.unsaved-modal .modal-header {
+  margin-bottom: 20px;
+}
+
+.unsaved-modal h3 {
+  color: #FFD700;
+  font-size: 1.3rem;
+  margin: 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.unsaved-modal .modal-desc {
+  color: var(--nat-2);
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.unsaved-modal .modal-desc strong {
+  color: var(--nat-3);
+  font-weight: 600;
+}
+
+.unsaved-modal .modal-info-box {
+  background: rgba(91, 194, 76, 0.15);
+  border-left: 4px solid var(--nat-5);
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+.unsaved-modal .modal-info-box p {
+  color: var(--nat-2);
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.unsaved-modal .modal-info-box strong {
+  color: var(--nat-3);
+}
+
+.unsaved-modal .btn-confirm {
+  background: linear-gradient(135deg, var(--nat-5) 0%, #4caf50 100%);
+  min-width: 150px;
+  font-size: 1rem;
+  padding: 12px 30px;
+}
+
+.unsaved-modal .btn-confirm:hover {
+  background: linear-gradient(135deg, #66bb6a 0%, #5cb85c 100%);
+}
+
+/* ─── Estilos para Modal de Actualización de Cotización ─────────────────── */
+.update-price-modal {
+  background: linear-gradient(135deg, #2d5a24 0%, var(--nat-1) 100%);
+  max-width: 450px;
+  padding: 40px;
+  border: 2px solid #5DC24C;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6),
+              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.update-price-modal .modal-header {
+  margin-bottom: 20px;
+}
+
+.update-price-modal h3 {
+  color: #66bb6a;
+  font-size: 1.3rem;
+  margin: 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.update-price-modal .modal-desc {
+  color: var(--nat-2);
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.update-price-modal .modal-desc strong {
+  color: var(--nat-3);
+  font-weight: 600;
+}
+
+.update-price-modal .modal-info-box {
+  background: rgba(91, 194, 76, 0.2);
+  border-left: 4px solid #66bb6a;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+.update-price-modal .modal-info-box.info-update {
+  background: rgba(102, 187, 106, 0.15);
+  border-left-color: var(--nat-5);
+}
+
+.update-price-modal .modal-info-box p {
+  color: var(--nat-2);
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.update-price-modal .modal-info-box strong {
+  color: #66bb6a;
+}
+
+.update-price-modal .modal-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.update-price-modal .btn-confirm,
+.update-price-modal .btn-cancel {
+  padding: 12px 30px;
+  border-radius: 8px;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 150px;
+  font-size: 0.95rem;
+}
+
+.update-price-modal .btn-confirm {
+  background: linear-gradient(135deg, #66bb6a 0%, var(--nat-5) 100%);
+  color: var(--black);
+}
+
+.update-price-modal .btn-confirm:hover:not(:disabled) {
+  background: linear-gradient(135deg, #81c784 0%, #5DC24C 100%);
+  transform: scale(1.05);
+}
+
+.update-price-modal .btn-confirm:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.update-price-modal .btn-cancel {
+  background-color: #ff6b6b;
+  color: var(--white);
+}
+
+.update-price-modal .btn-cancel:hover:not(:disabled) {
+  background-color: #ff5252;
+  transform: scale(1.05);
+}
+
+.update-price-modal .btn-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Tutoriales y Cámara */
+#tutorials {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1000;
+  pointer-events: none;
+  /* Evita bloquear interacciones si no hay mensaje */
+}
+
+#messageBox {
+  /* Fondo negro sólido con ligera transparencia para profundidad */
+  background-color: rgba(0, 0, 0, 0.9);
+
+  /* Texto en verde claro de la paleta para coherencia visual */
+  color: var(--nat-2);
+
+  padding: 15px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--nat-1);
+  /* Borde verde oscuro para definir el área */
+
+  max-width: 300px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.4;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+
+  /* Animación de visibilidad */
+  display: none;
+  pointer-events: auto;
+}
+
+#messageBox.show {
+  display: block;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#camare {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 1000;
+}
+
+.camera-info-panel {
+  /* Fondo blanco sólido garantizado */
+  background-color: #ffffff !important; 
+  color: #000000;
+  
+  padding: 12px 18px;
+  border-radius: 10px;
+  border: 2px solid var(--nat-1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  max-width: 380px;
+  pointer-events: auto;
+  z-index: 1001;
+}
+
+.info-icon {
+  width: 32px;
+  height: 32px;
+  /* Si el icono original es blanco, esto lo volverá negro */
+  filter: brightness(0); 
+}
+
+.camera-info-panel p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  font-family: sans-serif;
+}
+
+.camera-info-panel strong {
+  color: var(--nat-1);
+  font-weight: 700;
+}
+
+.calculate-area-btn {
+  width: 100%;
+  padding: 8px;
+  margin-top: 8px;
+  background: linear-gradient(135deg, #34a853 0%, #b4d435 100%);
+  color: var(--black);
+  border: 1px solid var(--nat-2);
+  border-radius: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 0.85rem;
+  letter-spacing: 0.3px;
+  transition: all 0.2s;
+  box-shadow: 0 0 8px rgba(182, 247, 170, 0.2);
+}
+
+.calculate-area-btn:hover {
+  background: var(--nat-5);
+  color: var(--white);
+  border-color: var(--white);
+  box-shadow: 0 0 12px rgba(182, 247, 170, 0.4);
+}
+
+.modal-content {
+  flex: 1;
+  overflow-y: auto;
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-content label {
+  color: var(--nat-2);
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-align: left;
+}
+
+.modal-input,
+.modal-textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid var(--nat-4);
+  background: var(--white);
+  color: var(--black);
+  font-size: 0.9rem;
+  box-sizing: border-box;
+}
+
+.modal-textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.action-button.main-dark.disabled-step {
+  opacity: 0.45;
+  filter: grayscale(0.65);
+  cursor: not-allowed !important;
+}
+
+/* ─── Modal de Reporte Premium ──────────────────────────────────────── */
+.report-modal {
+  background: linear-gradient(135deg, rgba(52, 168, 83, 0.95) 0%, rgba(180, 212, 53, 0.95) 100%) !important;
+  backdrop-filter: blur(15px);
+  padding: 30px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  text-align: left;
+  width: 90%;
+  max-width: 480px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+  color: #111111 !important;
+  animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+@keyframes slideUpFade {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.report-modal h3 {
+  color: #0b2e13 !important; /* Very dark green for contrast */
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 1.4rem;
+  text-align: center;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  padding-bottom: 15px;
+  text-transform: uppercase;
+}
+
+.report-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.report-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  padding: 15px;
+  transition: all 0.2s ease;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+}
+
+.report-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.report-card h4 {
+  color: #0b2e13 !important;
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px dashed rgba(0,0,0,0.15);
+  padding-bottom: 8px;
+}
+
+.report-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.report-item span:first-child {
+  color: #1a4015 !important;
+  font-weight: 500;
+}
+
+.report-item span:last-child {
+  font-weight: 700;
+  color: #0b2e13 !important;
+}
+
+.report-total-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 20px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+.report-total-card p {
+  color: #1a4015 !important;
+  margin: 0 0 5px 0;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.report-total-card h2 {
+  color: #0b2e13 !important;
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.report-modal .modal-actions {
+  margin-top: 10px;
+}
+
+.report-modal .btn-confirm {
+  width: 100%;
+  padding: 12px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  background: #ffffff !important;
+  color: #0b2e13 !important;
+  border-radius: 8px;
+  border: 1px solid rgba(0,0,0,0.1);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.report-modal .btn-confirm:hover {
+  background: #e2e8f0 !important;
+  transform: translateY(-2px);
+}
+

@@ -1,0 +1,78 @@
+<div class="clientes-container animate-fade">
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Mis Clientes Asignados</h1>
+      <p class="page-subtitle">Directorio de contactos de los clientes asociados a tus proyectos</p>
+    </div>
+    <div class="header-stat">
+      <span class="header-stat-value">{{ clientes.length }}</span>
+      <span class="header-stat-label">clientes totales</span>
+    </div>
+  </div>
+
+  <div class="filters">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Buscar por nombre o correo..."
+        [(ngModel)]="searchTerm" class="search-input"/>
+    </div>
+  </div>
+
+  <div class="table-card">
+
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Correo</th>
+            <th>Teléfono</th>
+            <th>Proyectos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="isLoading">
+            <td colspan="4" class="py-12 text-center" style="text-align: center; padding: 2rem;">
+              <p style="color: #6b7280;">Cargando clientes...</p>
+            </td>
+          </tr>
+
+          <!-- ESTADO VACÍO -->
+          <tr *ngIf="!isLoading && filteredClientes.length === 0">
+            <td colspan="4" class="py-12 text-center" style="text-align: center; padding: 3rem;">
+              <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">📭</div>
+              <h3 style="font-size: 1.125rem; font-weight: bold; color: #1f2937;">No tienes clientes asignados</h3>
+              <p style="color: #6b7280; font-size: 0.875rem; margin-top: 0.25rem;">Contacta al administrador para que te asigne nuevos proyectos.</p>
+            </td>
+          </tr>
+
+          <tr *ngFor="let cliente of filteredClientes">
+            <td>
+              <div class="client-info">
+                <div class="client-avatar">
+                  {{ getInitials(cliente.nombre, cliente.apellido) }}
+                </div>
+                <div>
+                  <p class="client-name">{{ cliente.nombre }} {{ cliente.apellido }}</p>
+                </div>
+              </div>
+            </td>
+            <td><span class="cell-text">{{ cliente.correo }}</span></td>
+            <td><span class="cell-text">{{ cliente.telefono }}</span></td>
+            <td>
+              <span class="cell-text font-bold" style="color: #0ea5e9;">
+                {{ cliente.proyectosAsociados }} proyecto{{ cliente.proyectosAsociados !== 1 ? 's' : '' }}
+              </span>
+              <p class="cell-text" style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">
+                {{ cliente.nombresProyectos.join(', ') }}
+              </p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>

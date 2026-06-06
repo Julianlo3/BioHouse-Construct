@@ -1,0 +1,37 @@
+server:
+  port: 8081
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://dev-vq65v0hxzkvb44f0.us.auth0.com/
+          jwk-set-uri: https://dev-vq65v0hxzkvb44f0.us.auth0.com/.well-known/jwks.json
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: microUsuarios
+              uri: http://localhost:5000
+              predicates:
+                - Path=/api/v1/usuarios/**
+            - id: microAsesores
+              uri: http://localhost:5001
+              predicates:
+                - Path=/api/v1/asesores/**
+            - id: microMonolito
+              uri: http://localhost:5002
+              predicates:
+                - Path=/api/v1/models/**,/api/v1/proyectos/**,/api/v1/cotizaciones/**,/api/v1/materials/**,/api/v1/reportes/**
+
+auth0:
+  audience: https://BioHouse.com
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.security: DEBUG
+    reactor.netty: DEBUG

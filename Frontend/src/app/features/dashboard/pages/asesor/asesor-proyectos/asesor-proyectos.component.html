@@ -1,0 +1,160 @@
+<div class="proyectos-container animate-fade">
+
+  <div
+    *ngIf="showFeedback"
+    class="feedback-banner"
+    [class.feedback-success]="feedbackType === 'success'"
+    [class.feedback-error]="feedbackType === 'error'"
+  >
+    <span>{{ feedbackMessage }}</span>
+    <button type="button" class="feedback-close" (click)="cerrarMensaje()">×</button>
+  </div>
+
+  <!-- ENCABEZADO -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Mis Proyectos Asignados</h1>
+      <p class="page-subtitle">Gestiona y revisa los proyectos que tienes a cargo</p>
+    </div>
+    <div class="header-stat">
+      <span class="header-stat-value">{{ proyectos.length }}</span>
+      <span class="header-stat-label">proyectos activos</span>
+    </div>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filters">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        placeholder="Buscar por nombre de proyecto..."
+        [(ngModel)]="searchTerm"
+        class="search-input"
+      />
+    </div>
+    <div class="search-box select-box">
+      <span class="search-icon">🔽</span>
+      <select [(ngModel)]="selectedEstado" class="search-input">
+        <option value="">Todos los estados</option>
+        <option value="Borrador">Borrador</option>
+        <option value="Pendiente">Pendiente</option>
+        <option value="En proceso">En proceso</option>
+        <option value="Completado">Completado</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="table-card" *ngIf="loading">
+    <div class="empty-state">
+      <div class="loading-spinner"></div>
+      <p class="empty-text">Cargando proyectos...</p>
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <div class="table-card" *ngIf="!loading">
+
+    <!-- SIN RESULTADOS -->
+    <div class="empty-state" *ngIf="filteredProyectos.length === 0">
+      <p class="empty-icon">🏗️</p>
+      <p class="empty-text">No tienes proyectos asignados con ese criterio.</p>
+    </div>
+
+    <div class="table-wrapper" *ngIf="filteredProyectos.length > 0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Proyecto</th>
+            <th>Cliente</th>
+            <th>Ubicación</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of filteredProyectos">
+            <!-- ID -->
+            <td>
+              <span class="cell-text font-bold">#{{ p.id }}</span>
+            </td>
+
+            <!-- Proyecto -->
+            <td>
+              <span class="cell-text">{{ p.nombre }}</span>
+            </td>
+
+            <!-- Cliente -->
+            <td>
+              <div class="client-info">
+                <div>
+                  <p class="client-name">{{ getNombreCliente(p) }}</p>
+                  <p class="client-email" *ngIf="p.clienteEmail">{{ p.clienteEmail }}</p>
+                </div>
+              </div>
+            </td>
+
+            <!-- Ubicación -->
+            <td>
+              <span class="cell-text">{{ p.city || '—' }}, {{ p.department || '—' }}</span>
+            </td>
+
+            <!-- Estado -->
+            <td>
+              <span class="badge" [ngClass]="getEstadoBadge(p.estado)">
+                {{ p.estado }}
+              </span>
+            </td>
+
+            <!-- Acciones -->
+            <td>
+              <div class="actions">
+                <button class="btn-action btn-edit"
+                        (click)="openEstadoModal(p)"
+                        title="Cambiar estado">
+                  ✏️
+                </button>
+                <button class="btn-action btn-asesor"
+                        title="Ver cotización del cliente"
+                        routerLink="/asesor/cotizaciones"
+                        [queryParams]="{ proyectoId: p.id }">
+                  👁️
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL CAMBIAR ESTADO -->
+  <div class="modal-overlay" *ngIf="showEstadoModal">
+    <div class="modal-backdrop" (click)="closeEstadoModal()"></div>
+    <div class="modal-card animate-fade">
+      <div class="modal-header-green">
+        <h2 class="modal-title">Cambiar estado del proyecto</h2>
+      </div>
+      <div class="modal-body" *ngIf="proyectoToEdit">
+        <p class="estado-subtitle">
+          Proyecto: <strong>{{ proyectoToEdit.nombre }}</strong>
+        </p>
+        <div class="form-group">
+          <label class="form-label">Nuevo estado</label>
+          <select [(ngModel)]="newEstado" class="form-select">
+            <option *ngFor="let e of estadosProyecto" [ngValue]="e">{{ e }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel-modal" (click)="closeEstadoModal()" [disabled]="guardandoEstado">Cancelar</button>
+        <button class="btn-save-modal" (click)="saveEstado()" [disabled]="guardandoEstado">
+          {{ guardandoEstado ? 'Guardando...' : 'Guardar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

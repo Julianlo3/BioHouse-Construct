@@ -1,0 +1,123 @@
+<div class="projects-container animate-fade">
+
+  <!-- ENCABEZADO -->
+  <div class="projects-header">
+    <div>
+      <h1 class="projects-title">Mis Proyectos</h1>
+      <p class="projects-subtitle">Tienes {{ projects.length }} proyectos en total</p>
+    </div>
+    <button class="btn-new" (click)="goToNewProject()">+ Nuevo proyecto</button>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filters">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input
+        type="text"
+        placeholder="Buscar proyectos..."
+        [(ngModel)]="searchTerm"
+        class="search-input"
+      />
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="isLoading" class="loading-state">
+    <p>Cargando proyectos...</p>
+  </div>
+
+  <!-- GRID DE PROYECTOS -->
+  <div class="projects-grid" *ngIf="!isLoading">
+    <div class="project-card animate-fade"
+         *ngFor="let project of filteredProjects">
+
+      <!-- CARD HEADER -->
+      <div class="card-header">
+        <h3 class="project-name">{{ project.title }}</h3>
+        <span class="badge badge-completado">Guardado</span>
+      </div>
+
+      <!-- DATOS -->
+      <div class="project-data">
+        <div class="data-item">
+          <span class="data-icon">📝</span>
+          <span class="data-label">ID</span>
+          <span class="data-value">#{{ project.id }}</span>
+        </div>
+        <div class="data-item" *ngIf="project.city || project.department">
+          <span class="data-icon">📍</span>
+          <span class="data-label">Ubicación</span>
+          <span class="data-value">{{ project.city }}, {{ project.department }}</span>
+        </div>
+      </div>
+
+      <!-- ACCIONES -->
+      <div class="project-actions">
+        <button class="btn-primary" (click)="openModel(project.id)">Ver diseño 3D</button>
+        <button class="btn-secondary" (click)="exportToPDF(project)">Exportar cotización</button>
+        <button class="btn-delete" (click)="confirmDelete(project)">🗑️</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div *ngIf="!isLoading && filteredProjects.length === 0" class="empty-state">
+    <p>No tienes proyectos aún. ¡Crea uno nuevo!</p>
+  </div>
+
+</div>
+
+<!-- MODAL EDITAR -->
+<div class="modal-overlay" *ngIf="showEditModal">
+  <div class="modal-card">
+    <div class="modal-header edit-header">
+      <h3 class="modal-title">Editar proyecto</h3>
+    </div>
+    <div class="modal-text">
+      <div class="form-group-modal">
+        <label>Título</label>
+        <input type="text" [(ngModel)]="editTitle" placeholder="Nombre del proyecto" class="modal-input" />
+      </div>
+      <div class="form-group-modal">
+        <label>Descripción</label>
+        <textarea [(ngModel)]="editDescription" placeholder="Describe tu proyecto" class="modal-input" rows="3"></textarea>
+      </div>
+      <div class="form-group-modal">
+        <label>Departamento</label>
+        <select [(ngModel)]="editDepartment" (change)="onEditDepartmentChange()">
+          <option value="" disabled selected>Selecciona un departamento</option>
+          <option *ngFor="let dep of departments" [value]="dep">{{ dep }}</option>
+        </select>
+      </div>
+      <div class="form-group-modal">
+        <label>Ciudad o Municipio</label>
+        <select [(ngModel)]="editCity" [disabled]="!editDepartment">
+          <option value="" disabled selected>Selecciona una ciudad</option>
+          <option *ngFor="let city of editCities" [value]="city">{{ city }}</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" (click)="cancelEdit()">Cancelar</button>
+      <button class="btn-confirm" (click)="confirmEdit()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ELIMINAR -->
+<div class="modal-overlay" *ngIf="showDeleteModal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 class="modal-title">Eliminar proyecto</h3>
+    </div>
+    <div class="modal-text">
+      <p>¿Estás seguro de que quieres eliminar el proyecto "<strong>{{ projectToDelete?.title }}</strong>"?</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" (click)="cancelDelete()">Cancelar</button>
+      <button class="btn-confirm" (click)="deleteProject()">Eliminar</button>
+    </div>
+  </div>
+</div>

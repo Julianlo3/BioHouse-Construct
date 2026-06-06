@@ -6,8 +6,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: https://dev-vq65v0hxzkvb44f0.us.auth0.com/
-          jwk-set-uri: https://dev-vq65v0hxzkvb44f0.us.auth0.com/.well-known/jwks.json
+          issuer-uri: ${AUTH0_ISSUER_URI}
+          jwk-set-uri: ${AUTH0_JWKS_URI}
 
   cloud:
     gateway:
@@ -28,7 +28,7 @@ spring:
                 - Path=/api/v1/models/**,/api/v1/proyectos/**,/api/v1/cotizaciones/**,/api/v1/materials/**,/api/v1/reportes/**
 
 auth0:
-  audience: https://BioHouse.com
+  audience: ${AUTH0_AUDIENCE}
 
 logging:
   level:

@@ -152,4 +152,14 @@ public class UserRestController {
         UserResponseDTO response = userService.actualizarPerfil(dto, auth0Id);
         return ResponseEntity.ok(response);
     }
+
+    @PutMapping("/internal/asesor")
+    public ResponseEntity<UserResponseDTO> actualizarAsesorInterno(
+            @RequestBody ActualizarAsesorPerfilDTO dto) {
+
+        UserResponseDTO response =
+                userService.actualizarAsesorInterno(dto);
+
+        return ResponseEntity.ok(response);
+    }
 }

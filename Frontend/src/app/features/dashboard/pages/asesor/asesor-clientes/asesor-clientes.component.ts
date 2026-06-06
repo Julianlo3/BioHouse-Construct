@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { AsesorService } from '../../../../../core/services/asesor.service';
 import { Proyecto } from '../../../../../core/models/proyecto.model';
@@ -39,15 +41,11 @@ export class AsesorClientesComponent implements OnInit {
       return;
     }
 
-    this.asesorService.getProyectosAsignadosConClientes(currentUser.id).subscribe({
-      next: (proyectos) => {
-        this.clientes = this.buildClientesFromProyectos(proyectos || []);
-        this.isLoading = false;
-      },
-      error: (err) => {
-        console.error('Error cargando clientes de proyectos:', err);
-        this.isLoading = false;
-      }
+    this.asesorService.getProyectosAsignadosConClientes(currentUser.id).pipe(
+      catchError(() => of([]))
+    ).subscribe(proyectos => {
+      this.clientes = this.buildClientesFromProyectos(proyectos);
+      this.isLoading = false;
     });
   }
 

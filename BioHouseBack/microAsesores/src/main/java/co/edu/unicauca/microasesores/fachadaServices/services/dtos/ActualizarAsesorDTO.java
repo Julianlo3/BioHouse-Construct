@@ -5,6 +5,8 @@ import lombok.Data;
 @Data
 public class ActualizarAsesorDTO {
 
+    private Long id;
+
     private String nombre;
 
     private String apellido;

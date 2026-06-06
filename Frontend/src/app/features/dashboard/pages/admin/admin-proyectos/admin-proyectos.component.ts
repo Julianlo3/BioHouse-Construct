@@ -1,17 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminService, AsignacionProyecto, AsignarProyectoRequest } from '../../../../../core/services/admin.service';
+import { forkJoin } from 'rxjs';
 import { Model3DResponseUnique } from '../../../../../features/model/DTO/dto';
-import { Usuario } from '../../../../../core/models/usuario.model';
-
-interface Asesor {
-  id: number;
-  nombre: string;
-  apellido: string;
-  email?: string;
-  telefono?: string;
-}
+import { ProyectoService } from '../../../../../core/services/proyecto.service';
+import { AsesorService } from '../../../../../core/services/asesor.service';
+import { AsignacionDTO, AsignarProyectoRequest } from '../../../../../core/models/asignacion.model';
+import { AsesorBasico } from '../../../../../core/models/asesor.model';
 
 @Component({
   selector: 'app-admin-proyectos',
@@ -23,95 +18,67 @@ interface Asesor {
 export class AdminProyectosComponent implements OnInit {
 
   searchTerm = '';
-  selectedEstado = '';
-  
-  proyectos: Model3DResponseUnique[] = [];
-  asesores: Asesor[] = [];
-  asignacionesPorProyecto: Map<number, number> = new Map();
-  clientesPorId: Map<number, Usuario> = new Map();
+  loading = true;
 
-  // MODAL ASIGNAR ASESOR
+  proyectos: Model3DResponseUnique[] = [];
+  asesores: AsesorBasico[] = [];
+  asignacionesPorProyecto: Map<number, number> = new Map();
+
   showAsesorModal = false;
   proyectoToAssignAsesor: Model3DResponseUnique | null = null;
   selectedAsesorId: number | null = null;
+  cargandoAsesores = false;
 
-  // MENSAJES DE FEEDBACK
   feedbackMessage = '';
   feedbackType: 'success' | 'error' = 'success';
   showFeedback = false;
   private feedbackTimeout?: ReturnType<typeof setTimeout>;
 
   constructor(
-    private adminService: AdminService
+    private proyectoService: ProyectoService,
+    private asesorService: AsesorService
   ) {}
 
   ngOnInit(): void {
-    // Cargar proyectos del monolito
-    this.adminService.getAllProyectos().subscribe({
-      next: (proyectos) => {
+    forkJoin({
+      proyectos: this.proyectoService.getAllProyectos(),
+      asignaciones: this.asesorService.getAsignacionesActivas(),
+      asesores: this.asesorService.getAsesores()
+    }).subscribe({
+      next: ({ proyectos, asignaciones, asesores }) => {
         this.proyectos = proyectos || [];
-      },
-      error: (err) => {
-        console.error('Error cargando proyectos:', err);
-      }
-    });
-
-    // Cargar asesores disponibles
-    this.adminService.getAsesores().subscribe({
-      next: (asesoresData) => {
-        this.asesores = asesoresData.map(a => ({
+        this.asesores = asesores.map(a => ({
           id: a.id,
           nombre: a.nombre,
           apellido: a.apellido,
-          email: a.email,
+          email: a.correo,
           telefono: a.telefono
         }));
+        this.asignacionesPorProyecto = new Map(
+          (asignaciones || []).map(a => [a.proyectoId, a.asesorId])
+        );
+        this.loading = false;
       },
-      error: (err) => console.error('Error cargando asesores:', err)
+      error: (err) => {
+        console.error('Error cargando datos:', err);
+        this.loading = false;
+      }
     });
-
-    this.adminService.getClientes().subscribe({
-      next: (clientes) => {
-        this.clientesPorId = new Map((clientes || []).map(c => [c.id, c]));
-      },
-      error: (err) => console.error('Error cargando clientes:', err)
-    });
-
-    this.cargarAsignaciones();
   }
 
   private buildAsignacionPayload(
     proyecto: Model3DResponseUnique,
     asesorId: number
   ): AsignarProyectoRequest {
-    const cliente = proyecto.ownerId ? this.clientesPorId.get(proyecto.ownerId) : undefined;
     return {
       asesorId,
       proyectoId: proyecto.id,
-      clienteId: proyecto.ownerId,
-      title: proyecto.title,
-      description: proyecto.description,
-      city: proyecto.city,
-      department: proyecto.department,
-      status: proyecto.state || 'Inicio',
-      clienteNombre: cliente?.nombre,
-      clienteApellido: cliente?.apellido,
-      clienteEmail: cliente?.email,
-      clienteTelefono: cliente?.telefono
+      clienteId: proyecto.ownerId
     };
   }
 
-  private cargarAsignaciones(): void {
-    this.adminService.getAsignacionesActivas().subscribe({
-      next: (asignaciones) => this.actualizarMapaAsignaciones(asignaciones),
-      error: (err) => console.error('Error cargando asignaciones:', err)
-    });
-  }
-
-  private actualizarMapaAsignaciones(asignaciones: AsignacionProyecto[]): void {
-    this.asignacionesPorProyecto = new Map(
-      asignaciones.map(a => [a.proyectoId, a.asesorId])
-    );
+  trackByProyectoId(_index: number, p: Model3DResponseUnique): number {
+    return p.id;
   }
 
   get filteredProyectos(): Model3DResponseUnique[] {
@@ -121,32 +88,33 @@ export class AdminProyectosComponent implements OnInit {
     });
   }
 
-  getEstadoBadge(estado?: string): string {
-    if (!estado) return 'badge-inactivo';
-    switch (estado) {
-      case 'Completado':
-        return 'badge-activo';
-      case 'En proceso':
-        return 'badge-warning';
-      case 'Pendiente':
-      case 'Borrador':
-      case 'Inicio':
-      default:
-        return 'badge-inactivo';
-    }
-  }
-
   getAsesorNombre(asesorId: number | null | undefined): string {
     if (!asesorId) return 'Sin asesor';
     const asesor = this.asesores.find(a => a.id === asesorId);
-    return asesor ? `${asesor.nombre} ${asesor.apellido}` : 'Sin asesor';
+    return asesor ? `${asesor.nombre} ${asesor.apellido}` : `Asesor #${asesorId}`;
   }
 
-  // ASIGNAR ASESOR MODAL
   openAsesorModal(proyecto: Model3DResponseUnique): void {
     this.proyectoToAssignAsesor = proyecto;
     this.selectedAsesorId = this.asignacionesPorProyecto.get(proyecto.id) ?? null;
     this.showAsesorModal = true;
+
+    if (this.asesores.length === 0) {
+      this.cargandoAsesores = true;
+      this.asesorService.getAsesores().subscribe({
+        next: (data) => {
+          this.asesores = data.map(a => ({
+            id: a.id,
+            nombre: a.nombre,
+            apellido: a.apellido,
+            email: a.correo,
+            telefono: a.telefono
+          }));
+          this.cargandoAsesores = false;
+        },
+        error: () => this.cargandoAsesores = false
+      });
+    }
   }
 
   closeAsesorModal(): void {
@@ -173,7 +141,7 @@ export class AdminProyectosComponent implements OnInit {
         this.closeAsesorModal();
         return;
       }
-      this.adminService.desasignarAsesorDeProyecto(proyecto.id).subscribe({
+      this.asesorService.desasignarAsesorDeProyecto(proyecto.id).subscribe({
         next: () => {
           this.asignacionesPorProyecto.delete(proyecto.id);
           this.mostrarMensaje('Asesor desasignado correctamente', 'success');
@@ -193,7 +161,7 @@ export class AdminProyectosComponent implements OnInit {
       return;
     }
 
-    this.adminService.asignarAsesorAProyecto(
+    this.asesorService.asignarAsesorAProyecto(
       this.buildAsignacionPayload(proyecto, this.selectedAsesorId)
     ).subscribe({
       next: (asignacion) => {

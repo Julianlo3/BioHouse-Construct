@@ -22,6 +22,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/usuarios/{id}").permitAll()
                         .requestMatchers("/api/v1/usuarios/registro-asesor").hasRole("ADMIN")
                         .requestMatchers("/api/v1/usuarios/clientes").hasAnyRole("ADMIN","ASESOR")
+                        .requestMatchers("/api/v1/usuarios/internal/asesor").permitAll()
                         .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> {}));

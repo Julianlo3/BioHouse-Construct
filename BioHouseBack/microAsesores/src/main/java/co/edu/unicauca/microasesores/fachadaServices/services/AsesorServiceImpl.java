@@ -6,6 +6,7 @@ import co.edu.unicauca.microasesores.fachadaServices.mappers.AsesorMapper;
 import co.edu.unicauca.microasesores.fachadaServices.services.dtos.ActualizarAsesorDTO;
 import co.edu.unicauca.microasesores.fachadaServices.services.dtos.AsesorResponseDTO;
 import co.edu.unicauca.microasesores.fachadaServices.services.dtos.RegistroAsesorDTO;
+import co.edu.unicauca.microasesores.infra.client.AsesorUsuarioClient;
 import co.edu.unicauca.microasesores.infra.exceptions.ConflictException;
 import co.edu.unicauca.microasesores.infra.exceptions.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -19,13 +20,16 @@ public class AsesorServiceImpl implements AsesorService {
 
     private final AsesorRepository asesorRepository;
     private final AsesorMapper asesorMapper;
+    private final AsesorUsuarioClient asesorUsuarioClient;
 
     public AsesorServiceImpl(
             AsesorRepository asesorRepository,
-            AsesorMapper asesorMapper
+            AsesorMapper asesorMapper,
+            AsesorUsuarioClient asesorUsuarioClient
     ) {
         this.asesorRepository = asesorRepository;
         this.asesorMapper = asesorMapper;
+        this.asesorUsuarioClient = asesorUsuarioClient;
     }
 
     @Override
@@ -138,6 +142,11 @@ public class AsesorServiceImpl implements AsesorService {
         }
 
         Asesor saved = asesorRepository.save(asesor);
+
+        dto.setId(id);
+
+        // Llamada al microservicio de usuarios
+        asesorUsuarioClient.actualizarAsesor(dto);
 
         return asesorMapper.toAsesorResponseDTO(saved);
     }

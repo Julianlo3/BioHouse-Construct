@@ -24,5 +24,6 @@ public class Asignacion {
 
     private LocalDateTime fechaAsignacion;
 
-    private String estado;
+    @Enumerated(EnumType.STRING)
+    private EstadoAsignacion estado;
 }

@@ -3,8 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ClienteService } from '../../../../../core/services/cliente.service';
 import { AuthService } from '../../../../../core/services/auth.service';
+import {ProyectoService} from "../../../../../core/services/proyecto.service";
 import { Usuario } from '../../../../../core/models/usuario.model';
 import { HttpClient } from '@angular/common/http';
+import { AdminService } from '../../../../../core/services/admin.service';
 
 @Component({
   selector: 'app-profile',
@@ -21,6 +23,7 @@ export class ProfileComponent implements OnInit {
 
   departamentos: any[] = [];
   municipiosDisponibles: any[] = [];
+  proyectosCount = 0;
 
   editData = {
     nombre:   '',
@@ -35,6 +38,8 @@ export class ProfileComponent implements OnInit {
   constructor(
     private clienteService: ClienteService,
     private authService: AuthService,
+    private proyectoService: ProyectoService,
+    private adminService: AdminService,
     private http: HttpClient,
   ) {}
 
@@ -51,14 +56,13 @@ export class ProfileComponent implements OnInit {
         this.user = cliente;
 
         this.editData = {
-          nombre:   cliente.nombre,
-          apellido: cliente.apellido,
-          telefono: cliente.telefono,
+          nombre:      cliente.nombre,
+          apellido:    cliente.apellido,
+          telefono:    cliente.telefono,
           departamento: cliente.departamento || '',
-          municipio: cliente.municipio || ''
+          municipio:   cliente.municipio || ''
         };
 
-        // cargar municipios iniciales si ya tiene departamento
         if (cliente.departamento) {
           this.loadMunicipios(cliente.departamento);
         }
@@ -66,7 +70,14 @@ export class ProfileComponent implements OnInit {
       error: (err) => console.error('❌ Error cargando perfil:', err)
     });
 
-     this.cargarDepartamentos();
+    this.cargarDepartamentos();
+
+    if (usuarioActual.email) {
+      this.proyectoService.getMisProyectos(usuarioActual.id, usuarioActual.email).subscribe({
+        next: (proyectos) => this.proyectosCount = proyectos.length,
+        error: (err) => console.error('❌ Error cargando proyectos:', err)
+      });
+    }
   }
 
   // --------------------------------------------------
@@ -169,16 +180,10 @@ export class ProfileComponent implements OnInit {
   }
 
   cargarDepartamentos(): void {
-    this.http
-      .get<any[]>('https://api-colombia.com/api/v1/Department')
-      .subscribe({
-        next: (data) => {
-          this.departamentos = data;
-        },
-        error: (err) => {
-          console.error('Error cargando departamentos', err);
-        }
-      });
+    this.adminService.getDepartamentos().subscribe({
+      next: (data) => this.departamentos = data,
+      error: (err) => console.error('Error cargando departamentos', err)
+    });
   }
 
   onDepartamentoChange(event: any): void {

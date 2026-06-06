@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { DataPolicyComponent } from '../data-policy/data-policy.component';
 import { HttpClient } from '@angular/common/http';
+import { AdminService } from '../../../../core/services/admin.service';
 
 @Component({
   selector: 'app-register',
@@ -25,7 +26,8 @@ export class RegisterComponent implements OnInit {
     private fb: FormBuilder,
     private router: Router,
     private authService: AuthService,
-    private http: HttpClient
+    private http: HttpClient,
+    private adminService: AdminService
   ) {}
 
   ngOnInit(): void {
@@ -96,15 +98,10 @@ export class RegisterComponent implements OnInit {
   }
 
   cargarDepartamentos(): void {
-    this.http.get<any[]>('https://api-colombia.com/api/v1/Department')
-      .subscribe({
-        next: (data) => {
-          this.departamentos = data;
-        },
-        error: (err) => {
-          console.error('Error cargando departamentos', err);
-        }
-      });
+    this.adminService.getDepartamentos().subscribe({
+      next: (data) => this.departamentos = data,
+      error: (err) => console.error('Error cargando departamentos', err)
+    });
   }
 
   onDepartamentoChange(event: any): void {

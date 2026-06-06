@@ -3,8 +3,8 @@ package co.edu.unicauca.microasesores.capaControladores;
 import co.edu.unicauca.microasesores.fachadaServices.services.AsesorService;
 import co.edu.unicauca.microasesores.fachadaServices.services.AsignacionService;
 import co.edu.unicauca.microasesores.fachadaServices.services.dtos.ActualizarAsesorDTO;
+import co.edu.unicauca.microasesores.fachadaServices.services.dtos.AsignacionResponseDTO;
 import co.edu.unicauca.microasesores.fachadaServices.services.dtos.AsesorResponseDTO;
-import co.edu.unicauca.microasesores.fachadaServices.services.dtos.ProyectoAsignadoDTO;
 import co.edu.unicauca.microasesores.fachadaServices.services.dtos.RegistroAsesorDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -65,7 +65,7 @@ public class AsesorRestController {
     // PROYECTOS ASIGNADOS AL ASESOR
     // ---------------------------
     @GetMapping("/{asesorId}/proyectos")
-    public ResponseEntity<List<ProyectoAsignadoDTO>> listarProyectosAsignados(
+    public ResponseEntity<List<AsignacionResponseDTO>> listarProyectosAsignados(
             @PathVariable Long asesorId
     ) {
         return ResponseEntity.ok(asignacionService.listarProyectosPorAsesor(asesorId));

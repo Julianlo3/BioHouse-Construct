@@ -13,5 +13,6 @@ public interface UserService {
     public UserResponseDTO completarPerfil(CompletarPerfilDTO dto, String auth0Id);
     public UserResponseDTO cambiarEstado(Long id, Boolean estado);
     public void enviarCambioContrasena(String email);
-    UserResponseDTO actualizarPerfil(ActualizarPerfilDTO dto, String auth0Id);
+    public UserResponseDTO actualizarPerfil(ActualizarPerfilDTO dto, String auth0Id);
+    public UserResponseDTO actualizarAsesorInterno(ActualizarAsesorPerfilDTO dto);
 }

@@ -45,8 +45,16 @@
     </div>
   </div>
 
+  <!-- LOADING -->
+  <div class="table-card" *ngIf="loading">
+    <div class="empty-state">
+      <div class="loading-spinner"></div>
+      <p class="empty-text">Cargando proyectos...</p>
+    </div>
+  </div>
+
   <!-- TABLA -->
-  <div class="table-card">
+  <div class="table-card" *ngIf="!loading">
 
     <!-- SIN RESULTADOS -->
     <div class="empty-state" *ngIf="filteredProyectos.length === 0">

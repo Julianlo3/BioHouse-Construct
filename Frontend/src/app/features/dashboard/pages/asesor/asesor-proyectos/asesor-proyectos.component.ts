@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
+import { of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { AsesorService } from '../../../../../core/services/asesor.service';
 import { Proyecto, EstadoProyectoEnum } from '../../../../../core/models/proyecto.model';
 import { AuthService } from '../../../../../core/services/auth.service';
@@ -18,6 +20,7 @@ export class AsesorProyectosComponent implements OnInit {
   searchTerm = '';
   selectedEstado = '';
   proyectos: Proyecto[] = [];
+  loading = true;
 
   showEstadoModal = false;
   proyectoToEdit: Proyecto | null = null;
@@ -49,13 +52,33 @@ export class AsesorProyectosComponent implements OnInit {
     const user = this.authService.getUser();
     if (!user?.id) return;
 
-      this.asesorService.getProyectosAsignadosConClientes(user.id).subscribe({
-      next: (proyectos) => {
-        this.proyectos = proyectos || [];
-      },
-      error: (err) => {
-        console.warn('Error cargando proyectos asignados:', err);
-      }
+    this.asesorService.getProyectosAsignados(user.id).pipe(
+      catchError(() => of([]))
+    ).subscribe(asignaciones => {
+      this.proyectos = asignaciones.map(a => ({
+        id: a.proyectoId,
+        nombre: `Proyecto #${a.proyectoId}`,
+        usuarioId: a.clienteId || 0,
+        ancho: 0, largo: 0, numeroPisos: 0, puertas: 0, ventanas: 0, area: 0,
+        fecha: a.fechaAsignacion || '',
+        estado: a.estado as EstadoProyectoEnum,
+        clienteNombre: '',
+        clienteApellido: '',
+        clienteEmail: '',
+        clienteTelefono: '',
+        description: '',
+        city: '',
+        department: ''
+      }));
+
+      this.asesorService.getProyectosAsignadosConClientes(user.id).pipe(
+        catchError(() => of([]))
+      ).subscribe(proyectos => {
+        if (proyectos.length > 0) {
+          this.proyectos = proyectos;
+        }
+        this.loading = false;
+      });
     });
   }
 

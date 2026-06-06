@@ -276,14 +276,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
+  z-index: 1000;
 }
 
 .modal-backdrop {
   position: absolute;
   inset: 0;
   background: rgba(0,0,0,0.4);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(8px);
 }
 
 .modal-card {
@@ -291,8 +291,9 @@
   background: white;
   border-radius: 1.5rem;
   width: 100%;
-  max-width: 500px;
-  overflow: hidden;
+  max-width: 600px;
+  max-height: 85vh;
+  overflow-y: auto;
   box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15), 0 0 1px rgba(0, 0, 0, 0.1);
 }
 

@@ -12,7 +12,7 @@ export class AuthService {
 
   private apiUrl = 'http://localhost:8081/api/v1/usuarios';
 
-  // 🔥 Estado global reactivo
+  //  Estado global reactivo
   private userSubject = new BehaviorSubject<Usuario | null>(null);
   user$ = this.userSubject.asObservable();
 
@@ -24,16 +24,23 @@ loading$ = this.loadingSubject.asObservable();
     private auth0: Auth0Service,
     private router: Router
   ) {
-    this.initAuthFlow(); // 🔥 AUTO SINCRONIZACIÓN
+    this.initAuthFlow(); //  AUTO SINCRONIZACIÓN
   }
 
   // --------------------------------------------------
-  // 🔥 FLUJO AUTOMÁTICO (ESTO ES LA CLAVE)
+  //  FLUJO AUTOMÁTICO (ESTO ES LA CLAVE)
   // --------------------------------------------------
 private initAuthFlow() {
-  this.auth0.isAuthenticated$.pipe(
-    filter(isAuth => isAuth === true),
+  this.auth0.isLoading$.pipe(
+    filter(loading => !loading),
     take(1),
+    switchMap(() => this.auth0.isAuthenticated$.pipe(take(1))),
+    tap(isAuth => {
+      if (!isAuth) {
+        this.loadingSubject.next(false);
+      }
+    }),
+    filter(isAuth => isAuth === true),
     switchMap(() => this.sincronizarUsuario())
   ).subscribe({
     next: (user) => {
@@ -47,10 +54,7 @@ private initAuthFlow() {
     },
     error: (err) => {
       this.loadingSubject.next(false);
-
-      // 🔥 Manejo del conflicto de email duplicado
       if (err.status === 409) {
-        // Cerramos sesión en Auth0 para limpiar el usuario duplicado
         this.auth0.logout({
           logoutParams: { returnTo: window.location.origin + '?error=email_duplicado' }
         });
@@ -62,7 +66,7 @@ private initAuthFlow() {
 }
 
   // --------------------------------------------------
-  // 🔥 SINCRONIZAR CON BACKEND
+  //  SINCRONIZAR CON BACKEND
   // --------------------------------------------------
   sincronizarUsuario() {
     return this.auth0.user$.pipe(
@@ -81,7 +85,7 @@ private initAuthFlow() {
         return this.http.post<Usuario>(`${this.apiUrl}/sincronizar`, dto);
       }),
       tap(user => {
-        this.userSubject.next(user); // 🔥 actualizar estado
+        this.userSubject.next(user); // actualizar estado
       })
     );
   }

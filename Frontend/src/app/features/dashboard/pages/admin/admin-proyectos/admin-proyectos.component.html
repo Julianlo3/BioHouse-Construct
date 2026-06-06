@@ -37,8 +37,16 @@
     </div>
   </div>
 
+  <!-- LOADING -->
+  <div class="table-card" *ngIf="loading">
+    <div class="empty-state">
+      <div class="loading-spinner"></div>
+      <p class="empty-text">Cargando proyectos...</p>
+    </div>
+  </div>
+
   <!-- TABLA -->
-  <div class="table-card">
+  <div class="table-card" *ngIf="!loading">
 
     <!-- SIN RESULTADOS -->
     <div class="empty-state" *ngIf="filteredProyectos.length === 0">
@@ -59,7 +67,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let p of filteredProyectos">
+          <tr *ngFor="let p of filteredProyectos; trackBy: trackByProyectoId">
             <td>
               <span class="cell-text">#{{ p.id }}</span>
             </td>
@@ -115,12 +123,13 @@
 
         <div class="form-group">
           <label class="form-label">Selecciona un asesor:</label>
-          <select [(ngModel)]="selectedAsesorId" class="form-select">
+          <select [(ngModel)]="selectedAsesorId" class="form-select" [disabled]="cargandoAsesores">
             <option [ngValue]="null">— Sin asesor asignado</option>
             <option *ngFor="let asesor of asesores" [ngValue]="asesor.id">
               {{ asesor.nombre }} {{ asesor.apellido }}
             </option>
           </select>
+          <p class="form-hint" *ngIf="cargandoAsesores">Cargando asesores...</p>
         </div>
 
       </div>

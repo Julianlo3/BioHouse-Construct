@@ -315,4 +315,36 @@ public class UserServiceImpl implements UserService{
         return userMapper.toUserResponseDTO(saved);
     }
 
+    @Override
+    @Transactional
+    public UserResponseDTO actualizarAsesorInterno(ActualizarAsesorPerfilDTO dto) {
+
+        User user = userRepository.findById(dto.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+
+        if (dto.getNombre() != null) {
+            user.setNombre(dto.getNombre());
+        }
+
+        if (dto.getApellido() != null) {
+            user.setApellido(dto.getApellido());
+        }
+
+        if (dto.getTelefono() != null) {
+            user.setTelefono(dto.getTelefono());
+        }
+
+        if (dto.getDepartamento() != null) {
+            user.setDepartamento(dto.getDepartamento());
+        }
+
+        if (dto.getMunicipio() != null) {
+            user.setMunicipio(dto.getMunicipio());
+        }
+
+        User saved = userRepository.save(user);
+
+        return userMapper.toUserResponseDTO(saved);
+    }
+
 }

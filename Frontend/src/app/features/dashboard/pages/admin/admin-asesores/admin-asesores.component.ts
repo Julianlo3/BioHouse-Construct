@@ -2,9 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AsesorService, Asesor } from '../../../../../core/services/asesor.service';
+import { AsesorService } from '../../../../../core/services/asesor.service';
+import { Asesor } from '../../../../../core/models/asesor.model';
+import { AsignacionDTO } from '../../../../../core/models/asignacion.model';
 import { AdminService } from '../../../../../core/services/admin.service';
-import { Proyecto } from '../../../../../core/models/proyecto.model';
 import { HttpClient } from '@angular/common/http';
 
 @Component({
@@ -44,7 +45,7 @@ export class AdminAsesoresComponent implements OnInit {
 
   asesores: Asesor[] = [];
   proyectosPorAsesor: Map<number, number> = new Map();
-  proyectosDetalle: Proyecto[] = [];
+  proyectosDetalle: AsignacionDTO[] = [];
   cargandoProyectosDetalle = false;
 
   constructor(
@@ -55,26 +56,24 @@ export class AdminAsesoresComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-
-    // Cargar departamentos desde la API
     this.cargarDepartamentos();
-
-    // Suscribirse a los cambios de asesores
-    this.asesorService.getAsesores().subscribe(asesores => {
-      this.asesores = asesores;
-
-      const allRegions = this.asesores
-        .map(a => a.departamento)
-        .filter(d => !!d) as string[];
-
-      this.regions = Array.from(new Set(allRegions)).sort();
-    });
-
+    this.cargarAsesores();
     this.cargarConteoProyectos();
   }
 
+  cargarAsesores(): void {
+    this.asesorService.getAsesores().subscribe({
+      next: (asesores) => {
+        this.asesores = asesores;
+        const allRegions = this.asesores.map(a => a.departamento).filter(d => !!d) as string[];
+        this.regions = Array.from(new Set(allRegions)).sort();
+      },
+      error: (err) => console.error('Error cargando asesores', err)
+    });
+  }
+
   private cargarConteoProyectos(): void {
-    this.adminService.getAsignacionesActivas().subscribe({
+    this.asesorService.getAsignacionesActivas().subscribe({
       next: (asignaciones) => {
         const conteo = new Map<number, number>();
         asignaciones.forEach(a => {
@@ -93,21 +92,19 @@ export class AdminAsesoresComponent implements OnInit {
   get filteredAsesores(): Asesor[] {
     let filtered = this.asesores.filter(a => {
       const matchSearch =
-        a.nombre.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        a.apellido.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        a.correo.toLowerCase().includes(this.searchTerm.toLowerCase());
+        (a.nombre || '').toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        (a.apellido || '').toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        (a.correo || '').toLowerCase().includes(this.searchTerm.toLowerCase());
       const matchRegion = this.selectedRegion ? a.departamento === this.selectedRegion : true;
       return matchSearch && matchRegion;
     });
 
-    // Aplicar filtro de estado
     if (this.filtroEstado === 'activos') {
       filtered = filtered.filter(a => a.estado === 'activo');
     } else if (this.filtroEstado === 'inactivos') {
       filtered = filtered.filter(a => a.estado === 'inactivo');
     }
 
-    // Ordenar: activos primero
     filtered.sort((a, b) => {
       if (a.estado === 'activo' && b.estado === 'inactivo') return -1;
       if (a.estado === 'inactivo' && b.estado === 'activo') return 1;
@@ -249,6 +246,7 @@ export class AdminAsesoresComponent implements OnInit {
 
     return Object.keys(this.erroresValidacion).length === 0;
   }
+
 
 
   // CONFIRMAR GUARDAR

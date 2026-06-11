@@ -21,8 +21,9 @@ export interface Proyecto {
 }
 
 export enum EstadoProyectoEnum {
-  PENDIENTE  = 'Pendiente',
-  EN_PROCESO = 'En proceso',
-  COMPLETADO = 'Completado',
-  BORRADOR   = 'Borrador'
+  PENDIENTE = 'Pendiente',
+  EN_CONTACTO = 'En contacto',
+  EN_NEGOCIACION = 'En negociación',
+  CERRADO = 'Cerrado',
+  RECHAZADO = 'Rechazado'
 }

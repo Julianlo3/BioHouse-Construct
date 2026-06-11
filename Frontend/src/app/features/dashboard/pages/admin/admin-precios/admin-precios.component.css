@@ -1,3 +1,113 @@
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .materiales-grid {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .precios-container {
+    padding: 1.5rem 1rem;
+  }
+
+  .page-header {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .single-card-wrapper {
+    padding: 0;
+  }
+
+  .modal-card {
+    max-width: 95vw;
+    margin: 0 1rem;
+  }
+
+  .materiales-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+
+  .material-card {
+    border-radius: 1rem;
+  }
+
+  .card-header {
+    padding: 1rem 1rem 0.75rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .precios-container {
+    padding: 1rem;
+  }
+
+  .page-title {
+    font-size: 1.4rem;
+  }
+
+  .header-stat {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .header-stat-value {
+    font-size: 1rem;
+  }
+
+  .materiales-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .material-nombre {
+    font-size: 0.9rem;
+  }
+
+  .material-precio {
+    font-size: 1rem;
+  }
+
+  .modal-card {
+    margin: 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .precios-container {
+    padding: 0.75rem;
+  }
+
+  .page-title {
+    font-size: 1.2rem;
+  }
+
+  .page-header {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .header-stat {
+    flex: 1;
+    font-size: 0.8rem;
+  }
+
+  .card-header {
+    padding: 0.75rem;
+  }
+
+  .material-icon {
+    font-size: 1.2rem;
+    width: 36px;
+    height: 36px;
+  }
+
+  button {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.8rem;
+  }
+}
+
 .animate-fade {
   animation: fadeInUp 0.4s ease both;
 }

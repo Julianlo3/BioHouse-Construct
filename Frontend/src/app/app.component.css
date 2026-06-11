@@ -55,3 +55,35 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+@media (max-width: 768px) {
+  .splash-title {
+    font-size: 1.5rem;
+  }
+
+  .splash-subtitle {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .splash-spinner {
+    width: 36px;
+    height: 36px;
+    border-width: 3px;
+  }
+
+  .splash-content {
+    gap: 16px;
+  }
+
+  .splash-title {
+    font-size: 1.25rem;
+    letter-spacing: 1px;
+  }
+
+  .splash-subtitle {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+  }
+}

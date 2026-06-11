@@ -21,3 +21,27 @@
 .menu-item:hover::before { @apply opacity-100; }
 .menu-item span { @apply relative z-10; }
 .menu-item:hover { @apply text-white; }
+
+@media (max-width: 1024px) {
+  .menu-item {
+    @apply px-3 py-2.5 text-xs;
+  }
+}
+
+@media (max-width: 768px) {
+  .menu-item {
+    @apply px-3 py-2 text-xs;
+  }
+}
+
+@media (max-width: 640px) {
+  .menu-item {
+    @apply px-2.5 py-2 text-xs;
+  }
+}
+
+@media (max-width: 480px) {
+  .menu-item {
+    @apply px-2 py-1.5 text-xs gap-2;
+  }
+}

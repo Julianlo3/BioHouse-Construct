@@ -1,3 +1,149 @@
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .px-6 {
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+  }
+
+  .py-16 {
+    padding-top: 2rem !important;
+    padding-bottom: 2rem !important;
+  }
+
+  .md\:px-12 {
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+  }
+
+  .md\:py-24 {
+    padding-top: 2rem !important;
+    padding-bottom: 2rem !important;
+  }
+
+  .text-4xl {
+    font-size: 1.875rem !important;
+  }
+
+  .sm\:text-5xl {
+    font-size: 2rem !important;
+  }
+
+  .md\:text-\[58px\] {
+    font-size: 2rem !important;
+  }
+
+  .gap-12 {
+    gap: 2rem !important;
+  }
+
+  .md\:gap-16 {
+    gap: 1.5rem !important;
+  }
+
+  .lg\:col-span-2 {
+    grid-column: span 1 !important;
+  }
+
+  .gap-8 {
+    gap: 1.5rem !important;
+  }
+
+  .sm\:gap-12 {
+    gap: 1rem !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .px-6 {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+
+  .py-16 {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+  }
+
+  .text-4xl {
+    font-size: 1.5rem !important;
+  }
+
+  .sm\:text-5xl {
+    font-size: 1.5rem !important;
+  }
+
+  .sm\:flex-row {
+    flex-direction: column !important;
+  }
+
+  .w-full {
+    width: 100% !important;
+  }
+
+  .flex-col {
+    flex-direction: column !important;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  .sm\:block {
+    display: none !important;
+  }
+
+  .gap-4 {
+    gap: 1rem !important;
+  }
+
+  .mb-14 {
+    margin-bottom: 1.5rem !important;
+  }
+
+  h2 {
+    font-size: 1.5rem !important;
+  }
+
+  .text-lg {
+    font-size: 1rem !important;
+  }
+
+  .text-xl {
+    font-size: 1.125rem !important;
+  }
+
+  .text-2xl {
+    font-size: 1.25rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .px-6 {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  .text-4xl {
+    font-size: 1.25rem !important;
+  }
+
+  p {
+    font-size: 0.875rem !important;
+  }
+
+  button {
+    font-size: 0.875rem !important;
+    padding: 0.75rem 1.25rem !important;
+  }
+}
+
+/* ORIGINAL STYLES */
 .btn-hero-white:hover {
   transform: translateY(-2px);
   box-shadow: 0 12px 32px rgba(0,0,0,0.2) !important;

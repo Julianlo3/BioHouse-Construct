@@ -23,27 +23,19 @@
         class="search-input"
       />
     </div>
-    <div class="search-box select-box" style="margin-right: 15px;">
-      <span class="search-icon">🔽</span>
-      <select [(ngModel)]="selectedEstado" class="search-input">
+    <div class="filter-estado">
+      <select [(ngModel)]="selectedEstado" class="estado-select">
         <option value="">Todos los estados</option>
         <option value="Activo">Activo</option>
         <option value="Inactivo">Inactivo</option>
       </select>
     </div>
-      <!-- REGIÓN -->
-    <div class="search-box select-box">
-      <span class="search-icon">🌎</span>
-      <select [(ngModel)]="selectedRegion" class="search-input">
+    <div class="filter-region">
+      <select [(ngModel)]="selectedRegion" class="estado-select">
         <option value="">Todas las regiones</option>
-
-        <option *ngFor="let r of regions" [value]="r">
-          {{ r }}
-        </option>
-
+        <option *ngFor="let r of regions" [value]="r">{{ r }}</option>
       </select>
     </div>
-
   </div>
 
   <!-- TABLA -->

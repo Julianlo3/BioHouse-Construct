@@ -45,6 +45,7 @@ export class AsesorCotizacionesComponent implements OnInit {
   showEstadoModal = false;
   cotizacionToEdit: CotizacionUI | null = null;
   newEstado = '';
+  modalPosition: { top: number; left: number } | null = null;
 
   // FEEDBACK
   showFeedback = false;
@@ -147,9 +148,30 @@ export class AsesorCotizacionesComponent implements OnInit {
       : nombre[0].toUpperCase();
   }
 
-  openEstadoModal(cot: CotizacionUI): void {
+  openEstadoModal(cot: CotizacionUI, event?: MouseEvent): void {
     this.cotizacionToEdit = cot;
     this.newEstado = cot.estado;
+    
+    // Capturar posición del botón si existe el evento
+    if (event && event.target) {
+      const button = event.target as HTMLElement;
+      const rect = button.getBoundingClientRect();
+      const tableWrapper = document.querySelector('.table-wrapper') as HTMLElement;
+      
+      if (tableWrapper) {
+        const tableRect = tableWrapper.getBoundingClientRect();
+        this.modalPosition = {
+          top: Math.max(0, rect.top - tableRect.top + tableWrapper.scrollTop - 50),
+          left: Math.max(0, window.innerWidth / 2 - 200)
+        };
+      } else {
+        this.modalPosition = {
+          top: Math.max(0, rect.top - 50),
+          left: Math.max(0, rect.left - 200)
+        };
+      }
+    }
+    
     this.showEstadoModal = true;
   }
 

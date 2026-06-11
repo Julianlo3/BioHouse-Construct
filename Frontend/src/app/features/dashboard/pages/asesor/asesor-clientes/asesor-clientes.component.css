@@ -1,3 +1,84 @@
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .clientes-grid {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .clientes-container {
+    padding: 1.5rem 1rem;
+  }
+
+  .page-header {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .filters {
+    flex-direction: column;
+  }
+
+  .clientes-grid {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.75rem 0.875rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .clientes-container {
+    padding: 1rem;
+  }
+
+  .page-title {
+    font-size: 1.4rem;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-stat {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .header-stat-value {
+    font-size: 1.1rem;
+  }
+
+  .filters {
+    gap: 0.75rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .clientes-container {
+    padding: 0.75rem;
+  }
+
+  .page-title {
+    font-size: 1.2rem;
+  }
+
+  button {
+    font-size: 0.7rem;
+    padding: 0.35rem 0.6rem;
+  }
+}
+
 .animate-fade {
   animation: fadeInUp 0.4s ease both;
 }

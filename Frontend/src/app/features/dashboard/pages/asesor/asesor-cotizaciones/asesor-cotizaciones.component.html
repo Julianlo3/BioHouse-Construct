@@ -94,7 +94,7 @@
             </td>
             <td>
               <button class="btn-action btn-estado"
-                      (click)="openEstadoModal(cot)"
+                      (click)="openEstadoModal(cot, $event)"
                       title="Cambiar estado">
                 ✏️
               </button>
@@ -109,7 +109,15 @@
   <!-- MODAL CAMBIAR ESTADO -->
   <div class="modal-overlay" *ngIf="showEstadoModal">
     <div class="modal-backdrop" (click)="closeEstadoModal()"></div>
-    <div class="modal-card animate-fade">
+    <div class="modal-card animate-fade" 
+         [ngStyle]="modalPosition ? {
+           'position': 'fixed',
+           'top.px': modalPosition.top,
+           'left.px': modalPosition.left,
+           'margin': '0',
+           'width': 'auto',
+           'min-width': '400px'
+         } : {}">
 
       <div class="modal-header-green">
         <h2 class="modal-title">Cambiar estado</h2>

@@ -1,3 +1,51 @@
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .nav-link {
+    font-size: 0.8rem !important;
+    padding: 0.5rem 0.75rem !important;
+  }
+
+  .btn-nav-outline,
+  .btn-nav-solid {
+    font-size: 0.75rem !important;
+    padding: 0.5rem 1rem !important;
+  }
+
+  nav {
+    padding: 0.75rem 1rem !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .nav-link {
+    font-size: 0.7rem !important;
+  }
+
+  .btn-nav-outline,
+  .btn-nav-solid {
+    font-size: 0.65rem !important;
+    padding: 0.4rem 0.75rem !important;
+  }
+
+  nav {
+    flex-direction: column !important;
+    gap: 0.5rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-link {
+    display: none !important;
+  }
+
+  .btn-nav-outline,
+  .btn-nav-solid {
+    font-size: 0.6rem !important;
+    padding: 0.35rem 0.5rem !important;
+    width: 100% !important;
+  }
+}
+
 /* Links */
 .nav-link {
   font-size: 14px;

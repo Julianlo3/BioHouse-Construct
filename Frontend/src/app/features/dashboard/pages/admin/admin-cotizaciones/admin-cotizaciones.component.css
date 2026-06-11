@@ -1,10 +1,195 @@
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .cotizaciones-container {
+    padding: 2rem 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .cotizaciones-container {
+    padding: 1.5rem 1rem;
+  }
+
+  /* HEADER */
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .page-title {
+    font-size: 1.4rem;
+  }
+
+  .header-stats {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .header-stat {
+    flex: 1;
+    padding: 0.6rem 0.75rem;
+  }
+
+  .header-stat-value {
+    font-size: 1rem;
+  }
+
+  /* FILTROS */
+  .filters {
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .estado-select {
+    width: 100%;
+  }
+
+  /* TABLA */
+  .data-table th,
+  .data-table td {
+    padding: 0.65rem 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  /* Ocultar columnas menos críticas en móvil */
+  .data-table th:nth-child(4),
+  .data-table td:nth-child(4),
+  .data-table th:nth-child(6),
+  .data-table td:nth-child(6) {
+    display: none;
+  }
+
+  .client-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 0.7rem;
+  }
+
+  .client-name {
+    font-size: 0.8rem;
+  }
+
+  .client-email {
+    display: none;
+  }
+
+  .actions {
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .btn-action {
+    width: 28px;
+    height: 28px;
+    font-size: 0.75rem;
+  }
+
+  /* MODAL */
+  .modal-card {
+    margin: 0.75rem;
+    max-width: calc(100% - 1.5rem);
+    max-height: 90vh;
+  }
+
+  .modal-body {
+    padding: 1rem;
+  }
+
+  .detail-top {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .detail-top .badge {
+    margin-left: auto;
+  }
+
+  .modal-footer {
+    padding: 0.75rem 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .cotizaciones-container {
+    padding: 1rem;
+  }
+
+  .page-title {
+    font-size: 1.2rem;
+  }
+
+  .header-stat {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.5rem 0.4rem;
+    font-size: 0.65rem;
+  }
+
+  .modal-card {
+    margin: 1rem;
+    max-width: calc(100% - 2rem);
+  }
+}
+
+@media (max-width: 480px) {
+  .cotizaciones-container {
+    padding: 0.75rem;
+  }
+
+  .page-title {
+    font-size: 1rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.4rem 0.3rem;
+    font-size: 0.6rem;
+  }
+
+  .modal-card {
+    margin: 0.5rem;
+    max-width: calc(100% - 1rem);
+  }
+
+  button {
+    font-size: 0.65rem;
+    padding: 0.3rem 0.5rem;
+  }
+}
+
+/* FIX SELECT BOX */
+.search-box.select-box {
+  border-radius: 0.75rem;
+  /* elimina el pill gigante */
+  padding: 0;
+  /* el select maneja su propio padding */
+}
+
+.search-box.select-box .search-input {
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  appearance: auto;
+  /* muestra la flecha nativa del navegador */
+}
+
 .animate-fade {
   animation: fadeInUp 0.4s ease both;
 }
 
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .cotizaciones-container {
@@ -94,10 +279,6 @@
   border-color: #34a853;
 }
 
-.select-box {
-  flex: 0 0 240px;
-}
-
 .search-icon {
   font-size: 0.85rem;
   color: #cbd5e1;
@@ -111,6 +292,36 @@
   font-size: 0.875rem;
   color: #334155;
   background: transparent;
+}
+
+/* FILTRO ESTADO */
+.filter-estado {
+  display: flex;
+  align-items: center;
+}
+
+.estado-select {
+  background: white;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 0.65rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: none;
+  min-width: 150px;
+}
+
+.estado-select:hover {
+  border-color: #cbd5e1;
+}
+
+.estado-select:focus {
+  outline: none;
+  border-color: #34a853;
+  box-shadow: 0 0 0 3px rgba(52, 168, 83, 0.1);
 }
 
 /* TABLA */
@@ -236,11 +447,30 @@
   white-space: nowrap;
 }
 
-.badge-pendiente    { background: #fee2e2; color: #dc2626; }
-.badge-contacto     { background: #dbeafe; color: #1d4ed8; }
-.badge-negociacion  { background: #fef9c3; color: #a16207; }
-.badge-cerrado      { background: #dcfce7; color: #16a34a; }
-.badge-rechazado    { background: #f1f5f9; color: #64748b; }
+.badge-pendiente {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.badge-contacto {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.badge-negociacion {
+  background: #fef9c3;
+  color: #a16207;
+}
+
+.badge-cerrado {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.badge-rechazado {
+  background: #f1f5f9;
+  color: #64748b;
+}
 
 /* ACCIONES */
 .actions {
@@ -301,7 +531,9 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* MODALES */
@@ -314,10 +546,17 @@
   z-index: 1000;
 }
 
+.modal-overlay .modal-card[style*="position: fixed"] {
+  position: fixed !important;
+  display: block !important;
+  align-items: unset !important;
+  justify-content: unset !important;
+}
+
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0,0,0,0.4);
+  background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(8px);
 }
 
@@ -329,7 +568,7 @@
   max-width: 600px;
   max-height: 85vh;
   overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
 }
 
 .modal-header-green {
@@ -469,11 +708,25 @@
   flex-shrink: 0;
 }
 
-.dot-pendiente   { background: #dc2626; }
-.dot-contacto    { background: #1d4ed8; }
-.dot-negociacion { background: #a16207; }
-.dot-cerrado     { background: #16a34a; }
-.dot-rechazado   { background: #94a3b8; }
+.dot-pendiente {
+  background: #dc2626;
+}
+
+.dot-contacto {
+  background: #1d4ed8;
+}
+
+.dot-negociacion {
+  background: #a16207;
+}
+
+.dot-cerrado {
+  background: #16a34a;
+}
+
+.dot-rechazado {
+  background: #94a3b8;
+}
 
 /* MODAL FOOTER */
 .modal-footer {
@@ -513,7 +766,7 @@
   font-weight: 700;
   cursor: pointer;
   transition: background 0.2s;
-  box-shadow: 0 4px 12px rgba(52,168,83,0.3);
+  box-shadow: 0 4px 12px rgba(52, 168, 83, 0.3);
 }
 
 .btn-save-modal:hover {
@@ -535,6 +788,7 @@
     opacity: 0;
     transform: translateY(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);

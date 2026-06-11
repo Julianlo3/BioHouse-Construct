@@ -29,9 +29,8 @@
         class="search-input"
       />
     </div>
-    <div class="search-box select-box">
-      <span class="search-icon">🔽</span>
-      <select [(ngModel)]="selectedEstado" class="search-input">
+    <div class="filter-estado">
+      <select [(ngModel)]="selectedEstado" class="estado-select">
         <option value="">Todos los estados</option>
         <option value="Pendiente">Pendiente</option>
         <option value="En contacto">En contacto</option>
@@ -135,7 +134,7 @@
                   📥
                 </button>
                 <button class="btn-action btn-estado"
-                        (click)="openEstadoModal(cot)"
+                        (click)="openEstadoModal(cot, $event)"
                         title="Cambiar estado">
                   ✏️
                 </button>
@@ -208,7 +207,15 @@
   <!-- MODAL CAMBIAR ESTADO -->
   <div class="modal-overlay" *ngIf="showEstadoModal">
     <div class="modal-backdrop" (click)="closeEstadoModal()"></div>
-    <div class="modal-card animate-fade">
+    <div class="modal-card animate-fade" 
+         [ngStyle]="modalPosition ? {
+           'position': 'fixed',
+           'top.px': modalPosition.top,
+           'left.px': modalPosition.left,
+           'margin': '0',
+           'width': 'auto',
+           'min-width': '400px'
+         } : {}">
 
       <div class="modal-header-green">
         <h2 class="modal-title">Cambiar estado</h2>

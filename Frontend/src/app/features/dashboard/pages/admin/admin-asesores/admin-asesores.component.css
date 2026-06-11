@@ -1,3 +1,100 @@
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .asesores-container {
+    padding: 2rem 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .asesores-container {
+    padding: 1.5rem 1rem;
+  }
+
+  .page-header {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .filters {
+    flex-direction: column;
+  }
+
+  .filter-region,
+  .filter-estado {
+    margin-right: 0 !important;
+  }
+
+  .estado-select {
+    width: 100%;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.75rem 0.875rem;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .asesores-container {
+    padding: 1rem;
+  }
+
+  .page-title {
+    font-size: 1.4rem;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-stat {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .btn-new {
+    width: 100%;
+  }
+
+  .filters {
+    gap: 0.75rem;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .asesores-container {
+    padding: 0.75rem;
+  }
+
+  .page-title {
+    font-size: 1.2rem;
+  }
+
+  .page-subtitle {
+    font-size: 0.75rem;
+  }
+
+  button {
+    font-size: 0.7rem;
+    padding: 0.35rem 0.6rem;
+  }
+
+  .data-table th {
+    font-size: 0.6rem;
+  }
+
+  .data-table td {
+    font-size: 0.65rem;
+  }
+}
+
 /* ANIMACIÓN */
 .animate-fade {
   animation: fadeInUp 0.4s ease both;

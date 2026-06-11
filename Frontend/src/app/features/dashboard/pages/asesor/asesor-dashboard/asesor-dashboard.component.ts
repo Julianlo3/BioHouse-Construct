@@ -101,18 +101,58 @@ export class AsesorDashboardComponent implements OnInit {
       return;
     }
 
-    this.adminService.getClientes().pipe(
-      catchError(err => {
-        console.error('Error cargando clientes:', err);
+    import('rxjs').then(({ forkJoin }) => {
+      forkJoin({
+        cotizaciones: this.cotizacionService.getMisCotizaciones(),
+        clientes: this.adminService.getClientes(),
+        proyectos: this.adminService.getAllProyectos()
+      }).pipe(
+        catchError(err => {
+          console.error('Error cargando cotizaciones del asesor:', err);
+          this.isLoadingCotizaciones = false;
+          return of(null);
+        })
+      ).subscribe(result => {
+        if (!result) return;
+
+        const { cotizaciones, clientes, proyectos } = result;
+
+        // Filtrar solo cotizaciones de proyectos asignados al asesor
+        const cotizacionesAsignadas = cotizaciones.filter(c =>
+          this.proyectosAsignados.has(c.estructuraId)
+        );
+
+        // Actualizar stats
+        this.stats[1].value = cotizacionesAsignadas.filter(
+          c => c.estado === 'Pendiente' || c.estado === 'En contacto'
+        ).length;
+        this.stats[2].value = cotizacionesAsignadas.filter(
+          c => c.estado === 'Cerrado'
+        ).length;
+        this.stats[3].value = cotizacionesAsignadas.filter(
+          c => c.estado === 'En negociación'
+        ).length;
+
+        // Poblar cotizaciones recientes (máximo 4)
+        this.recentCotizaciones = cotizacionesAsignadas.slice(0, 4).map(c => {
+          const clienteObj = clientes.find((u: any) => Number(u.id) === Number(c.usuarioId));
+          const proyectoObj = proyectos.find((p: any) => Number(p.id) === Number(c.estructuraId));
+          return {
+            cliente: clienteObj
+              ? `${clienteObj.nombre} ${clienteObj.apellido || ''}`.trim()
+              : `Cliente #${c.usuarioId}`,
+            proyecto: proyectoObj
+              ? proyectoObj.title
+              : (Number(c.estructuraId) === 0 ? 'Modelo sin guardar' : `Proyecto #${c.estructuraId}`),
+            valor: c.costoTotal
+              ? `$${Number(c.costoTotal).toLocaleString('es-CO')}`
+              : '—',
+            estado: c.estado
+          };
+        });
+
         this.isLoadingCotizaciones = false;
-        return of([]);
-      })
-    ).subscribe(() => {
-      this.stats[1].value = 0;
-      this.stats[2].value = 0;
-      this.stats[3].value = 0;
-      this.recentCotizaciones = [];
-      this.isLoadingCotizaciones = false;
+      });
     });
   }
 

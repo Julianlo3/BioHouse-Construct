@@ -48,9 +48,18 @@
        [ngClass]="feedbackType === 'success' ? 'feedback-success' : 'feedback-error'">
     {{ feedbackMessage }}
   </div>
+  
+
+  <!-- LOADING -->
+  <div class="table-card" *ngIf="isLoading">
+    <div class="empty-state">
+      <div class="loading-spinner"></div>
+      <p class="empty-text">Cargando cotizaciones...</p>
+    </div>
+  </div>
 
   <!-- TABLA -->
-  <div class="table-card">
+  <div class="table-card" *ngIf="!isLoading">
 
     <div class="empty-state" *ngIf="filteredCotizaciones.length === 0">
       <p class="empty-icon">📄</p>

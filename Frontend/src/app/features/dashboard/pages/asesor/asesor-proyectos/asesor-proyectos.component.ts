@@ -127,10 +127,12 @@ export class AsesorProyectosComponent implements OnInit {
 
     this.guardandoEstado = true;
     this.asesorService.actualizarEstadoProyecto(this.proyectoToEdit.id, this.newEstado).subscribe({
-      next: (actualizado) => {
-        const idx = this.proyectos.findIndex(p => p.id === actualizado.id);
+      next: (_) => {
+        // El backend devuelve null en este endpoint, así que actualizamos
+        // el array local directamente usando proyectoToEdit que ya tenemos.
+        const idx = this.proyectos.findIndex(p => p.id === this.proyectoToEdit!.id);
         if (idx >= 0) {
-          this.proyectos[idx] = actualizado;
+          this.proyectos[idx] = { ...this.proyectos[idx], estado: this.newEstado };
         }
         this.mostrarMensaje('Estado del proyecto actualizado correctamente', 'success');
         this.closeEstadoModal();

@@ -72,7 +72,7 @@ export class AsesorCotizacionesComponent implements OnInit {
     this.asesorService.getProyectosAsignados(user.id).subscribe({
       next: (proyectosAsignados) => {
         // Guardar los IDs de proyectos asignados
-        this.proyectosAsignados = new Set(proyectosAsignados.map(p => p.id));
+        this.proyectosAsignados = new Set(proyectosAsignados.map(p => p.proyectoId));
 
         // Cargar cotizaciones y filtrar por proyectos asignados
         import('rxjs').then(({ forkJoin }) => {

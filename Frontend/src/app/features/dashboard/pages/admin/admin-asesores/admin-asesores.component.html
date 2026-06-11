@@ -1,5 +1,16 @@
 <div class="asesores-container animate-fade">
 
+  <!-- FEEDBACK BANNER -->
+  <div
+    *ngIf="showFeedback"
+    class="feedback-banner"
+    [class.feedback-success]="feedbackType === 'success'"
+    [class.feedback-error]="feedbackType === 'error'"
+  >
+    <span>{{ feedbackMessage }}</span>
+    <button type="button" class="feedback-close" (click)="showFeedback = false">×</button>
+  </div>
+
   <!-- ENCABEZADO -->
   <div class="page-header">
     <div>
@@ -289,8 +300,8 @@
 
           <option
             *ngFor="let departamento of departamentos"
-            [value]="departamento.name">
-            {{ departamento.name }}
+            [value]="departamento">
+            {{ departamento }}
           </option>
 
         </select>
@@ -308,8 +319,8 @@
 
           <option
             *ngFor="let municipio of municipiosDisponibles"
-            [value]="municipio.name">
-            {{ municipio.name }}
+            [value]="municipio">
+            {{ municipio }}
           </option>
 
         </select>

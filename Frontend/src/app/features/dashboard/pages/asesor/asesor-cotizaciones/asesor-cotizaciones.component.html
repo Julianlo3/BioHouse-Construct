@@ -40,9 +40,18 @@
     {{ feedbackMessage }}
   </div>
 
-  <div class="table-card">
+  <!-- LOADING -->
+  <div class="table-card" *ngIf="isLoading">
+    <div class="empty-state">
+      <div class="loading-spinner"></div>
+      <p class="empty-text">Cargando cotizaciones...</p>
+    </div>
+  </div>
 
-    <div class="empty-state" *ngIf="!isLoading && filteredCotizaciones.length === 0">
+  <!-- TABLA -->
+  <div class="table-card" *ngIf="!isLoading">
+
+    <div class="empty-state" *ngIf="filteredCotizaciones.length === 0">
       <p class="empty-icon">📄</p>
       <p class="empty-text" *ngIf="proyectoIdFiltro">
         El cliente aún no ha generado una cotización para este proyecto desde el modelado 3D.

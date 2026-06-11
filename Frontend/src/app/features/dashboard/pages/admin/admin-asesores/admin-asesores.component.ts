@@ -6,7 +6,7 @@ import { AsesorService } from '../../../../../core/services/asesor.service';
 import { Asesor } from '../../../../../core/models/asesor.model';
 import { AsignacionDTO } from '../../../../../core/models/asignacion.model';
 import { AdminService } from '../../../../../core/services/admin.service';
-import { HttpClient } from '@angular/common/http';
+import colombiaRaw from '../../../../../assets/colombia.json';
 
 @Component({
   selector: 'app-admin-asesores',
@@ -20,8 +20,9 @@ export class AdminAsesoresComponent implements OnInit {
   filtroEstado: 'todos' | 'activos' | 'inactivos' = 'activos';
   selectedRegion: string = '';
   regions: string[] = [];
-  departamentos: any[] = [];
-  municipiosDisponibles: any[] = [];
+  readonly colombiaData: any[] = colombiaRaw;
+  departamentos: string[] = [];
+  municipiosDisponibles: string[] = [];
 
   // MODAL DETALLE
   showDetailModal = false;
@@ -48,15 +49,21 @@ export class AdminAsesoresComponent implements OnInit {
   proyectosDetalle: AsignacionDTO[] = [];
   cargandoProyectosDetalle = false;
 
+  // FEEDBACK
+  showFeedback = false;
+  feedbackMessage = '';
+  feedbackType: 'success' | 'error' = 'success';
+  private feedbackTimeout?: ReturnType<typeof setTimeout>;
+
   constructor(
     private router: Router,
     private asesorService: AsesorService,
-    private adminService: AdminService,
-    private http: HttpClient
+    private adminService: AdminService
   ) {}
 
   ngOnInit(): void {
-    this.cargarDepartamentos();
+    // Cargar departamentos desde JSON local (sin llamada HTTP)
+    this.departamentos = this.colombiaData.map(d => d.departamento);
     this.cargarAsesores();
     this.cargarConteoProyectos();
   }
@@ -173,9 +180,15 @@ export class AdminAsesoresComponent implements OnInit {
 
   // EDITAR ASESOR - ABRIR MODAL
   editAsesor(asesor: Asesor): void {
-    // Crear una copia profunda del asesor
     this.asesorEnEdicion = { ...asesor, clientes: [...asesor.clientes] };
     this.erroresValidacion = {};
+    // Precargar municipios del departamento actual SIN resetear el municipio guardado
+    if (asesor.departamento) {
+      const dept = this.colombiaData.find(d => d.departamento === asesor.departamento);
+      this.municipiosDisponibles = dept ? dept.ciudades : [];
+    } else {
+      this.municipiosDisponibles = [];
+    }
     this.showEditModal = true;
   }
 
@@ -264,12 +277,19 @@ export class AdminAsesoresComponent implements OnInit {
     this.asesorService.updateAsesor(this.asesorEnEdicion.id, dto)
       .subscribe({
         next: () => {
+          // Actualizar el array local con los nuevos datos sin recargar
+          const idx = this.asesores.findIndex(a => a.id === this.asesorEnEdicion!.id);
+          if (idx >= 0) {
+            this.asesores[idx] = { ...this.asesores[idx], ...this.asesorEnEdicion! };
+          }
           this.showConfirmModal = false;
           this.closeEdit();
+          this.mostrarFeedback('Asesor actualizado correctamente ✅', 'success');
         },
         error: err => {
           console.error('Error actualizando asesor', err);
           this.showConfirmModal = false;
+          this.mostrarFeedback('Error al actualizar el asesor', 'error');
         }
       });
   }
@@ -307,12 +327,19 @@ export class AdminAsesoresComponent implements OnInit {
   confirmActivate(): void {
     if (!this.asesorAActivar) return;
 
-    this.asesorService.cambiarEstadoAsesor(
-      this.asesorAActivar.id,
-      true
-    ).subscribe({
-      next: () => this.closeActivateModal(),
-      error: err => console.error(err)
+    const asesorId = this.asesorAActivar.id;
+
+    this.asesorService.cambiarEstadoAsesor(asesorId, true).subscribe({
+      next: () => {
+        const idx = this.asesores.findIndex(a => a.id === asesorId);
+        if (idx >= 0) this.asesores[idx].estado = 'activo';
+        this.closeActivateModal();
+        this.mostrarFeedback('Asesor habilitado exitosamente ✅', 'success');
+      },
+      error: err => {
+        console.error(err);
+        this.mostrarFeedback('Error al habilitar el asesor', 'error');
+      }
     });
   }
 
@@ -325,50 +352,40 @@ export class AdminAsesoresComponent implements OnInit {
   disableAsesor(): void {
     if (!this.asesorAEliminar) return;
 
-    this.asesorService.cambiarEstadoAsesor(
-      this.asesorAEliminar.id,
-      false
-    ).subscribe({
-      next: () => this.closeDeleteModal(),
-      error: err => console.error(err)
+    const asesorId = this.asesorAEliminar.id;
+
+    this.asesorService.cambiarEstadoAsesor(asesorId, false).subscribe({
+      next: () => {
+        const idx = this.asesores.findIndex(a => a.id === asesorId);
+        if (idx >= 0) this.asesores[idx].estado = 'inactivo';
+        this.closeDeleteModal();
+        this.mostrarFeedback('Asesor deshabilitado exitosamente 🔒', 'success');
+      },
+      error: err => {
+        console.error(err);
+        this.mostrarFeedback('Error al deshabilitar el asesor', 'error');
+      }
     });
   }
 
-
-  cargarDepartamentos(): void {
-    this.adminService.getDepartamentos().subscribe({
-      next: (data) => this.departamentos = data,
-      error: (err) => console.error('Error cargando departamentos', err)
-    });
+  // MOSTRAR MENSAJE FEEDBACK
+  private mostrarFeedback(mensaje: string, tipo: 'success' | 'error'): void {
+    this.feedbackMessage = mensaje;
+    this.feedbackType = tipo;
+    this.showFeedback = true;
+    if (this.feedbackTimeout) clearTimeout(this.feedbackTimeout);
+    this.feedbackTimeout = setTimeout(() => this.showFeedback = false, 3500);
   }
 
 
   onDepartamentoChange(): void {
-
-    const departamento = this.departamentos.find(
-      d => d.name === this.asesorEnEdicion?.departamento
+    const dept = this.colombiaData.find(
+      d => d.departamento === this.asesorEnEdicion?.departamento
     );
-
-    if (!departamento) {
-      this.municipiosDisponibles = [];
-      return;
+    this.municipiosDisponibles = dept ? dept.ciudades : [];
+    // Al cambiar departamento manualmente, resetear el municipio
+    if (this.asesorEnEdicion) {
+      this.asesorEnEdicion.municipio = '';
     }
-
-    this.http
-      .get<any[]>(
-        `https://api-colombia.com/api/v1/Department/${departamento.id}/cities`
-      )
-      .subscribe({
-        next: (municipios) => {
-          this.municipiosDisponibles = municipios;
-
-          if (this.asesorEnEdicion) {
-            this.asesorEnEdicion.municipio = '';
-          }
-        },
-        error: (err) => {
-          console.error('Error cargando municipios', err);
-        }
-      });
   }
 }

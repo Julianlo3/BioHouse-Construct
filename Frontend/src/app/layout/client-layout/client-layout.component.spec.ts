@@ -10,7 +10,7 @@ describe('ClientLayoutComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ClientLayoutComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(ClientLayoutComponent);
     component = fixture.componentInstance;

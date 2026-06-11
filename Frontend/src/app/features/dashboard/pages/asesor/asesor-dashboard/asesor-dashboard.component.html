@@ -77,7 +77,20 @@
           Ver todas →
         </button>
       </div>
-      <div class="table-wrapper">
+
+      <!-- Cargando -->
+      <div *ngIf="isLoadingCotizaciones" style="padding: 2rem; text-align: center; color: var(--text-muted, #888);">
+        Cargando cotizaciones...
+      </div>
+
+      <!-- Sin cotizaciones -->
+      <div *ngIf="!isLoadingCotizaciones && recentCotizaciones.length === 0"
+           style="padding: 2rem; text-align: center; color: var(--text-muted, #888);">
+        📄 No hay cotizaciones asignadas aún.
+      </div>
+
+      <!-- Tabla -->
+      <div class="table-wrapper" *ngIf="!isLoadingCotizaciones && recentCotizaciones.length > 0">
         <table class="data-table">
           <thead>
             <tr>

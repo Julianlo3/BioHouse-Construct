@@ -11,9 +11,10 @@ import {
   MaterialsResponse,
   PriceRequest
 } from '../features/model/DTO/dto';
+import { environment } from '../../../environment/environment';
 
 /** Cliente HTTP para la API de modelos 3D del backend Spring Boot.
- *  Endpoints base: http://localhost:8081/api/v1/models
+ *  Endpoints base: ${environment}/api/v1/models
  *  Proporciona operaciones CRUD para modelos y generacion de reportes. */
 @Injectable({
   providedIn: 'root'
@@ -21,7 +22,7 @@ import {
 export class Model3dService {
 
   // URL base apuntando a tu controlador de Spring Boot
-  private readonly API_URL = 'http://localhost:8081/api/v1/models';
+  private readonly API_URL = `${environment}/api/v1/models`;
 
   constructor(private http: HttpClient) { }
 

@@ -6,11 +6,12 @@ import { map, tap } from 'rxjs/operators';
 import { AsignacionDTO, AsignarProyectoRequest } from '../models/asignacion.model';
 import { Asesor } from '../models/asesor.model';
 import { Proyecto } from '../models/proyecto.model';
+import { environment } from '../../../../environment/environment';
 
 @Injectable({ providedIn: 'root' })
 export class AsesorService {
 
-  private apiUrl = 'http://localhost:8081/api/v1/asesores';
+  private apiUrl = `${environment}/api/v1/asesores`;
 
   constructor(private http: HttpClient) {}
 
@@ -76,8 +77,8 @@ export class AsesorService {
     return this.http.delete<void>(`${this.apiUrl}/asignaciones/proyecto/${proyectoId}`);
   }
 
-  private modelsUrl = 'http://localhost:8081/api/v1/models';
-  private usuariosUrl = 'http://localhost:8081/api/v1/usuarios';
+  private modelsUrl = `${environment}/api/v1/models`;
+  private usuariosUrl = `${environment}/api/v1/usuarios`;
 
   private modelosCache: any[] | null = null;
   private clientesCache: any[] | null = null;

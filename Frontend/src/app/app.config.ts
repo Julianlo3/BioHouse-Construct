@@ -6,6 +6,7 @@ import { provideAuth0, authHttpInterceptorFn } from '@auth0/auth0-angular';
 import { routes } from './app.routes';
 import { authInitializer } from './core/init/auth.init';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
+import { environment } from '../../environment/environment';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -36,7 +37,7 @@ export const appConfig: ApplicationConfig = {
       httpInterceptor: {
         allowedList: [
           {
-            uri: 'http://localhost:8081/api/v1/*',
+            uri: `${environment}/api/v1/*`,
             tokenOptions: {
               authorizationParams: {
                 audience: 'https://BioHouse.com'

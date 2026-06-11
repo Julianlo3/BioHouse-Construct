@@ -4,13 +4,14 @@ import { AuthService as Auth0Service } from '@auth0/auth0-angular';
 import { BehaviorSubject, filter, switchMap, take, tap } from 'rxjs';
 import { Usuario } from '../models/usuario.model';
 import { Router } from '@angular/router';
+import { environment } from '../../../../environment/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
 
-  private apiUrl = 'http://localhost:8081/api/v1/usuarios';
+  private apiUrl = `${environment}/api/v1/usuarios`;
 
   //  Estado global reactivo
   private userSubject = new BehaviorSubject<Usuario | null>(null);

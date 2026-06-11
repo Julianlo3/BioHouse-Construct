@@ -3,11 +3,12 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { Cotizacion, EstadoCotizacionEnum } from '../models/cotizacion.model';
+import { environment } from '../../../../environment/environment';
 
 @Injectable({ providedIn: 'root' })
 export class CotizacionService {
 
-  private apiUrl = 'http://localhost:8081/api/v1/models/price';
+  private apiUrl = `${environment}/api/v1/models/price`;
 
   constructor(private http: HttpClient) {}
 

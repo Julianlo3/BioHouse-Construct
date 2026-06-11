@@ -7,16 +7,17 @@ import { MaterialPrice } from '../models/material.model';
 import { Model3DResponseUnique } from '../../features/model/DTO/dto';
 import { Observable, of } from 'rxjs';
 import { tap } from 'rxjs/operators';
+import { environment } from '../../../../environment/environment';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
 
-  private apiUrl = 'http://localhost:8081/api/v1/usuarios';
-  private apiUrlAsesor = 'http://localhost:8081/api/v1/asesores';
-  private apiUrlCotizaciones = 'http://localhost:8081/api/v1/models/price';
-  private apiUrlMaterials = 'http://localhost:8081/api/v1/materials';
-  private apiUrlReportes = 'http://localhost:8081/api/v1/reportes';
-  private apiUrlModels = 'http://localhost:8081/api/v1/models';
+  private apiUrl = `${environment}/api/v1/usuarios`;
+  private apiUrlAsesor = `${environment}/api/v1/asesores`;
+  private apiUrlCotizaciones = `${environment}/api/v1/models/price`;
+  private apiUrlMaterials = `${environment}/api/v1/materials`;
+  private apiUrlReportes = `${environment}/api/v1/reportes`;
+  private apiUrlModels = `${environment}/api/v1/models`;
 
   private departamentosCache: any[] | null = null;
 

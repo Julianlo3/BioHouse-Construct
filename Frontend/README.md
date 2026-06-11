@@ -14,7 +14,7 @@ Aplicacion Angular 17 para diseno arquitectonico 3D de viviendas modulares con m
 
 - Node.js 18+
 - Angular CLI 17
-- Backend corriendo en `http://localhost:8081`
+- Backend corriendo en `${environment}`
 
 ## Instalacion
 
@@ -80,4 +80,4 @@ ng test     # Pruebas unitarias con Karma
 
 ## Backend
 
-API REST en Spring Boot. Endpoints base: `http://localhost:8081/api/v1/`
+API REST en Spring Boot. Endpoints base: `${environment}/api/v1/`

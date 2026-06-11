@@ -2,11 +2,12 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Proyecto } from '../models/proyecto.model';
+import { environment } from '../../../../environment/environment';
 
 @Injectable({ providedIn: 'root' })
 export class ProyectoService {
 
-  private apiUrl = 'http://localhost:8081/api/v1/models';
+  private apiUrl = `${environment}/api/v1/models`;
 
   constructor(private http: HttpClient) {}
 

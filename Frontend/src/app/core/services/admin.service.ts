@@ -12,12 +12,12 @@ import { environment } from '../../../../environment/environment';
 @Injectable({ providedIn: 'root' })
 export class AdminService {
 
-  private apiUrl = `${environment}/api/v1/usuarios`;
-  private apiUrlAsesor = `${environment}/api/v1/asesores`;
-  private apiUrlCotizaciones = `${environment}/api/v1/models/price`;
-  private apiUrlMaterials = `${environment}/api/v1/materials`;
-  private apiUrlReportes = `${environment}/api/v1/reportes`;
-  private apiUrlModels = `${environment}/api/v1/models`;
+  private apiUrl = `${environment.apiUrl}/v1/usuarios`;
+  private apiUrlAsesor = `${environment.apiUrl}/v1/asesores`;
+  private apiUrlCotizaciones = `${environment.apiUrl}/v1/models/price`;
+  private apiUrlMaterials = `${environment.apiUrl}/v1/materials`;
+  private apiUrlReportes = `${environment.apiUrl}/v1/reportes`;
+  private apiUrlModels = `${environment.apiUrl}/v1/models`;
 
   private departamentosCache: any[] | null = null;
 

@@ -22,7 +22,7 @@ import { environment } from '../../../environment/environment';
 export class Model3dService {
 
   // URL base apuntando a tu controlador de Spring Boot
-  private readonly API_URL = `${environment}/api/v1/models`;
+  private readonly API_URL = `${environment.apiUrl}/v1/models`;
 
   constructor(private http: HttpClient) { }
 

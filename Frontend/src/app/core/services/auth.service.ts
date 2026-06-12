@@ -11,7 +11,7 @@ import { environment } from '../../../../environment/environment';
 })
 export class AuthService {
 
-  private apiUrl = `${environment}/api/v1/usuarios`;
+  private apiUrl = `${environment.apiUrl}/v1/usuarios`;
 
   //  Estado global reactivo
   private userSubject = new BehaviorSubject<Usuario | null>(null);

@@ -27,7 +27,7 @@ export interface ClienteMock {
 })
 export class ReportesService {
 
-  private apiUrl = `${environment}/api/v1/reportes`;
+  private apiUrl = `${environment.apiUrl}/v1/reportes`;
 
   constructor(
     private adminService: AdminService,
@@ -59,7 +59,7 @@ export class ReportesService {
 
   getClientesSemana(): Observable<any[]> {
     // Apunta al microservicio de usuarios a través del Gateway
-    return this.http.get<any[]>(`${environment}/api/v1/usuarios/stats/clientes-semana`);
+    return this.http.get<any[]>(`${environment.apiUrl}/v1/usuarios/stats/clientes-semana`);
   }
 
   getProyectosStats(): Observable<{totalProyectos: number, regionTop: string, promedioArea?: number, promedioPrecio?: number}> {

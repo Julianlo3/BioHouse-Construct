@@ -8,7 +8,7 @@ import { environment } from '../../../../environment/environment';
 @Injectable({ providedIn: 'root' })
 export class CotizacionService {
 
-  private apiUrl = `${environment}/api/v1/models/price`;
+  private apiUrl = `${environment.apiUrl}/v1/models/price`;
 
   constructor(private http: HttpClient) {}
 

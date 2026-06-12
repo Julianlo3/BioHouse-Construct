@@ -11,7 +11,7 @@ import { environment } from '../../../../environment/environment';
 @Injectable({ providedIn: 'root' })
 export class AsesorService {
 
-  private apiUrl = `${environment}/api/v1/asesores`;
+  private apiUrl = `${environment.apiUrl}/v1/asesores`;
 
   constructor(private http: HttpClient) {}
 
@@ -77,8 +77,8 @@ export class AsesorService {
     return this.http.delete<void>(`${this.apiUrl}/asignaciones/proyecto/${proyectoId}`);
   }
 
-  private modelsUrl = `${environment}/api/v1/models`;
-  private usuariosUrl = `${environment}/api/v1/usuarios`;
+  private modelsUrl = `${environment.apiUrl}/v1/models`;
+  private usuariosUrl = `${environment.apiUrl}/v1/usuarios`;
 
   private modelosCache: any[] | null = null;
   private clientesCache: any[] | null = null;

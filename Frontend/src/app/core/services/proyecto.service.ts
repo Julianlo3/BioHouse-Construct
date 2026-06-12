@@ -7,7 +7,7 @@ import { environment } from '../../../../environment/environment';
 @Injectable({ providedIn: 'root' })
 export class ProyectoService {
 
-  private apiUrl = `${environment}/api/v1/models`;
+  private apiUrl = `${environment.apiUrl}/v1/models`;
 
   constructor(private http: HttpClient) {}
 

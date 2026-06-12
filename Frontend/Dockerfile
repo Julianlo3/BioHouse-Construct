@@ -1,10 +1,19 @@
-FROM node:lts-alpine
-ENV NODE_ENV=production
-WORKDIR /usr/src/app
-COPY ["package.json", "package-lock.json*", "npm-shrinkwrap.json*", "./"]
-RUN npm install --production --silent && mv node_modules ../
+FROM node:22-alpine AS build
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm install
+
 COPY . .
-EXPOSE 4200
-RUN chown -R node /usr/src/app
-USER node
-CMD ["npm", "start"]
+
+RUN npx ng build BiohouseApp --configuration production
+
+FROM nginx:alpine
+
+COPY --from=build /app/dist/biohouse-app/browser /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]

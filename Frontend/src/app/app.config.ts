@@ -37,7 +37,7 @@ export const appConfig: ApplicationConfig = {
       httpInterceptor: {
         allowedList: [
           {
-            uri: `${environment}/api/v1/*`,
+            uri: `${environment.apiUrl}/v1/*`,
             tokenOptions: {
               authorizationParams: {
                 audience: 'https://BioHouse.com'

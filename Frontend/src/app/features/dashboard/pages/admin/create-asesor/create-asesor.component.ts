@@ -10,10 +10,12 @@ import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AdminService } from '../../../../../core/services/admin.service';
 import { HttpClient } from '@angular/common/http';
+import { DataPolicyComponent } from '../../../../auth/pages/data-policy/data-policy.component';
+import { TermsPolicyComponent } from '../../../../auth/pages/terms-policy/terms-policy.component';
 
 @Component({
   selector: 'app-create-asesor',
-  imports: [ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule, DataPolicyComponent, TermsPolicyComponent],
   templateUrl: './create-asesor.component.html',
   styleUrl: './create-asesor.component.css'
 })
@@ -25,6 +27,8 @@ export class CreateAsesorComponent {
   modalMessage = '';
   departamentos: any[] = [];
   municipiosDisponibles: any[] = [];
+  showDataPolicy = false;
+  showTermsPolicy = false;
 
   constructor(
     private fb: FormBuilder,
@@ -75,6 +79,11 @@ export class CreateAsesorComponent {
       terms: [
         false,
         [Validators.requiredTrue]
+      ],
+
+      dataPolicy: [
+        false,
+        [Validators.requiredTrue]
       ]
     });
   }
@@ -100,6 +109,36 @@ export class CreateAsesorComponent {
 
   get terms() {
     return this.createAsesorForm.get('terms');
+  }
+
+  get dataPolicy() {
+    return this.createAsesorForm.get('dataPolicy');
+  }
+
+  openDataPolicy() {
+    this.showDataPolicy = true;
+  }
+
+  closeDataPolicy() {
+    this.showDataPolicy = false;
+  }
+
+  onDataPolicyAccepted() {
+    this.createAsesorForm.patchValue({ dataPolicy: true });
+    this.showDataPolicy = false;
+  }
+
+  openTermsPolicy() {
+    this.showTermsPolicy = true;
+  }
+
+  closeTermsPolicy() {
+    this.showTermsPolicy = false;
+  }
+
+  onTermsPolicyAccepted() {
+    this.createAsesorForm.patchValue({ terms: true });
+    this.showTermsPolicy = false;
   }
 
   // VOLVER

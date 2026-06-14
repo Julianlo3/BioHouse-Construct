@@ -401,9 +401,9 @@
               line-height: 1.5;
             ">
             Acepto los
-            <span style="color: #34a853; font-weight: 700; cursor: pointer">términos y condiciones</span>
+            <span (click)="openTermsPolicy()" style="color: #34a853; font-weight: 700; cursor: pointer; text-decoration: underline;">términos y condiciones</span>
             y la
-            <span style="color: #34a853; font-weight: 700; cursor: pointer">política de privacidad</span>
+            <span (click)="openTermsPolicy()" style="color: #34a853; font-weight: 700; cursor: pointer; text-decoration: underline;">política de privacidad</span>
             de BIO HOUSE
           </label>
         </div>
@@ -524,5 +524,13 @@
       (accepted)="onDataPolicyAccepted()"
       (closed)="closeDataPolicy()">
     </app-data-policy>
+  }
+
+  <!-- Modal de Términos y Condiciones -->
+  @if (showTermsPolicy) {
+    <app-terms-policy
+      (accepted)="onTermsPolicyAccepted()"
+      (closed)="closeTermsPolicy()">
+    </app-terms-policy>
   }
 </div>

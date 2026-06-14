@@ -4,12 +4,13 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { Router } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { DataPolicyComponent } from '../data-policy/data-policy.component';
+import { TermsPolicyComponent } from '../terms-policy/terms-policy.component';
 import { HttpClient } from '@angular/common/http';
 import { AdminService } from '../../../../core/services/admin.service';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, CommonModule, DataPolicyComponent],
+  imports: [ReactiveFormsModule, CommonModule, DataPolicyComponent, TermsPolicyComponent],
   templateUrl: './register.component.html',
   styleUrl: './register.component.css'
 })
@@ -18,6 +19,7 @@ export class RegisterComponent implements OnInit {
   registerForm!: FormGroup;
   isGoogle = false;
   showDataPolicy = false;
+  showTermsPolicy = false;
 
   departamentos: any[] = [];
   municipiosDisponibles: any[] = [];
@@ -71,6 +73,19 @@ export class RegisterComponent implements OnInit {
   onDataPolicyAccepted() {
     this.registerForm.patchValue({ dataPolicy: true });
     this.showDataPolicy = false;
+  }
+
+  openTermsPolicy() {
+    this.showTermsPolicy = true;
+  }
+
+  closeTermsPolicy() {
+    this.showTermsPolicy = false;
+  }
+
+  onTermsPolicyAccepted() {
+    this.registerForm.patchValue({ terms: true });
+    this.showTermsPolicy = false;
   }
 
   goToLogin() {

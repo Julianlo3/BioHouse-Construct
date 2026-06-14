@@ -1,0 +1,87 @@
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .fixed {
+    width: 95% !important;
+    max-height: 90vh !important;
+    margin: 2.5% auto !important;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-size: 1.1rem !important;
+  }
+
+  p {
+    font-size: 0.9rem !important;
+    line-height: 1.6 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .fixed {
+    width: 98% !important;
+    max-height: 95vh !important;
+    padding: 1rem !important;
+  }
+
+  h1 {
+    font-size: 1rem !important;
+  }
+
+  h2,
+  h3 {
+    font-size: 0.95rem !important;
+  }
+
+  p {
+    font-size: 0.85rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .fixed {
+    width: 100% !important;
+    max-height: 100vh !important;
+    border-radius: 0 !important;
+    padding: 0.75rem !important;
+  }
+
+  p {
+    font-size: 0.8rem !important;
+  }
+}
+
+/* Estilos específicos para el componente de términos */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #34a853;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2d9547;
+}
+
+/* Animación de entrada */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+div:has(> .fixed) {
+  animation: slideIn 0.3s ease-out;
+}

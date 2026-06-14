@@ -1,0 +1,135 @@
+<!-- Overlay de fondo -->
+<div class="fixed inset-0 bg-black opacity-50 z-40" (click)="closeTerms()"></div>
+
+<!-- Modal -->
+<div class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center px-4 py-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto"
+    style="border-radius: 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+
+    <!-- Encabezado -->
+    <div
+      class="sticky top-0 bg-gradient-to-r from-[#34a853] to-[#2d9547] text-white px-8 py-6 flex items-center justify-between rounded-t-2xl">
+      <div>
+        <h1 class="text-2xl font-bold">Términos, Condiciones y Políticas de Privacidad</h1>
+        <p class="text-sm text-green-100 mt-1">BIOHOUSE - Constructora Inteligente</p>
+      </div>
+      <button (click)="closeTerms()" class="text-white hover:bg-green-700 rounded-full p-2 transition">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Contenido -->
+    <div class="px-8 py-8 text-gray-800 leading-relaxed text-sm space-y-6">
+
+      <div class="border-b-2 border-gray-100 pb-4 mb-4">
+        <p class="text-xs text-gray-500">
+          Este documento regula el uso del sitio web, de la plataforma de diseño y de los servicios ofrecidos por
+          BIOHOUSE, de conformidad con la legislación aplicable en la República de Colombia (Ley 1480 de 2011 y Ley 1581
+          de 2012).
+        </p>
+      </div>
+
+      <!-- Sección I: Términos y Condiciones -->
+      <section>
+        <h2 class="text-lg font-bold text-[#34a853] mb-3">SECCIÓN I: TÉRMINOS Y CONDICIONES DE USO</h2>
+
+        <h3 class="font-bold mt-3 text-gray-700">1. Aceptación de los Términos</h3>
+        <p>
+          Al acceder, registrarse o utilizar los servicios de nuestra plataforma de diseño 3D y cotización, usted acepta
+          plenamente y sin reservas todos los términos descritos en este acuerdo. Si no está de acuerdo, le solicitamos
+          abstenerse de usar la plataforma.
+        </p>
+
+        <h3 class="font-bold mt-3 text-gray-700">2. Objeto de la Plataforma</h3>
+        <p>
+          BIOHOUSE pone a disposición del usuario herramientas web interactivas para simular, diseñar y pre-cotizar
+          viviendas prefabricadas y sostenibles. El uso de esta plataforma tiene carácter informativo y de diseño
+          conceptual preliminar.
+        </p>
+
+        <h3 class="font-bold mt-3 text-gray-700">3. Naturaleza de las Cotizaciones</h3>
+        <p>
+          Las cotizaciones generadas a través del software o simulador 3D son **estimaciones informativas de carácter
+          preliminar** y no constituyen una oferta mercantil formal ni un contrato vinculante. Los precios finales están
+          sujetos a viabilidad técnica del terreno, transporte, personalizaciones requeridas, impuestos aplicables y la
+          formalización de un contrato de obra civil o suministro debidamente suscrito por las partes.
+        </p>
+
+        <h3 class="font-bold mt-3 text-gray-700">4. Propiedad Intelectual</h3>
+        <p>
+          Todo el contenido de la plataforma, incluyendo de manera enunciativa mas no limitativa: diseños en 3D,
+          texturas, planos base, software, código fuente, renders, marcas y logotipos, es de propiedad exclusiva de
+          BIOHOUSE. Está estrictamente prohibida la reproducción, distribución o comercialización no autorizada del
+          material.
+        </p>
+
+        <h3 class="font-bold mt-3 text-gray-700">5. Responsabilidad del Terreno y Licencias</h3>
+        <p>
+          El cliente/usuario es el único responsable de contar con la propiedad del terreno donde se planea realizar la
+          obra, así como de tramitar y costear las respectivas licencias de construcción, permisos ambientales y
+          adecuación de servicios públicos requeridos por las curadurías urbanas o alcaldías municipales
+          correspondientes en el territorio colombiano.
+        </p>
+      </section>
+
+      <!-- Sección II: Política de Privacidad General -->
+      <section>
+        <h2 class="text-lg font-bold text-[#34a853] mb-3">SECCIÓN II: POLÍTICA GENERAL DE PRIVACIDAD</h2>
+
+        <h3 class="font-bold mt-3 text-gray-700">1. Marco Legal (Ley 1581 de 2012)</h3>
+        <p>
+          BIOHOUSE está comprometida con la protección de los datos de carácter personal en cumplimiento de la Ley
+          Estatutaria de Protección de Datos Personales de Colombia.
+        </p>
+
+        <h3 class="font-bold mt-3 text-gray-700">2. Datos de Navegación y Uso</h3>
+        <p>
+          La plataforma puede recopilar información del dispositivo del usuario, dirección IP, tipo de navegador y
+          comportamiento de interacción dentro del simulador para mejorar el rendimiento de la herramienta y ofrecer
+          soporte oportuno.
+        </p>
+
+        <h3 class="font-bold mt-3 text-gray-700">3. Finalidades Comerciales y de Comunicación</h3>
+        <p>
+          Los datos personales de contacto proporcionados en el registro serán utilizados para:
+        </p>
+        <ul class="list-disc list-inside space-y-1 ml-2 mt-1">
+          <li>Asignar un asesor comercial personalizado.</li>
+          <li>Enviar por correo electrónico o WhatsApp información de contacto y cotizaciones guardadas.</li>
+          <li>Llevar un registro estadístico de proyectos iniciados.</li>
+        </ul>
+
+        <h3 class="font-bold mt-3 text-gray-700">4. Derechos del Consumidor y Habeas Data</h3>
+        <p>
+          Los usuarios podrán solicitar en cualquier momento la actualización, rectificación o eliminación total de sus
+          datos de nuestra base de datos activa escribiendo al correo de soporte oficial de BIOHOUSE
+          (**contacto@biohouseconstructora.com**).
+        </p>
+      </section>
+
+      <section class="bg-green-50 border-l-4 border-[#34a853] pl-4 py-3 text-xs text-gray-600">
+        <p>
+          Al hacer clic en el botón de aceptación o continuar con el registro, usted declara de forma libre, consciente
+          e informada que comprende y acepta los presentes Términos, Condiciones y Políticas de Privacidad generales de
+          BIOHOUSE.
+        </p>
+      </section>
+
+    </div>
+
+    <!-- Pie -->
+    <div class="sticky bottom-0 bg-gray-50 px-8 py-4 border-t border-gray-200 flex gap-4 rounded-b-2xl">
+      <button (click)="closeTerms()"
+        class="flex-1 px-6 py-3 rounded-lg font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 transition border border-gray-300"
+        style="font-size: 14px;">
+        Cerrar
+      </button>
+      <button (click)="acceptTerms()" class="flex-1 px-6 py-3 rounded-lg font-bold text-white transition"
+        style="background: linear-gradient(to right, #34a853, #b4d435); font-size: 14px; box-shadow: 0 4px 12px rgba(52, 168, 83, 0.3);">
+        Acepto los Términos
+      </button>
+    </div>
+  </div>
+</div>

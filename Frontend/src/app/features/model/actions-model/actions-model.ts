@@ -16,6 +16,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ReportServiceService } from '../../../services/report-service.service';
 import { PriceRequest } from '../DTO/PriceRequest';
 import { OverlayService } from '../../../services/overlay';
+import { TutorialService } from '../../../services/tutorial.service';
 
 @Component({
   selector: 'app-actions-model',
@@ -107,7 +108,12 @@ export class ActionsModel implements OnInit, OnDestroy {
     private authService: AuthService,
     private reportService: ReportServiceService,
     private overlayService: OverlayService,
+    private tutorial: TutorialService,
   ) {}
+
+  ngAfterViewInit(): void {
+    this.tutorial.startModelTour();
+  }
 
   ngOnInit(): void {
     this.subscription.add(
@@ -225,7 +231,7 @@ export class ActionsModel implements OnInit, OnDestroy {
     const activeLevel = this.activeFloorLevel;
     const walls = this.sceneService.getWalls(activeLevel);
     const baseY = (activeLevel - 1) * this.floorManagerService.getFloorHeight();
-    return walls.some(w => w.position.y > baseY + 0.1);
+    return walls.some((w) => w.position.y > baseY + 0.1);
   }
 
   /** Verifica si hay al menos 3 bloques base en el piso activo
@@ -246,12 +252,14 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.deactivateDeleteMode();
 
     if (this.areWallsRaised()) {
-      window.alert("Los muros de este piso ya han sido alzados.");
+      window.alert('Los muros de este piso ya han sido alzados.');
       return;
     }
 
     if (!this.hasMinimumBricks()) {
-      window.alert("Debes colocar al menos 3 ladrillos para poder alzar los muros del piso actual.");
+      window.alert(
+        'Debes colocar al menos 3 ladrillos para poder alzar los muros del piso actual.',
+      );
       return;
     }
 
@@ -283,7 +291,9 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.deactivateDeleteMode();
 
     if (!this.areWallsRaised()) {
-      window.alert("Debes alzar los muros del piso actual antes de agregar un nuevo piso.");
+      window.alert(
+        'Debes alzar los muros del piso actual antes de agregar un nuevo piso.',
+      );
       return;
     }
 
@@ -335,7 +345,9 @@ export class ActionsModel implements OnInit, OnDestroy {
    *  Requiere que los muros del piso activo esten elevados. */
   toggleDecorationSubMenu() {
     if (!this.areWallsRaised()) {
-      window.alert("Debes alzar los muros del piso actual antes de agregar puertas o ventanas.");
+      window.alert(
+        'Debes alzar los muros del piso actual antes de agregar puertas o ventanas.',
+      );
       return;
     }
     this.isDecorationSubMenuOpen = !this.isDecorationSubMenuOpen;
@@ -352,7 +364,9 @@ export class ActionsModel implements OnInit, OnDestroy {
    *  @param decorationType - Tipo de decoracion: 'door' | 'window'. */
   onAddDecoration(decorationType: string) {
     if (!this.areWallsRaised()) {
-      window.alert("Debes alzar los muros del piso actual antes de agregar puertas o ventanas.");
+      window.alert(
+        'Debes alzar los muros del piso actual antes de agregar puertas o ventanas.',
+      );
       return;
     }
 
@@ -562,35 +576,51 @@ export class ActionsModel implements OnInit, OnDestroy {
   generateReport() {
     // ─── Validar si el modelo está guardado ──────────────────────────────────
     const modelId = this.modelStateService.getCurrentModel().id;
-    
+
     console.warn('🔴 DEBUG generateReport() - modelId:', modelId);
-    console.warn('🔴 DEBUG generateReport() - Full model:', this.modelStateService.getCurrentModel());
-    
+    console.warn(
+      '🔴 DEBUG generateReport() - Full model:',
+      this.modelStateService.getCurrentModel(),
+    );
+
     if (modelId === 0) {
-      console.warn('❌ VALIDACIÓN: Modelo NO guardado (id=0), mostrando modal...');
+      console.warn(
+        '❌ VALIDACIÓN: Modelo NO guardado (id=0), mostrando modal...',
+      );
       // Mostrar modal de advertencia
       this.isUnsavedModalOpen = true;
       this.cdr.detectChanges();
-      console.warn('Modal isUnsavedModalOpen ahora es:', this.isUnsavedModalOpen);
+      console.warn(
+        'Modal isUnsavedModalOpen ahora es:',
+        this.isUnsavedModalOpen,
+      );
       return;
     }
 
     // ─── Verificar si ya existe una cotización ──────────────────────────────
     const existingPriceId = this.modelStateService.getLastPriceId();
     const isUpdatingPrice = existingPriceId > 0;
-    
+
     console.warn('🟡 Verificación de cotización existente:');
     console.warn('   - existingPriceId:', existingPriceId);
     console.warn('   - isUpdatingPrice:', isUpdatingPrice);
 
     if (isUpdatingPrice) {
-      console.warn('✏️ Ya existe cotización previa (ID:', existingPriceId, ') - Se ACTUALIZARÁ');
+      console.warn(
+        '✏️ Ya existe cotización previa (ID:',
+        existingPriceId,
+        ') - Se ACTUALIZARÁ',
+      );
       this.isUpdatePriceModalOpen = true;
       this.cdr.detectChanges();
       return;
     }
 
-    console.warn('✅ VALIDACIÓN: Modelo guardado (id=', modelId, '), generando cotización nueva...');
+    console.warn(
+      '✅ VALIDACIÓN: Modelo guardado (id=',
+      modelId,
+      '), generando cotización nueva...',
+    );
     this.proceedWithPriceGeneration();
   }
 
@@ -646,34 +676,45 @@ export class ActionsModel implements OnInit, OnDestroy {
       ? this.reportService.updateReport(existingPriceId, report)
       : this.reportService.generateReport(report);
 
-    console.log(isUpdating ? '✏️ ACTUALIZANDO cotización ID:' + existingPriceId : '✨ CREANDO nueva cotización');
+    console.log(
+      isUpdating
+        ? '✏️ ACTUALIZANDO cotización ID:' + existingPriceId
+        : '✨ CREANDO nueva cotización',
+    );
 
     priceObservable?.subscribe({
       next: (response) => {
         console.log(
-          isUpdating 
-            ? '✅ Cotización actualizada correctamente!' 
+          isUpdating
+            ? '✅ Cotización actualizada correctamente!'
             : '✅ Cotización creada correctamente!',
-          response
+          response,
         );
-        
+
         // ─── Guardar ID de cotización para futuras actualizaciones
         const priceId = response.idPrice;
         if (priceId) {
           console.warn('💾 Guardando ID de cotización:', priceId);
           this.modelStateService.setLastPriceId(priceId);
         }
-        
+
         this.reportData = response;
         this.isReportModalOpen = true;
         this.isLoadingPrice = false;
         this.cdr.detectChanges();
       },
       error: (error) => {
-        console.error('Error al ' + (isUpdating ? 'actualizar' : 'generar') + ' cotización', error);
+        console.error(
+          'Error al ' + (isUpdating ? 'actualizar' : 'generar') + ' cotización',
+          error,
+        );
         this.isLoadingPrice = false;
         this.cdr.detectChanges();
-        window.alert('Hubo un error al ' + (isUpdating ? 'actualizar' : 'generar') + ' la cotización.');
+        window.alert(
+          'Hubo un error al ' +
+            (isUpdating ? 'actualizar' : 'generar') +
+            ' la cotización.',
+        );
       },
     });
   }

@@ -147,6 +147,14 @@
             number:'1.0-2' }} m²
           </p>
           <p>Área total: {{ getTotalArea() | number:'1.0-2' }} m²</p>
+          <p *ngIf="getProjectWidth() > 0 || getProjectLength() > 0">
+            Proyecto construido: {{ getProjectWidth() | number:'1.2-2' }} m × {{ getProjectLength() | number:'1.2-2' }} m
+          </p>
+          <div id="selected-block-metrics" *ngIf="selectedBlockDimensions">
+            <p><strong>Bloque seleccionado</strong></p>
+            <p>Ancho: {{ selectedBlockDimensions.width | number:'1.2-2' }} m</p>
+            <p>Largo: {{ selectedBlockDimensions.length | number:'1.2-2' }} m</p>
+          </div>
         </div>
       </div>
       <div id="deleteMode">

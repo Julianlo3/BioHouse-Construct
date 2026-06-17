@@ -311,6 +311,30 @@ export class SceneService {
   }
 
   /**
+   * Calcula las dimensiones construidas del proyecto en metros
+   * usando el bounding box de todos los muros.
+   */
+  getBuiltProjectDimensions(level?: number): { width: number; length: number } | null {
+    const walls = this.getWalls(level);
+    if (!walls.length) {
+      return null;
+    }
+
+    const box = new THREE.Box3();
+    walls.forEach((wall) => box.expandByObject(wall));
+
+    if (box.isEmpty()) {
+      return null;
+    }
+
+    const unitMeters = 0.25; // 3 unidades = 0.75 m
+    return {
+      width: (box.max.x - box.min.x) * unitMeters,
+      length: (box.max.z - box.min.z) * unitMeters,
+    };
+  }
+
+  /**
    * Obtiene la escena THREE.js
    */
   getScene(): THREE.Scene {

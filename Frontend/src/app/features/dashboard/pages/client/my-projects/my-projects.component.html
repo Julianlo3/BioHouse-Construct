@@ -121,3 +121,24 @@
     </div>
   </div>
 </div>
+
+<!-- MODAL ADVERTENCIA MÓVIL -->
+<div class="modal-overlay" *ngIf="showMobileWarning">
+  <div class="modal-card">
+    <div class="modal-header warning-header">
+      <h3 class="modal-title warning-title-text">¿Estás usando un celular o tablet?</h3>
+    </div>
+    <div class="modal-text warning-body">
+      <div class="warning-icon-container">
+        <span class="warning-icon">🖥️</span>
+      </div>
+      <p class="warning-desc">
+        El modelador 3D está diseñado y optimizado para pantallas grandes. Te recomendamos usar una <strong>PC o Laptop</strong> para tener una mejor experiencia y total comodidad al visualizar o editar el diseño.
+      </p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" (click)="cancelMobileWarning()">Cancelar</button>
+      <button class="btn-confirm btn-warning-continue" (click)="continueToModel()">Continuar de todos modos</button>
+    </div>
+  </div>
+</div>

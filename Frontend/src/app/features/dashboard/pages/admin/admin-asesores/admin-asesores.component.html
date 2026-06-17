@@ -117,26 +117,26 @@
             <td>
               <div class="actions">
                 <button class="btn-action btn-detail"
-                        (click)="openDetail(asesor)"
+                        (click)="openDetail(asesor, $event)"
                         [disabled]="getProyectosCount(asesor.id) === 0"
                         title="Ver proyectos asignados">
                   👁️
                 </button>
                 <button class="btn-action btn-edit"
-                        (click)="editAsesor(asesor)"
+                        (click)="editAsesor(asesor, $event)"
                         [disabled]="asesor.estado === 'inactivo'"
                         [title]="asesor.estado === 'inactivo' ? 'Activa el asesor para poder editarlo' : 'Editar asesor'">
                   ✏️
                 </button>
                 <button class="btn-action btn-delete"
                         *ngIf="asesor.estado === 'activo'"
-                        (click)="deleteAsesor(asesor)"
+                        (click)="deleteAsesor(asesor, $event)"
                         title="Eliminar asesor">
                   🗑️
                 </button>
                 <button class="btn-action btn-activate"
                         *ngIf="asesor.estado === 'inactivo'"
-                        (click)="activateAsesor(asesor)"
+                        (click)="activateAsesor(asesor, $event)"
                         title="Activar asesor">
                   🔓
                 </button>
@@ -153,7 +153,15 @@
   <!-- MODAL PROYECTOS -->
   <div class="modal-overlay" *ngIf="showDetailModal">
     <div class="modal-backdrop" (click)="closeDetail()"></div>
-    <div class="modal-card animate-fade">
+    <div class="modal-card animate-fade"
+         [ngStyle]="modalPosition ? {
+           'position': 'fixed',
+           'top.px': modalPosition.top,
+           'left.px': modalPosition.left,
+           'margin': '0',
+           'width': '700px',
+           'max-width': '90vw'
+         } : {}">
 
       <div class="modal-header-green">
         <h2 class="modal-title">Proyectos Asignados</h2>
@@ -176,9 +184,12 @@
           <div class="cliente-item" *ngFor="let proyecto of proyectosDetalle">
             <div class="cliente-avatar">🏗️</div>
             <div class="cliente-info">
-              <p class="cliente-name">Proyecto #{{ proyecto.proyectoId }}</p>
-              <p class="cliente-email">Estado: {{ proyecto.estado }}</p>
-              <p class="cliente-phone">ID asignación: #{{ proyecto.id }}</p>
+              <p class="cliente-name">{{ proyecto.proyectoNombre }}</p>
+              <p class="cliente-email"><strong>Cliente:</strong> {{ proyecto.clienteNombre }}</p>
+              <p class="cliente-phone"><strong>Teléfono:</strong> {{ proyecto.clienteTelefono ? '+57 ' + proyecto.clienteTelefono : 'Sin teléfono' }}</p>
+              <p class="cliente-email" style="margin-top: 0.25rem; font-size: 0.75rem; color: #94a3b8;">
+                Estado: {{ proyecto.estado }} | Asignación: #{{ proyecto.id }}
+              </p>
             </div>
           </div>
         </div>
@@ -200,7 +211,15 @@
   <!-- MODAL EDITAR ASESOR -->
   <div class="modal-overlay" *ngIf="showEditModal">
     <div class="modal-backdrop" (click)="closeEdit()"></div>
-    <div class="modal-card animate-fade">
+    <div class="modal-card animate-fade"
+         [ngStyle]="modalPosition ? {
+           'position': 'fixed',
+           'top.px': modalPosition.top,
+           'left.px': modalPosition.left,
+           'margin': '0',
+           'width': '700px',
+           'max-width': '90vw'
+         } : {}">
 
       <div class="modal-header-green">
         <h2 class="modal-title">Editar Asesor</h2>
@@ -265,7 +284,7 @@
         <label class="modal-label">
           Teléfono
           <span class="char-count">
-            {{ asesorEnEdicion.telefono.length || 0 }}/15
+            {{ (asesorEnEdicion.telefono || '').length }}/10
           </span>
         </label>
 
@@ -276,7 +295,7 @@
           [(ngModel)]="asesorEnEdicion.telefono"
           (input)="limpiarErrorCampo('telefono')"
           name="telefono"
-          maxlength="15"
+          maxlength="10"
           placeholder="Ingrese el teléfono"
         />
 
@@ -348,7 +367,15 @@
   <!-- MODAL CONFIRMACIÓN EDITAR -->
   <div class="modal-overlay" *ngIf="showConfirmModal">
     <div class="modal-backdrop" (click)="cancelConfirm()"></div>
-    <div class="modal-card modal-confirm animate-fade">
+    <div class="modal-card modal-confirm animate-fade"
+         [ngStyle]="modalPosition ? {
+           'position': 'fixed',
+           'top.px': modalPosition.top,
+           'left.px': modalPosition.left,
+           'margin': '0',
+           'width': 'auto',
+           'min-width': '400px'
+         } : {}">
 
       <div class="confirm-icon">❓</div>
       <h2 class="confirm-title">¿Está seguro?</h2>
@@ -365,7 +392,15 @@
   <!-- MODAL ELIMINAR ASESOR -->
   <div class="modal-overlay" *ngIf="showDeleteModal">
     <div class="modal-backdrop" (click)="closeDeleteModal()"></div>
-    <div class="modal-card modal-delete animate-fade">
+    <div class="modal-card modal-delete animate-fade"
+         [ngStyle]="modalPosition ? {
+           'position': 'fixed',
+           'top.px': modalPosition.top,
+           'left.px': modalPosition.left,
+           'margin': '0',
+           'width': 'auto',
+           'min-width': '400px'
+         } : {}">
 
       <div class="delete-icon">⚠️</div>
       <h2 class="delete-title">¿Desabilitar Asesor?</h2>
@@ -386,7 +421,15 @@
   <!-- MODAL ACTIVAR ASESOR -->
   <div class="modal-overlay" *ngIf="showActivateModal">
     <div class="modal-backdrop" (click)="closeActivateModal()"></div>
-    <div class="modal-card modal-activate animate-fade">
+    <div class="modal-card modal-activate animate-fade"
+         [ngStyle]="modalPosition ? {
+           'position': 'fixed',
+           'top.px': modalPosition.top,
+           'left.px': modalPosition.left,
+           'margin': '0',
+           'width': 'auto',
+           'min-width': '400px'
+         } : {}">
 
       <div class="activate-icon">✅</div>
       <h2 class="activate-title">¿Habilitar Asesor?</h2>

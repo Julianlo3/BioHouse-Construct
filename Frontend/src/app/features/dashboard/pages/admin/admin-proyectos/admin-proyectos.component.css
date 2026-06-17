@@ -357,6 +357,13 @@
   z-index: 1000;
 }
 
+.modal-overlay .modal-card[style*="position: fixed"] {
+  position: fixed !important;
+  display: block !important;
+  align-items: unset !important;
+  justify-content: unset !important;
+}
+
 .modal-backdrop {
   position: absolute;
   inset: 0;

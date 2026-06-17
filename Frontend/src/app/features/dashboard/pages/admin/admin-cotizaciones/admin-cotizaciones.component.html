@@ -124,7 +124,7 @@
             <td>
               <div class="actions">
                 <button class="btn-action btn-detail"
-                        (click)="openDetail(cot)"
+                        (click)="openDetail(cot, $event)"
                         title="Ver detalle">
                   👁️
                 </button>
@@ -151,7 +151,15 @@
   <!-- MODAL DETALLE -->
   <div class="modal-overlay" *ngIf="showDetailModal">
     <div class="modal-backdrop" (click)="closeDetail()"></div>
-    <div class="modal-card animate-fade">
+    <div class="modal-card animate-fade"
+         [ngStyle]="modalPosition ? {
+           'position': 'fixed',
+           'top.px': modalPosition.top,
+           'left.px': modalPosition.left,
+           'margin': '0',
+           'width': 'auto',
+           'min-width': '400px'
+         } : {}">
 
       <div class="modal-header-green">
         <h2 class="modal-title">Detalle de cotización</h2>
@@ -187,7 +195,7 @@
           </div>
           <div class="detail-item">
             <span class="detail-label">Fecha</span>
-            <span class="detail-value">{{ selectedCotizacion.fecha }}</span>
+            <span class="detail-value">{{ selectedCotizacion.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
           </div>
           <div class="detail-item">
             <span class="detail-label">ID cotización</span>

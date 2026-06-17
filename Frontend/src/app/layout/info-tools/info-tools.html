@@ -57,11 +57,20 @@
       </div>
     </div>
 
-     <div class="modelTool" id="report">
-      <img src="/assets/report-text.svg" alt="Reporte" />
-      <p>Genera tu cotización</p>
-    </div>
+  </div>
 
+  <!-- MANUAL DE MODELADO 3D -->
+  <div class="manual-section animate-fade">
+    <div class="manual-content-box">
+      <span class="manual-icon">📘</span>
+      <div class="manual-text-container">
+        <h4 class="manual-title-text">¿Necesitas ayuda con el modelador 3D?</h4>
+        <p class="manual-desc-text">Descarga nuestro manual oficial de modelado para aprender a construir tu estructura paso a paso.</p>
+      </div>
+    </div>
+    <a href="/assets/manuales/Manual de modelado.pdf" download="Manual_de_modelado.pdf" class="btn-download">
+      📥 Descargar Manual 3D
+    </a>
   </div>
 
   <div class="cta-section">
@@ -82,7 +91,7 @@
     <button class="modal-close" (click)="closeModal()">×</button>
 
     <div class="modal-body">
-      <div *ngIf="!showConfirmation">
+      <div *ngIf="!showConfirmation && !showMobileWarning">
         <h3 class="modal-title">Detalles de tu proyecto</h3>
         <p class="modal-desc">Ingresa la información inicial para tu diseño.</p>
 
@@ -113,7 +122,7 @@
         </div>
       </div>
 
-      <div *ngIf="showConfirmation" class="confirmation-view">
+      <div *ngIf="showConfirmation && !showMobileWarning" class="confirmation-view">
         <h3 class="modal-title">¿Estás seguro?</h3>
         <p class="modal-desc">Verifica que la información ingresada sea correcta.</p>
         
@@ -123,11 +132,30 @@
           <p><strong>Ubicación:</strong> {{ selectedCity }}, {{ selectedDepartment }}</p>
         </div>
       </div>
+
+      <div *ngIf="showMobileWarning" class="warning-view animate-fade">
+        <div class="warning-icon-container">
+          <span class="warning-icon">🖥️</span>
+        </div>
+        <h3 class="modal-title warning-title">¿Estás usando un celular o tablet?</h3>
+        <p class="modal-desc warning-desc">
+          El modelador 3D está diseñado y optimizado para pantallas grandes. Te recomendamos usar una <strong>PC o Laptop</strong> para tener una mejor experiencia y total comodidad al diseñar.
+        </p>
+        <div class="info-summary project-created-alert" *ngIf="createdModelId">
+          <p>🎉 <strong>¡Proyecto creado con éxito!</strong></p>
+          <p>El proyecto <strong>"{{ projectName }}"</strong> ya está guardado en tu cuenta.</p>
+        </div>
+      </div>
     </div>
 
-    <div class="modal-actions">
+    <div class="modal-actions" *ngIf="!showMobileWarning">
       <button class="btn-cancel" (click)="showConfirmation ? cancelarConfirmacion() : closeModal()">Cancelar</button>
       <button class="btn-primary" (click)="showConfirmation ? confirmar() : guardar()">{{ showConfirmation ? 'Sí, continuar' : 'Guardar' }}</button>
+    </div>
+
+    <div class="modal-actions" *ngIf="showMobileWarning">
+      <button class="btn-cancel" (click)="createdModelId ? irAMisProyectos() : closeModal()">{{ createdModelId ? 'Ir a Mis Proyectos' : 'Cancelar' }}</button>
+      <button class="btn-primary btn-warning-continue" (click)="continuarAModelado()">Continuar de todos modos</button>
     </div>
   </div>
 </div>

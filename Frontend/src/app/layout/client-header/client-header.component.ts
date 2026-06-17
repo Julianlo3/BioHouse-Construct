@@ -74,4 +74,8 @@ export class ClientHeaderComponent {
   goToDashboard() {
     this.router.navigate(['/client/dashboard']);
   }
+  goToHelp() {
+    this.router.navigate(['/client/ayuda']);
+    this.menuOpen = false;
+  }
 }

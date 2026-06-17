@@ -15,6 +15,8 @@ import { AuthService } from '../../core/services/auth.service';
 export class InfoTools {
   showModal: boolean = false;
   showConfirmation: boolean = false;
+  showMobileWarning: boolean = false;
+  createdModelId: number | null = null;
 
   projectName: string = '';
   projectDescription: string = '';
@@ -35,13 +37,29 @@ export class InfoTools {
     this.departments = this.colombiaData.map(d => d.departamento);
   }
 
+  isMobileDevice(): boolean {
+    if (typeof window !== 'undefined') {
+      const userAgentCheck = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      const widthCheck = window.innerWidth < 1024;
+      return userAgentCheck || widthCheck;
+    }
+    return false;
+  }
+
   openModal(): void {
     this.showModal = true;
     this.showConfirmation = false;
+    this.createdModelId = null;
+    if (this.isMobileDevice()) {
+      this.showMobileWarning = true;
+    } else {
+      this.showMobileWarning = false;
+    }
   }
 
   closeModal(): void {
     this.showModal = false;
+    this.showMobileWarning = false;
   }
 
   onDepartmentChange(): void {
@@ -86,8 +104,8 @@ export class InfoTools {
 
     this.model3dService.saveModel(newModel).subscribe({
       next: (response) => {
-        this.showModal = false;
         this.isCreating = false;
+        this.showModal = false;
         this.router.navigate(['/new-project/start'], {
           queryParams: { modelId: response.id }
         });
@@ -98,5 +116,25 @@ export class InfoTools {
         alert('Error al crear el proyecto. Intenta de nuevo.');
       }
     });
+  }
+
+  continuarAModelado(): void {
+    // Si ya existe el modelo creado (caso anterior, por seguridad) o si estamos en la fase inicial pre-creación
+    if (this.createdModelId) {
+      this.showModal = false;
+      this.showMobileWarning = false;
+      this.router.navigate(['/new-project/start'], {
+        queryParams: { modelId: this.createdModelId }
+      });
+    } else {
+      // Continuar al formulario de creación
+      this.showMobileWarning = false;
+    }
+  }
+
+  irAMisProyectos(): void {
+    this.showModal = false;
+    this.showMobileWarning = false;
+    this.router.navigate(['/client/projects']);
   }
 }

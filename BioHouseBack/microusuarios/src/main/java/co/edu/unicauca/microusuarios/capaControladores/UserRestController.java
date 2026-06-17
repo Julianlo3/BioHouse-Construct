@@ -31,7 +31,7 @@ public class UserRestController {
         String auth0Id = jwt.getSubject();
 
         // Roles desde el token (custom claim)
-        Object claim = jwt.getClaim("https://Biohouse.com/roles");
+        Object claim = jwt.getClaim("https://BioHouse.com/roles");
 
         List<String> rolesAuth0 = new ArrayList<>();
 

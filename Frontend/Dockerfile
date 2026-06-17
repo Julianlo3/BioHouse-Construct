@@ -13,6 +13,7 @@ RUN npx ng build BiohouseApp --configuration production
 FROM nginx:alpine
 
 COPY --from=build /app/dist/biohouse-app/browser /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
 

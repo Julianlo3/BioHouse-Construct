@@ -44,9 +44,11 @@ export class AdminAsesoresComponent implements OnInit {
   showActivateModal = false;
   asesorAActivar: Asesor | null = null;
 
+  modalPosition: { top: number; left: number } | null = null;
+
   asesores: Asesor[] = [];
   proyectosPorAsesor: Map<number, number> = new Map();
-  proyectosDetalle: AsignacionDTO[] = [];
+  proyectosDetalle: any[] = [];
   cargandoProyectosDetalle = false;
 
   // FEEDBACK
@@ -147,22 +149,64 @@ export class AdminAsesoresComponent implements OnInit {
     );
   }
 
+  private calcularPosicion(event?: MouseEvent): void {
+    if (event && event.target) {
+      const button = event.target as HTMLElement;
+      const rect = button.getBoundingClientRect();
+      const tableWrapper = document.querySelector('.table-wrapper') as HTMLElement;
+      
+      if (tableWrapper) {
+        const tableRect = tableWrapper.getBoundingClientRect();
+        this.modalPosition = {
+          top: Math.max(0, rect.top - tableRect.top + tableWrapper.scrollTop - 50),
+          left: Math.max(0, window.innerWidth / 2 - 350)
+        };
+      } else {
+        this.modalPosition = {
+          top: Math.max(0, rect.top - 50),
+          left: Math.max(0, rect.left - 350)
+        };
+      }
+    } else {
+      this.modalPosition = null;
+    }
+  }
+
   // MODAL DETALLE
-  openDetail(asesor: Asesor): void {
+  openDetail(asesor: Asesor, event?: MouseEvent): void {
     this.selectedAsesor = asesor;
     this.proyectosDetalle = [];
     this.cargandoProyectosDetalle = true;
+    this.calcularPosicion(event);
     this.showDetailModal = true;
 
-    this.asesorService.getProyectosAsignados(asesor.id).subscribe({
-      next: (proyectos) => {
-        this.proyectosDetalle = proyectos;
-        this.cargandoProyectosDetalle = false;
-      },
-      error: () => {
-        this.proyectosDetalle = [];
-        this.cargandoProyectosDetalle = false;
-      }
+    import('rxjs').then(({ forkJoin }) => {
+      forkJoin({
+        proyectosAsignados: this.asesorService.getProyectosAsignados(asesor.id),
+        todosProyectos: this.adminService.getAllProyectos(),
+        todosClientes: this.adminService.getClientes()
+      }).subscribe({
+        next: ({ proyectosAsignados, todosProyectos, todosClientes }) => {
+          this.proyectosDetalle = proyectosAsignados.map(a => {
+            const proyecto = todosProyectos.find(p => p.id === a.proyectoId);
+            const clienteId = a.clienteId || (proyecto ? proyecto.ownerId : null);
+            const cliente = todosClientes.find(c => Number(c.id) === Number(clienteId));
+            
+            return {
+              ...a,
+              proyectoNombre: proyecto ? proyecto.title : `Proyecto #${a.proyectoId}`,
+              clienteNombre: cliente ? `${cliente.nombre} ${cliente.apellido}`.trim() : 'Cliente no encontrado',
+              clienteTelefono: cliente ? cliente.telefono : 'Sin teléfono'
+            };
+          });
+          this.cargandoProyectosDetalle = false;
+        },
+        error: (err) => {
+          console.error('Error cargando detalles del asesor:', err);
+          this.proyectosDetalle = [];
+          this.cargandoProyectosDetalle = false;
+        }
+      });
     });
   }
 
@@ -171,6 +215,7 @@ export class AdminAsesoresComponent implements OnInit {
     this.selectedAsesor = null;
     this.proyectosDetalle = [];
     this.cargandoProyectosDetalle = false;
+    this.modalPosition = null;
   }
 
   // CREAR NUEVO ASESOR
@@ -179,7 +224,7 @@ export class AdminAsesoresComponent implements OnInit {
   }
 
   // EDITAR ASESOR - ABRIR MODAL
-  editAsesor(asesor: Asesor): void {
+  editAsesor(asesor: Asesor, event?: MouseEvent): void {
     this.asesorEnEdicion = { ...asesor, clientes: [...asesor.clientes] };
     this.erroresValidacion = {};
     // Precargar municipios del departamento actual SIN resetear el municipio guardado
@@ -189,6 +234,7 @@ export class AdminAsesoresComponent implements OnInit {
     } else {
       this.municipiosDisponibles = [];
     }
+    this.calcularPosicion(event);
     this.showEditModal = true;
   }
 
@@ -197,6 +243,7 @@ export class AdminAsesoresComponent implements OnInit {
     this.showEditModal = false;
     this.asesorEnEdicion = null;
     this.erroresValidacion = {};
+    this.modalPosition = null;
   }
 
   // GUARDAR - MOSTRAR CONFIRMACIÓN
@@ -218,7 +265,7 @@ export class AdminAsesoresComponent implements OnInit {
     if (!this.asesorEnEdicion) return false;
 
     const soloLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
-    const telefonoRegex = /^[\d\s\+\-\(\)]{7,15}$/;
+    const telefonoRegex = /^[0-9]{10}$/;
 
     // VALIDAR NOMBRE
     if (!this.asesorEnEdicion.nombre || this.asesorEnEdicion.nombre.trim() === '') {
@@ -246,7 +293,7 @@ export class AdminAsesoresComponent implements OnInit {
     if (!this.asesorEnEdicion.telefono || this.asesorEnEdicion.telefono.trim() === '') {
       this.erroresValidacion['telefono'] = 'El teléfono es requerido';
     } else if (!telefonoRegex.test(this.asesorEnEdicion.telefono)) {
-      this.erroresValidacion['telefono'] = 'Teléfono inválido (7-15 dígitos)';
+      this.erroresValidacion['telefono'] = 'El teléfono debe tener exactamente 10 dígitos';
     }
 
     if (!this.asesorEnEdicion.departamento?.trim()) {
@@ -300,8 +347,9 @@ export class AdminAsesoresComponent implements OnInit {
   }
 
   // DESABILITAR ASESOR - ABRE CONFIRMACIÓN
-  deleteAsesor(asesor: Asesor): void {
+  deleteAsesor(asesor: Asesor, event?: MouseEvent): void {
     this.asesorAEliminar = asesor;
+    this.calcularPosicion(event);
     this.showDeleteModal = true;
   }
 
@@ -309,11 +357,13 @@ export class AdminAsesoresComponent implements OnInit {
   closeDeleteModal(): void {
     this.showDeleteModal = false;
     this.asesorAEliminar = null;
+    this.modalPosition = null;
   }
 
   // ACTIVAR ASESOR INACTIVO - ABRIR CONFIRMACIÓN
-  activateAsesor(asesor: Asesor): void {
+  activateAsesor(asesor: Asesor, event?: MouseEvent): void {
     this.asesorAActivar = asesor;
+    this.calcularPosicion(event);
     this.showActivateModal = true;
   }
 
@@ -321,6 +371,7 @@ export class AdminAsesoresComponent implements OnInit {
   closeActivateModal(): void {
     this.showActivateModal = false;
     this.asesorAActivar = null;
+    this.modalPosition = null;
   }
 
   // CONFIRMAR ACTIVACIÓN DEL ASESOR

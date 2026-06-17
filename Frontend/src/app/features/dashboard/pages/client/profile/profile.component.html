@@ -143,8 +143,8 @@
               [class.input-error]="errors['telefono']"
               [readonly]="!editMode"
               [(ngModel)]="editData.telefono"
-              maxlength="15"
-              placeholder="+57 300 000 0000"
+              maxlength="10"
+              placeholder="3000000000"
               type="tel"
             />
             <span class="error-msg" *ngIf="errors['telefono']">

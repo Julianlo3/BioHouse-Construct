@@ -136,8 +136,8 @@ export class ProfileComponent implements OnInit {
 
     if (!this.editData.telefono.trim()) {
       this.errors['telefono'] = 'El teléfono es obligatorio.';
-    } else if (!telefonoRegex.test(this.editData.telefono)) {
-      this.errors['telefono'] = 'Ingresa un teléfono válido (7-15 dígitos).';
+    } else if (!/^[0-9]{10}$/.test(this.editData.telefono)) {
+      this.errors['telefono'] = 'El teléfono debe tener exactamente 10 dígitos.';
     }
 
     return Object.keys(this.errors).length === 0;

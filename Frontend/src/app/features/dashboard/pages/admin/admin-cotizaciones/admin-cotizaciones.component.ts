@@ -125,14 +125,36 @@ export class AdminCotizacionesComponent implements OnInit {
   }
 
   // DETALLE
-  openDetail(cotizacion: CotizacionUI): void {
+  openDetail(cotizacion: CotizacionUI, event?: MouseEvent): void {
     this.selectedCotizacion = cotizacion;
+
+    // Capturar posición del botón si existe el evento
+    if (event && event.target) {
+      const button = event.target as HTMLElement;
+      const rect = button.getBoundingClientRect();
+      const tableWrapper = document.querySelector('.table-wrapper') as HTMLElement;
+      
+      if (tableWrapper) {
+        const tableRect = tableWrapper.getBoundingClientRect();
+        this.modalPosition = {
+          top: Math.max(0, rect.top - tableRect.top + tableWrapper.scrollTop - 50),
+          left: Math.max(0, window.innerWidth / 2 - 200)
+        };
+      } else {
+        this.modalPosition = {
+          top: Math.max(0, rect.top - 50),
+          left: Math.max(0, rect.left - 200)
+        };
+      }
+    }
+
     this.showDetailModal = true;
   }
 
   closeDetail(): void {
     this.showDetailModal = false;
     this.selectedCotizacion = null;
+    this.modalPosition = null;
   }
 
   // CAMBIAR ESTADO

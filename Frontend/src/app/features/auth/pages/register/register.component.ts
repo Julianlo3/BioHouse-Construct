@@ -48,7 +48,7 @@ export class RegisterComponent implements OnInit {
         [Validators.required, Validators.minLength(2)]
       ],
       // Teléfono siempre editable
-      telefono: ['', [Validators.required, Validators.pattern(/^[0-9+\s\-]{8,15}$/)]],
+      telefono: ['', [Validators.required, Validators.pattern(/^[0-9]{10}$/)]],
       departamento: ['', [Validators.required]],
       municipio: ['', [Validators.required]],
       terms: [false, [Validators.requiredTrue]],

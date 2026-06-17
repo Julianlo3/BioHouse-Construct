@@ -53,7 +53,7 @@ export class CreateAsesorComponent {
         '',
         [
           Validators.required,
-          Validators.pattern(/^[0-9+\s\-]{8,15}$/)
+          Validators.pattern(/^[0-9]{10}$/)
         ]
       ],
 

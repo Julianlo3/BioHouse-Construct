@@ -43,6 +43,7 @@ export class AdminUsuariosComponent implements OnInit {
   showEstadoModal = false;
   clienteToEdit: Cliente | null = null;
   newEstado = true;
+  modalPosition: { top: number; left: number } | null = null;
 
   constructor(
     private adminService: AdminService,
@@ -68,8 +69,8 @@ export class AdminUsuariosComponent implements OnInit {
             )
           ).sort();
      },
-    error: (err) => console.error('❌ Error cargando clientes:', err)
-  });
+     error: (err) => console.error('❌ Error cargando clientes:', err)
+   });
   }
 
   get filteredClientes(): Usuario[] {
@@ -93,20 +94,63 @@ export class AdminUsuariosComponent implements OnInit {
   }
 
   // DETALLE
-  openDetail(cliente: Cliente): void {
+  openDetail(cliente: Cliente, event?: MouseEvent): void {
     this.selectedCliente = cliente;
+    
+    // Capturar posición del botón si existe el evento
+    if (event && event.target) {
+      const button = event.target as HTMLElement;
+      const rect = button.getBoundingClientRect();
+      const tableWrapper = document.querySelector('.table-wrapper') as HTMLElement;
+      
+      if (tableWrapper) {
+        const tableRect = tableWrapper.getBoundingClientRect();
+        this.modalPosition = {
+          top: Math.max(0, rect.top - tableRect.top + tableWrapper.scrollTop - 50),
+          left: Math.max(0, window.innerWidth / 2 - 200)
+        };
+      } else {
+        this.modalPosition = {
+          top: Math.max(0, rect.top - 50),
+          left: Math.max(0, rect.left - 200)
+        };
+      }
+    }
+
     this.showDetailModal = true;
   }
 
   closeDetail(): void {
     this.showDetailModal = false;
     this.selectedCliente = null;
+    this.modalPosition = null;
   }
 
   // CAMBIAR ESTADO
-  openEstadoModal(cliente: Cliente): void {
+  openEstadoModal(cliente: Cliente, event?: MouseEvent): void {
     this.clienteToEdit = cliente;
     this.newEstado = cliente.estado;
+
+    // Capturar posición del botón si existe el evento
+    if (event && event.target) {
+      const button = event.target as HTMLElement;
+      const rect = button.getBoundingClientRect();
+      const tableWrapper = document.querySelector('.table-wrapper') as HTMLElement;
+      
+      if (tableWrapper) {
+        const tableRect = tableWrapper.getBoundingClientRect();
+        this.modalPosition = {
+          top: Math.max(0, rect.top - tableRect.top + tableWrapper.scrollTop - 50),
+          left: Math.max(0, window.innerWidth / 2 - 200)
+        };
+      } else {
+        this.modalPosition = {
+          top: Math.max(0, rect.top - 50),
+          left: Math.max(0, rect.left - 200)
+        };
+      }
+    }
+
     this.showEstadoModal = true;
   }
 
@@ -114,6 +158,7 @@ export class AdminUsuariosComponent implements OnInit {
     this.showEstadoModal = false;
     this.clienteToEdit = null;
     this.newEstado = true;
+    this.modalPosition = null;
   }
 
 saveEstado(): void {

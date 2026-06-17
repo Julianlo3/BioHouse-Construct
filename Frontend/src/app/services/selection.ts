@@ -2,6 +2,13 @@ import { Injectable, ChangeDetectorRef } from '@angular/core';
 import * as THREE from 'three';
 import { SceneService } from './scene';
 
+/** Gestiona la seleccion de objetos 3D mediante Raycaster.
+ *  Proporciona:
+ *  - Deteccion de clics y hover en la escena Three.js
+ *  - Highlighting del bloque seleccionado (color rojo)
+ *  - Restauracion del color original al deseleccionar (blanco)
+ *  - Metodos para encontrar grupos raiz y tipos de materiales
+ *  - Raycasting para decoraciones y elementos especiales */
 @Injectable({
   providedIn: 'root',
 })

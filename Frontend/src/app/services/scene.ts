@@ -4,6 +4,11 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { AssetLoaderService } from './asset-loader';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 
+/** Gestiona la escena Three.js: renderer WebGL, camara perspectiva,
+ *  OrbitControls, skybox HDR, suelo de pasto con relieve, montanas de borde,
+ *  luces y materiales. Proporciona metodos para agregar/remover objetos,
+ *  controlar opacidad de muros y pisos, y limpiar la escena.
+ *  Sistema de coordenadas: X (ancho), Y (altura), Z (profundidad). */
 @Injectable({
   providedIn: 'root',
 })

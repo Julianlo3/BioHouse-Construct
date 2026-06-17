@@ -1,27 +1,83 @@
-# BiohouseApp
+# BioHouse Construct - Frontend
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.0.0.
+Aplicacion Angular 17 para diseno arquitectonico 3D de viviendas modulares con material Bloqueplas. Incluye editor 3D basado en Three.js, sistema de roles (Admin/Asesor/Cliente), cotizaciones automaticas y generacion de reportes.
 
-## Development server
+## Stack tecnologico
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+- Angular 17 (standalone components)
+- Three.js (motor 3D WebGL)
+- Auth0 (autenticacion y autorizacion)
+- ng2-charts (graficos)
+- jsPDF + jspdf-autotable (generacion de PDFs)
 
-## Code scaffolding
+## Requisitos
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- Node.js 18+
+- Angular CLI 17
+- Backend corriendo en `${environment}`
 
-## Build
+## Instalacion
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```bash
+npm install
+ng serve
+```
 
-## Running unit tests
+Navegar a `http://localhost:4200/`.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Variables de entorno (Auth0)
 
-## Running end-to-end tests
+Configuradas en `src/app/app.config.ts`:
+- Domain: `dev-vq65v0hxzkvb44f0.us.auth0.com`
+- ClientId: Ver en archivo de configuracion
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+## Estructura del proyecto
 
-## Further help
+```
+src/app/
+  core/             # Servicios centrales, guards, interceptors, modelos de datos
+    guards/         # authGuard, adminGuard, clienteGuard
+    init/           # Inicializadores (APP_INITIALIZER)
+    interceptors/   # Interceptor HTTP Auth0
+    models/         # Interfaces de datos (Usuario, Proyecto, Cotizacion, Material)
+    services/       # AuthService, AdminService, AsesorService, ClienteService, etc.
+  features/         # Modulos de funcionalidad
+    auth/           # Login, registro, politica de datos
+    home/           # Landing page
+    dashboard/      # Paneles por rol (Admin, Asesor, Cliente)
+    model/          # Editor 3D (model3d, actions-model, DTOs)
+  layout/           # Layouts por rol (public, client, admin, asesor)
+  services/         # Servicios del motor 3D
+  constants/        # Constantes (texturas, modelos 3D)
+  assets/           # Modelos GLB, texturas, iconos SVG, datos geograficos
+```
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+## Roles del sistema
+
+| Ruta | Rol | Descripcion |
+|------|-----|-------------|
+| `/` | Publico | Landing page |
+| `/dashboard` | Admin/Asesor/Cliente | Panel segun rol |
+| `/new-project` | Cliente | Crear proyecto y editor 3D |
+| `/login` | Publico | Redirige a Auth0 |
+| `/register` | Usuario | Completar perfil post-registro |
+
+## Arquitectura del motor 3D
+
+Ver [ARCHITECTURE.md](./ARCHITECTURE.md) para documentacion detallada del editor 3D, incluyendo:
+
+- Flujo de datos entre servicios
+- Sistema de coordenadas y unidades
+- Formato compacto de guardado (WallSegmentDTO, BlockModificationDTO, FloorMetadataDTO)
+- Algoritmo de calculo de area (Wall-follower)
+- Modos de operacion del editor
+
+## Pruebas
+
+```bash
+ng test     # Pruebas unitarias con Karma
+```
+
+## Backend
+
+API REST en Spring Boot. Endpoints base: `${environment}/api/v1/`

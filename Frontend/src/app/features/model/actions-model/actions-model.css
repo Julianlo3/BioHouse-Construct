@@ -325,6 +325,178 @@
   transform: scale(1.05);
 }
 
+/* Estilos específicos para el modal de modelo no guardado */
+.unsaved-modal {
+  background: linear-gradient(135deg, var(--nat-1) 0%, #2d5a24 100%);
+  max-width: 450px;
+  padding: 40px;
+  border: 2px solid var(--nat-5);
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6),
+              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.unsaved-modal .modal-header {
+  margin-bottom: 20px;
+}
+
+.unsaved-modal h3 {
+  color: #FFD700;
+  font-size: 1.3rem;
+  margin: 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.unsaved-modal .modal-desc {
+  color: var(--nat-2);
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.unsaved-modal .modal-desc strong {
+  color: var(--nat-3);
+  font-weight: 600;
+}
+
+.unsaved-modal .modal-info-box {
+  background: rgba(91, 194, 76, 0.15);
+  border-left: 4px solid var(--nat-5);
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+.unsaved-modal .modal-info-box p {
+  color: var(--nat-2);
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.unsaved-modal .modal-info-box strong {
+  color: var(--nat-3);
+}
+
+.unsaved-modal .btn-confirm {
+  background: linear-gradient(135deg, var(--nat-5) 0%, #4caf50 100%);
+  min-width: 150px;
+  font-size: 1rem;
+  padding: 12px 30px;
+}
+
+.unsaved-modal .btn-confirm:hover {
+  background: linear-gradient(135deg, #66bb6a 0%, #5cb85c 100%);
+}
+
+/* ─── Estilos para Modal de Actualización de Cotización ─────────────────── */
+.update-price-modal {
+  background: linear-gradient(135deg, #2d5a24 0%, var(--nat-1) 100%);
+  max-width: 450px;
+  padding: 40px;
+  border: 2px solid #5DC24C;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6),
+              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.update-price-modal .modal-header {
+  margin-bottom: 20px;
+}
+
+.update-price-modal h3 {
+  color: #66bb6a;
+  font-size: 1.3rem;
+  margin: 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.update-price-modal .modal-desc {
+  color: var(--nat-2);
+  font-size: 1rem;
+  line-height: 1.5;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.update-price-modal .modal-desc strong {
+  color: var(--nat-3);
+  font-weight: 600;
+}
+
+.update-price-modal .modal-info-box {
+  background: rgba(91, 194, 76, 0.2);
+  border-left: 4px solid #66bb6a;
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+.update-price-modal .modal-info-box.info-update {
+  background: rgba(102, 187, 106, 0.15);
+  border-left-color: var(--nat-5);
+}
+
+.update-price-modal .modal-info-box p {
+  color: var(--nat-2);
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.update-price-modal .modal-info-box strong {
+  color: #66bb6a;
+}
+
+.update-price-modal .modal-actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.update-price-modal .btn-confirm,
+.update-price-modal .btn-cancel {
+  padding: 12px 30px;
+  border-radius: 8px;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 150px;
+  font-size: 0.95rem;
+}
+
+.update-price-modal .btn-confirm {
+  background: linear-gradient(135deg, #66bb6a 0%, var(--nat-5) 100%);
+  color: var(--black);
+}
+
+.update-price-modal .btn-confirm:hover:not(:disabled) {
+  background: linear-gradient(135deg, #81c784 0%, #5DC24C 100%);
+  transform: scale(1.05);
+}
+
+.update-price-modal .btn-confirm:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.update-price-modal .btn-cancel {
+  background-color: #ff6b6b;
+  color: var(--white);
+}
+
+.update-price-modal .btn-cancel:hover:not(:disabled) {
+  background-color: #ff5252;
+  transform: scale(1.05);
+}
+
+.update-price-modal .btn-cancel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Tutoriales y Cámara */
 #tutorials {
   position: fixed;
@@ -475,9 +647,146 @@
   resize: vertical;
 }
 
-/* Botón Desactivado / Fuera de Paso del Pipeline */
 .action-button.main-dark.disabled-step {
   opacity: 0.45;
   filter: grayscale(0.65);
   cursor: not-allowed !important;
-}
+}
+
+/* ─── Modal de Reporte Premium ──────────────────────────────────────── */
+.report-modal {
+  background: linear-gradient(135deg, rgba(52, 168, 83, 0.95) 0%, rgba(180, 212, 53, 0.95) 100%) !important;
+  backdrop-filter: blur(15px);
+  padding: 30px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  text-align: left;
+  width: 90%;
+  max-width: 480px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+  color: #111111 !important;
+  animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+@keyframes slideUpFade {
+  from { opacity: 0; transform: translateY(20px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.report-modal h3 {
+  color: #0b2e13 !important; /* Very dark green for contrast */
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 1.4rem;
+  text-align: center;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  padding-bottom: 15px;
+  text-transform: uppercase;
+}
+
+.report-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.report-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  padding: 15px;
+  transition: all 0.2s ease;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+}
+
+.report-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+.report-card h4 {
+  color: #0b2e13 !important;
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px dashed rgba(0,0,0,0.15);
+  padding-bottom: 8px;
+}
+
+.report-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.report-item span:first-child {
+  color: #1a4015 !important;
+  font-weight: 500;
+}
+
+.report-item span:last-child {
+  font-weight: 700;
+  color: #0b2e13 !important;
+}
+
+.report-total-card {
+  background: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 20px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+.report-total-card p {
+  color: #1a4015 !important;
+  margin: 0 0 5px 0;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.report-total-card h2 {
+  color: #0b2e13 !important;
+  margin: 0;
+  font-size: 2.2rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.report-modal .modal-actions {
+  margin-top: 10px;
+}
+
+.report-modal .btn-confirm {
+  width: 100%;
+  padding: 12px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  background: #ffffff !important;
+  color: #0b2e13 !important;
+  border-radius: 8px;
+  border: 1px solid rgba(0,0,0,0.1);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.report-modal .btn-confirm:hover {
+  background: #e2e8f0 !important;
+  transform: translateY(-2px);
+}
+

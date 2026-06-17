@@ -11,14 +11,18 @@ import {
   MaterialsResponse,
   PriceRequest
 } from '../features/model/DTO/dto';
+import { environment } from '../../../environment/environment';
 
+/** Cliente HTTP para la API de modelos 3D del backend Spring Boot.
+ *  Endpoints base: ${environment}/api/v1/models
+ *  Proporciona operaciones CRUD para modelos y generacion de reportes. */
 @Injectable({
   providedIn: 'root'
 })
 export class Model3dService {
 
   // URL base apuntando a tu controlador de Spring Boot
-  private readonly API_URL = 'http://localhost:8081/api/v1/models';
+  private readonly API_URL = `${environment.apiUrl}/v1/models`;
 
   constructor(private http: HttpClient) { }
 
@@ -63,7 +67,15 @@ export class Model3dService {
     return this.http.delete<void>(`${this.API_URL}/delete`, { body: request });
   }
 
-  generateReport(request: PriceRequest): Observable<void>{
-    return this.http.post<void>(`${this.API_URL}/price`,  request );
+  generateReport(request: PriceRequest): Observable<any> {
+    return this.http.post<any>(`${this.API_URL}/price`, request);
+  }
+
+  /**
+   * Actualiza una cotización existente.
+   * Mapea al @PutMapping("/price/{id}") del controlador.
+   */
+  updateReport(priceId: number, request: PriceRequest): Observable<any> {
+    return this.http.put<any>(`${this.API_URL}/price/${priceId}`, request);
   }
 }

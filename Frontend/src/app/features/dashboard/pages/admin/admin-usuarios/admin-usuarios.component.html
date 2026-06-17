@@ -23,19 +23,17 @@
         class="search-input"
       />
     </div>
-    <div class="search-box select-box" style="margin-right: 15px;">
-      <span class="search-icon">🌎</span>
-      <select [(ngModel)]="selectedRegion" class="search-input">
-        <option value="">Todas las regiones</option>
-        <option *ngFor="let reg of regions" [value]="reg">{{ reg }}</option>
-      </select>
-    </div>
-    <div class="search-box select-box">
-      <span class="search-icon">🔽</span>
-      <select [(ngModel)]="selectedEstado" class="search-input">
+    <div class="filter-estado">
+      <select [(ngModel)]="selectedEstado" class="estado-select">
         <option value="">Todos los estados</option>
         <option value="Activo">Activo</option>
         <option value="Inactivo">Inactivo</option>
+      </select>
+    </div>
+    <div class="filter-region">
+      <select [(ngModel)]="selectedRegion" class="estado-select">
+        <option value="">Todas las regiones</option>
+        <option *ngFor="let r of regions" [value]="r">{{ r }}</option>
       </select>
     </div>
   </div>
@@ -54,8 +52,8 @@
         <thead>
           <tr>
             <th>Cliente</th>
-            <th>Teléfono</th>
             <th>Región</th>
+            <th>Teléfono</th>
             <th>Fecha registro</th>
             <th>Última sesión</th>
             <th>Estado</th>
@@ -78,15 +76,18 @@
               </div>
             </td>
 
+            <!-- REGIÓN -->
+            <td>
+              <div class="cell-text">
+                {{ cliente.departamento || 'Sin región' }}
+                <p class="muted" *ngIf="cliente.municipio">
+                  {{ cliente.municipio }}
+                </p>
+              </div>
+            </td>
             <!-- TELÉFONO -->
             <td>
               <span class="cell-text">{{ "+57 "+ cliente.telefono }}</span>
-            </td>
-
-            <!-- REGIÓN -->
-            <td>
-             <!-- <span class="cell-text" *ngIf="cliente.departamento">{{ cliente.municipio }}, {{ cliente.departamento }}</span>
-              <span class="cell-text text-gray-400" *ngIf="!cliente.departamento">Sin región</span>
             </td>
 
             <!-- FECHA REGISTRO -->
@@ -165,6 +166,13 @@
           <div class="detail-item">
             <span class="detail-label">Última sesión</span>
             <span class="detail-value">{{ selectedCliente.ultimaSesion | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Región</span>
+            <span class="detail-value">{{ selectedCliente.departamento || 'Sin región' }}
+             <span *ngIf="selectedCliente.municipio">{{ selectedCliente.municipio }}</span>
+            </span>
           </div>
         </div>
 

@@ -1,18 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminService } from '../../../../../core/services/admin.service';
+import { forkJoin } from 'rxjs';
+import { Model3DResponseUnique } from '../../../../../features/model/DTO/dto';
+import { ProyectoService } from '../../../../../core/services/proyecto.service';
 import { AsesorService } from '../../../../../core/services/asesor.service';
-import { Proyecto, EstadoProyectoEnum } from '../../../../../core/models/proyecto.model';
-import { Usuario } from '../../../../../core/models/usuario.model';
-
-interface Asesor {
-  id: number;
-  nombre: string;
-  apellido: string;
-  email?: string;
-  telefono?: string;
-}
+import { AsignacionDTO, AsignarProyectoRequest } from '../../../../../core/models/asignacion.model';
+import { AsesorBasico } from '../../../../../core/models/asesor.model';
 
 @Component({
   selector: 'app-admin-proyectos',
@@ -24,86 +18,103 @@ interface Asesor {
 export class AdminProyectosComponent implements OnInit {
 
   searchTerm = '';
-  selectedEstado = '';
-  
-  proyectos: Proyecto[] = [];
-  asesores: Asesor[] = [];
+  loading = true;
 
-  // MODAL ASIGNAR ASESOR
+  proyectos: Model3DResponseUnique[] = [];
+  asesores: AsesorBasico[] = [];
+  asignacionesPorProyecto: Map<number, number> = new Map();
+
   showAsesorModal = false;
-  proyectoToAssignAsesor: Proyecto | null = null;
+  proyectoToAssignAsesor: Model3DResponseUnique | null = null;
   selectedAsesorId: number | null = null;
+  cargandoAsesores = false;
+
+  feedbackMessage = '';
+  feedbackType: 'success' | 'error' = 'success';
+  showFeedback = false;
+  private feedbackTimeout?: ReturnType<typeof setTimeout>;
 
   constructor(
-    private adminService: AdminService
+    private proyectoService: ProyectoService,
+    private asesorService: AsesorService
   ) {}
 
   ngOnInit(): void {
-    // Cargar proyectos (Cuando el endpoint esté listo)
-    this.adminService.getAllProyectos().subscribe({
-      next: (proyectos) => {
+    forkJoin({
+      proyectos: this.proyectoService.getAllProyectos(),
+      asignaciones: this.asesorService.getAsignacionesActivas(),
+      asesores: this.asesorService.getAsesores()
+    }).subscribe({
+      next: ({ proyectos, asignaciones, asesores }) => {
         this.proyectos = proyectos || [];
-      },
-      error: (err) => {
-        console.warn('Endpoint de proyectos aún no implementado en backend o error:', err);
-        // Descomentar para ver datos de prueba si se desea
-        /*
-        this.proyectos = [
-          { id: 1, nombre: 'Casa de Campo', usuarioId: 101, ancho: 10, largo: 20, numeroPisos: 1, puertas: 4, ventanas: 8, area: 200, fecha: '2026-05-10', estado: EstadoProyectoEnum.EN_PROCESO, asesorId: null },
-          { id: 2, nombre: 'Edificio Residencial', usuarioId: 102, ancho: 20, largo: 30, numeroPisos: 5, puertas: 25, ventanas: 50, area: 600, fecha: '2026-05-15', estado: EstadoProyectoEnum.PENDIENTE, asesorId: null }
-        ];
-        */
-      }
-    });
-
-    // Cargar asesores disponibles
-    this.adminService.getAsesores().subscribe({
-      next: (asesoresData) => {
-        // Mapear de Usuario a Asesor
-        this.asesores = asesoresData.map(a => ({
+        this.asesores = asesores.map(a => ({
           id: a.id,
           nombre: a.nombre,
           apellido: a.apellido,
-          email: a.email,
+          email: a.correo,
           telefono: a.telefono
         }));
+        this.asignacionesPorProyecto = new Map(
+          (asignaciones || []).map(a => [a.proyectoId, a.asesorId])
+        );
+        this.loading = false;
       },
-      error: (err) => console.error('Error cargando asesores:', err)
+      error: (err) => {
+        console.error('Error cargando datos:', err);
+        this.loading = false;
+      }
     });
   }
 
-  get filteredProyectos(): Proyecto[] {
+  private buildAsignacionPayload(
+    proyecto: Model3DResponseUnique,
+    asesorId: number
+  ): AsignarProyectoRequest {
+    return {
+      asesorId,
+      proyectoId: proyecto.id,
+      clienteId: proyecto.ownerId
+    };
+  }
+
+  trackByProyectoId(_index: number, p: Model3DResponseUnique): number {
+    return p.id;
+  }
+
+  get filteredProyectos(): Model3DResponseUnique[] {
     return this.proyectos.filter(p => {
-      const matchSearch = p.nombre.toLowerCase().includes(this.searchTerm.toLowerCase());
-      const matchEstado = this.selectedEstado ? p.estado === this.selectedEstado : true;
-      return matchSearch && matchEstado;
+      const matchSearch = (p.title || '').toLowerCase().includes(this.searchTerm.toLowerCase());
+      return matchSearch;
     });
-  }
-
-  getEstadoBadge(estado: EstadoProyectoEnum | string): string {
-    switch (estado) {
-      case EstadoProyectoEnum.COMPLETADO:
-        return 'badge-activo';
-      case EstadoProyectoEnum.EN_PROCESO:
-        return 'badge-warning';
-      case EstadoProyectoEnum.PENDIENTE:
-      case EstadoProyectoEnum.BORRADOR:
-      default:
-        return 'badge-inactivo';
-    }
   }
 
   getAsesorNombre(asesorId: number | null | undefined): string {
     if (!asesorId) return 'Sin asesor';
     const asesor = this.asesores.find(a => a.id === asesorId);
-    return asesor ? `${asesor.nombre} ${asesor.apellido}` : 'Sin asesor';
+    return asesor ? `${asesor.nombre} ${asesor.apellido}` : `Asesor #${asesorId}`;
   }
 
-  // ASIGNAR ASESOR MODAL
-  openAsesorModal(proyecto: Proyecto): void {
+  openAsesorModal(proyecto: Model3DResponseUnique): void {
     this.proyectoToAssignAsesor = proyecto;
-    this.selectedAsesorId = proyecto.asesorId || null;
+    this.selectedAsesorId = this.asignacionesPorProyecto.get(proyecto.id) ?? null;
     this.showAsesorModal = true;
+
+    if (this.asesores.length === 0) {
+      this.cargandoAsesores = true;
+      this.asesorService.getAsesores().subscribe({
+        next: (data) => {
+          this.asesores = data.map(a => ({
+            id: a.id,
+            nombre: a.nombre,
+            apellido: a.apellido,
+            email: a.correo,
+            telefono: a.telefono
+          }));
+          this.cargandoAsesores = false;
+        },
+        error: () => this.cargandoAsesores = false
+      });
+    }
   }
 
   closeAsesorModal(): void {
@@ -112,34 +123,76 @@ export class AdminProyectosComponent implements OnInit {
     this.selectedAsesorId = null;
   }
 
+  getAsesorIdProyecto(proyectoId: number): number | null {
+    return this.asignacionesPorProyecto.get(proyectoId) ?? null;
+  }
+
   saveAsesor(): void {
-    if (!this.proyectoToAssignAsesor || !this.selectedAsesorId) {
-       this.closeAsesorModal();
-       return;
+    if (!this.proyectoToAssignAsesor) {
+      this.closeAsesorModal();
+      return;
     }
 
-    const projectId = this.proyectoToAssignAsesor.id;
-    const asesorId = this.selectedAsesorId;
+    const proyecto = this.proyectoToAssignAsesor;
+    const asesorActual = this.asignacionesPorProyecto.get(proyecto.id);
 
-    this.adminService.asignarAsesorAProyecto(projectId, asesorId).subscribe({
-      next: (updatedProyecto) => {
-        const index = this.proyectos.findIndex(p => p.id === projectId);
-        if (index !== -1) {
-          this.proyectos[index].asesorId = asesorId; // temporal fallback si no retorna el actualizado completo
-          this.proyectos = [...this.proyectos];
+    if (!this.selectedAsesorId) {
+      if (!asesorActual) {
+        this.closeAsesorModal();
+        return;
+      }
+      this.asesorService.desasignarAsesorDeProyecto(proyecto.id).subscribe({
+        next: () => {
+          this.asignacionesPorProyecto.delete(proyecto.id);
+          this.mostrarMensaje('Asesor desasignado correctamente', 'success');
+          this.closeAsesorModal();
+        },
+        error: () => {
+          this.mostrarMensaje('No se pudo desasignar el asesor. Intenta de nuevo.', 'error');
+          this.closeAsesorModal();
         }
+      });
+      return;
+    }
+
+    if (asesorActual === this.selectedAsesorId) {
+      this.mostrarMensaje('Este asesor ya estaba asignado al proyecto', 'success');
+      this.closeAsesorModal();
+      return;
+    }
+
+    this.asesorService.asignarAsesorAProyecto(
+      this.buildAsignacionPayload(proyecto, this.selectedAsesorId)
+    ).subscribe({
+      next: (asignacion) => {
+        this.asignacionesPorProyecto.set(proyecto.id, asignacion.asesorId);
+        this.mostrarMensaje('Asesor asignado correctamente', 'success');
         this.closeAsesorModal();
       },
-      error: (err) => {
-        console.warn('Error asignando asesor (el endpoint podría no estar implementado aún):', err);
-        // Mock update just to show the UI works
-        const index = this.proyectos.findIndex(p => p.id === projectId);
-        if (index !== -1) {
-          this.proyectos[index].asesorId = asesorId;
-          this.proyectos = [...this.proyectos];
-        }
+      error: () => {
+        this.mostrarMensaje('No se pudo asignar el asesor. Intenta de nuevo.', 'error');
         this.closeAsesorModal();
       }
     });
+  }
+
+  cerrarMensaje(): void {
+    this.showFeedback = false;
+    this.feedbackMessage = '';
+    if (this.feedbackTimeout) {
+      clearTimeout(this.feedbackTimeout);
+    }
+  }
+
+  private mostrarMensaje(mensaje: string, tipo: 'success' | 'error'): void {
+    this.feedbackMessage = mensaje;
+    this.feedbackType = tipo;
+    this.showFeedback = true;
+
+    if (this.feedbackTimeout) {
+      clearTimeout(this.feedbackTimeout);
+    }
+
+    this.feedbackTimeout = setTimeout(() => this.cerrarMensaje(), 4500);
   }
 }

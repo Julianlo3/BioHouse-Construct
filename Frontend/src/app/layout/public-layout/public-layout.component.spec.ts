@@ -10,7 +10,7 @@ describe('PublicLayoutComponent', () => {
     await TestBed.configureTestingModule({
       imports: [PublicLayoutComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(PublicLayoutComponent);
     component = fixture.componentInstance;

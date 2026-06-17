@@ -66,6 +66,7 @@ public class PriceServiceTest {
                 1,
                 new float[]{50.0f, 75.5f, 60.0f},
                 892500.0f,
+                "Pendiente",
                 testDateTime,
                 testDateTime
         );

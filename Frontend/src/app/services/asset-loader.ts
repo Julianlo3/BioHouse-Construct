@@ -11,6 +11,10 @@ const MODEL_PATHS = {
   window: '/assets/models/Ventana.glb',
 } as const;
 
+/** Carga y configura assets del motor 3D: texturas PBR (pasto, concreto,
+ *  columnas corrugadas) y modelos GLB (bloque, puerta, ventana).
+ *  Proporciona metodos para obtener materiales ya configurados con
+ *  repeticion de texturas, anisotropia y espacios de color correctos. */
 @Injectable({
   providedIn: 'root',
 })

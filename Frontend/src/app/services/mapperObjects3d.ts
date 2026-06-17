@@ -1,7 +1,7 @@
-// En un archivo de utilidades o dentro del nuevo servicio
 import * as THREE from 'three';
 import { MaterialsResponse } from '../features/model/DTO/dto';
 
+/** Utilidad estatica para convertir objetos Three.js a DTOs de la API. */
 export class ModelMapper {
   /**
    * Convierte un objeto 3D de Three.js a un MaterialsResponse DTO.

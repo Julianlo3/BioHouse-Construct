@@ -1,4 +1,4 @@
-<div class="p-6">
+<div class="reportes-container animate-fade">
   <div class="mb-8 flex justify-between items-center">
     <div>
       <h1 class="text-3xl font-bold text-gray-800">Panel de Reportes</h1>
@@ -17,8 +17,18 @@
         💰
       </div>
       <div>
-        <p class="text-sm text-gray-500 font-medium">Ingresos Estimados</p>
-        <p class="text-2xl font-bold text-gray-800">${{ kpis.totalIngresos | number }}</p>
+        <p class="text-sm text-gray-500 font-medium">Precio Promedio Estimado</p>
+        <p class="text-2xl font-bold text-gray-800">${{ kpis.promedioPrecio | number:'1.0-0' }}</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center gap-4 transition hover:shadow-md">
+      <div class="w-14 h-14 rounded-full bg-yellow-50 text-yellow-500 flex items-center justify-center text-2xl">
+        📐
+      </div>
+      <div>
+        <p class="text-sm text-gray-500 font-medium">Área Promedio (m²)</p>
+        <p class="text-2xl font-bold text-gray-800">{{ kpis.promedioArea | number:'1.0-2' }}</p>
       </div>
     </div>
 
@@ -106,5 +116,4 @@
       </table>
     </div>
   </div>
-
 </div>

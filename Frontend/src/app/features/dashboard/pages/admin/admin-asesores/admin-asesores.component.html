@@ -1,5 +1,16 @@
 <div class="asesores-container animate-fade">
 
+  <!-- FEEDBACK BANNER -->
+  <div
+    *ngIf="showFeedback"
+    class="feedback-banner"
+    [class.feedback-success]="feedbackType === 'success'"
+    [class.feedback-error]="feedbackType === 'error'"
+  >
+    <span>{{ feedbackMessage }}</span>
+    <button type="button" class="feedback-close" (click)="showFeedback = false">×</button>
+  </div>
+
   <!-- ENCABEZADO -->
   <div class="page-header">
     <div>
@@ -55,7 +66,7 @@
             <th>Asesor</th>
             <th>Teléfono</th>
             <th>Región</th>
-            <th>Clientes</th>
+            <th>Proyectos</th>
             <th>Estado</th>
             <th>Acciones</th>
           </tr>
@@ -87,11 +98,11 @@
               <span class="cell-text text-gray-400" *ngIf="!asesor.departamento">Sin región</span>
             </td>
 
-            <!-- CLIENTES -->
+            <!-- PROYECTOS -->
             <td>
               <div class="proyectos-cell">
-                <span class="proyectos-count">{{ asesor.clientes.length }}</span>
-                <span class="proyectos-label">cliente{{ asesor.clientes.length !== 1 ? 's' : '' }}</span>
+                <span class="proyectos-count">{{ getProyectosCount(asesor.id) }}</span>
+                <span class="proyectos-label">proyecto{{ getProyectosCount(asesor.id) !== 1 ? 's' : '' }}</span>
               </div>
             </td>
 
@@ -107,8 +118,8 @@
               <div class="actions">
                 <button class="btn-action btn-detail"
                         (click)="openDetail(asesor)"
-                        [disabled]="asesor.clientes.length === 0"
-                        title="Ver clientes asignados">
+                        [disabled]="getProyectosCount(asesor.id) === 0"
+                        title="Ver proyectos asignados">
                   👁️
                 </button>
                 <button class="btn-action btn-edit"
@@ -139,13 +150,13 @@
 
   </div>
 
-  <!-- MODAL CLIENTES -->
+  <!-- MODAL PROYECTOS -->
   <div class="modal-overlay" *ngIf="showDetailModal">
     <div class="modal-backdrop" (click)="closeDetail()"></div>
     <div class="modal-card animate-fade">
 
       <div class="modal-header-green">
-        <h2 class="modal-title">Clientes Asignados</h2>
+        <h2 class="modal-title">Proyectos Asignados</h2>
       </div>
 
       <div class="modal-body" *ngIf="selectedAsesor">
@@ -157,22 +168,24 @@
           {{ selectedAsesor.nombre }} {{ selectedAsesor.apellido }}
         </h3>
 
-        <div class="clientes-list" *ngIf="selectedAsesor.clientes.length > 0">
-          <div class="cliente-item" *ngFor="let cliente of selectedAsesor.clientes">
-            <div class="cliente-avatar">
-              {{ getInitials(cliente.nombre, cliente.apellido) }}
-            </div>
+        <div class="empty-clientes" *ngIf="cargandoProyectosDetalle">
+          <p class="empty-text">Cargando proyectos...</p>
+        </div>
+
+        <div class="clientes-list" *ngIf="!cargandoProyectosDetalle && proyectosDetalle.length > 0">
+          <div class="cliente-item" *ngFor="let proyecto of proyectosDetalle">
+            <div class="cliente-avatar">🏗️</div>
             <div class="cliente-info">
-              <p class="cliente-name">{{ cliente.nombre }} {{ cliente.apellido }}</p>
-              <p class="cliente-email">{{ cliente.correo }}</p>
-              <p class="cliente-phone">{{ cliente.telefono }}</p>
+              <p class="cliente-name">Proyecto #{{ proyecto.proyectoId }}</p>
+              <p class="cliente-email">Estado: {{ proyecto.estado }}</p>
+              <p class="cliente-phone">ID asignación: #{{ proyecto.id }}</p>
             </div>
           </div>
         </div>
 
-        <div class="empty-clientes" *ngIf="selectedAsesor.clientes.length === 0">
+        <div class="empty-clientes" *ngIf="!cargandoProyectosDetalle && proyectosDetalle.length === 0">
           <p class="empty-icon">📭</p>
-          <p class="empty-text">Sin clientes asignados</p>
+          <p class="empty-text">Sin proyectos asignados</p>
         </div>
 
       </div>
@@ -197,82 +210,130 @@
 
         <form class="edit-form">
 
-          <div class="form-group">
-            <label class="modal-label">Nombre <span class="char-count">{{ asesorEnEdicion.nombre.length || 0 }}/30</span></label>
-            <input
-              type="text"
-              class="form-input"
-              [ngClass]="{ 'form-input-error': erroresValidacion['nombre'] }"
-              [(ngModel)]="asesorEnEdicion.nombre"
-              (input)="limpiarErrorCampo('nombre')"
-              name="nombre"
-              maxlength="30"
-              placeholder="Ingrese el nombre"
-            />
-            <span class="form-error" *ngIf="erroresValidacion['nombre']">
-              {{ erroresValidacion['nombre'] }}
-            </span>
-          </div>
+      <!-- NOMBRE -->
+      <div class="form-group">
+        <label class="modal-label">
+          Nombre
+          <span class="char-count">
+            {{ asesorEnEdicion.nombre.length || 0 }}/30
+          </span>
+        </label>
 
-          <div class="form-group">
-            <label class="modal-label">Apellido <span class="char-count">{{ asesorEnEdicion.apellido.length || 0 }}/30</span></label>
-            <input
-              type="text"
-              class="form-input"
-              [ngClass]="{ 'form-input-error': erroresValidacion['apellido'] }"
-              [(ngModel)]="asesorEnEdicion.apellido"
-              (input)="limpiarErrorCampo('apellido')"
-              name="apellido"
-              maxlength="30"
-              placeholder="Ingrese el apellido"
-            />
-            <span class="form-error" *ngIf="erroresValidacion['apellido']">
-              {{ erroresValidacion['apellido'] }}
-            </span>
-          </div>
+        <input
+          type="text"
+          class="form-input"
+          [ngClass]="{ 'form-input-error': erroresValidacion['nombre'] }"
+          [(ngModel)]="asesorEnEdicion.nombre"
+          (input)="limpiarErrorCampo('nombre')"
+          name="nombre"
+          maxlength="30"
+          placeholder="Ingrese el nombre"
+        />
 
-          <div class="form-group">
-            <label class="modal-label">Correo <span class="char-count">{{ asesorEnEdicion.correo.length || 0 }}/60</span></label>
-            <input
-              type="email"
-              class="form-input"
-              [ngClass]="{ 'form-input-error': erroresValidacion['correo'] }"
-              [(ngModel)]="asesorEnEdicion.correo"
-              (input)="limpiarErrorCampo('correo')"
-              name="correo"
-              maxlength="60"
-              placeholder="Ingrese el correo"
-            />
-            <span class="form-error" *ngIf="erroresValidacion['correo']">
-              {{ erroresValidacion['correo'] }}
-            </span>
-          </div>
+        <span class="form-error" *ngIf="erroresValidacion['nombre']">
+          {{ erroresValidacion['nombre'] }}
+        </span>
+      </div>
 
-          <div class="form-group">
-            <label class="modal-label">Teléfono <span class="char-count">{{ asesorEnEdicion.telefono.length || 0 }}/15</span></label>
-            <input
-              type="tel"
-              class="form-input"
-              [ngClass]="{ 'form-input-error': erroresValidacion['telefono'] }"
-              [(ngModel)]="asesorEnEdicion.telefono"
-              (input)="limpiarErrorCampo('telefono')"
-              name="telefono"
-              maxlength="15"
-              placeholder="Ingrese el teléfono"
-            />
-            <span class="form-error" *ngIf="erroresValidacion['telefono']">
-              {{ erroresValidacion['telefono'] }}
-            </span>
-          </div>
+      <!-- APELLIDO -->
+      <div class="form-group">
+        <label class="modal-label">
+          Apellido
+          <span class="char-count">
+            {{ asesorEnEdicion.apellido.length || 0 }}/30
+          </span>
+        </label>
 
-        </form>
+        <input
+          type="text"
+          class="form-input"
+          [ngClass]="{ 'form-input-error': erroresValidacion['apellido'] }"
+          [(ngModel)]="asesorEnEdicion.apellido"
+          (input)="limpiarErrorCampo('apellido')"
+          name="apellido"
+          maxlength="30"
+          placeholder="Ingrese el apellido"
+        />
+
+        <span class="form-error" *ngIf="erroresValidacion['apellido']">
+          {{ erroresValidacion['apellido'] }}
+        </span>
+      </div>
+
+      <!-- TELÉFONO -->
+      <div class="form-group">
+        <label class="modal-label">
+          Teléfono
+          <span class="char-count">
+            {{ asesorEnEdicion.telefono.length || 0 }}/15
+          </span>
+        </label>
+
+        <input
+          type="tel"
+          class="form-input"
+          [ngClass]="{ 'form-input-error': erroresValidacion['telefono'] }"
+          [(ngModel)]="asesorEnEdicion.telefono"
+          (input)="limpiarErrorCampo('telefono')"
+          name="telefono"
+          maxlength="15"
+          placeholder="Ingrese el teléfono"
+        />
+
+        <span class="form-error" *ngIf="erroresValidacion['telefono']">
+          {{ erroresValidacion['telefono'] }}
+        </span>
+      </div>
+
+      <!-- Región -->
+
+      <div class="form-group">
+        <label class="modal-label">Departamento</label>
+
+        <select
+          class="form-input"
+          [(ngModel)]="asesorEnEdicion.departamento"
+          (change)="onDepartamentoChange()"
+          name="departamento">
+
+          <option value="">Seleccione un departamento</option>
+
+          <option
+            *ngFor="let departamento of departamentos"
+            [value]="departamento">
+            {{ departamento }}
+          </option>
+
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="modal-label">Municipio</label>
+
+        <select
+          class="form-input"
+          [(ngModel)]="asesorEnEdicion.municipio"
+          name="municipio">
+
+          <option value="">Seleccione un municipio</option>
+
+          <option
+            *ngFor="let municipio of municipiosDisponibles"
+            [value]="municipio">
+            {{ municipio }}
+          </option>
+
+        </select>
+      </div>
+
+    </form>
 
       </div>
 
       <div class="modal-footer">
         <button class="btn-cancel-modal" (click)="closeEdit()">Cancelar</button>
-        <button 
-          class="btn-save-modal" 
+        <button
+          class="btn-save-modal"
           (click)="saveAsesor()"
           [disabled]="verificarErrores() || verificarCamposVacios()"
           [title]="verificarErrores() ? 'Completa todos los campos correctamente' : verificarCamposVacios() ? 'Todos los campos son requeridos' : 'Guardar cambios'"

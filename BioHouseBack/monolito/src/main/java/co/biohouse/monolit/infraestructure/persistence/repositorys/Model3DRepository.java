@@ -80,6 +80,7 @@ public class Model3DRepository implements Model3DRepositoryPort {
         try {
             return entityManager.createQuery(
                             "SELECT m FROM Model3DEntity m " +
+                            "LEFT JOIN FETCH m.owner " +
                             "LEFT JOIN FETCH m.materials " +
                             "WHERE m.id = :id",
                             Model3DEntity.class)
@@ -100,7 +101,9 @@ public class Model3DRepository implements Model3DRepositoryPort {
     @Override
     @Transactional(readOnly = true)
     public List<Model3DEntity> listAllModels() {
-        return entityManager.createQuery("SELECT m FROM Model3DEntity m", Model3DEntity.class)
+        return entityManager.createQuery(
+                        "SELECT DISTINCT m FROM Model3DEntity m LEFT JOIN FETCH m.owner",
+                        Model3DEntity.class)
                 .getResultList();
     }
 
@@ -273,6 +276,28 @@ public class Model3DRepository implements Model3DRepositoryPort {
             return "Sin datos";
         } catch (Exception e) {
             return "Sin datos";
+        }
+    }
+
+    @Override
+    public Double getPromedioArea() {
+        try {
+            Double avg = entityManager.createQuery("SELECT AVG(p.areaTotal) FROM PriceEntity p", Double.class)
+                    .getSingleResult();
+            return avg != null ? avg : 0.0;
+        } catch (Exception e) {
+            return 0.0;
+        }
+    }
+
+    @Override
+    public Double getPromedioPrecio() {
+        try {
+            Double avg = entityManager.createQuery("SELECT AVG(p.price) FROM PriceEntity p", Double.class)
+                    .getSingleResult();
+            return avg != null ? avg : 0.0;
+        } catch (Exception e) {
+            return 0.0;
         }
     }
 }

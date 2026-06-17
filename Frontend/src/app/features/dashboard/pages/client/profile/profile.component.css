@@ -7,6 +7,159 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .profile-container {
+    padding: 1.5rem 1rem;
+  }
+
+  .profile-title {
+    font-size: 1.4rem;
+  }
+
+  .avatar-card {
+    padding: 1.5rem;
+  }
+
+  .avatar-circle {
+    width: 60px;
+    height: 60px;
+    font-size: 1.4rem;
+  }
+
+  .avatar-name {
+    font-size: 1rem;
+  }
+
+  .form-grid {
+    padding: 1rem;
+  }
+
+  .stats-card {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .profile-container {
+    padding: 1.5rem 1rem;
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr !important;
+    gap: 1rem;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .form-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+
+  .form-actions {
+    padding: 0.75rem 1rem;
+  }
+
+  .btn-edit {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .btn-save,
+  .btn-cancel-edit {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .form-input {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  .password-hint {
+    padding: 0.75rem 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-container {
+    padding: 1rem;
+  }
+
+  .profile-title {
+    font-size: 1.2rem;
+  }
+
+  .profile-subtitle {
+    font-size: 0.8rem;
+  }
+
+  .avatar-card {
+    padding: 1rem;
+  }
+
+  .avatar-circle {
+    width: 50px;
+    height: 50px;
+    font-size: 1.2rem;
+  }
+
+  .avatar-name {
+    font-size: 0.9rem;
+  }
+
+  .avatar-email {
+    font-size: 0.7rem;
+  }
+
+  .avatar-badge {
+    font-size: 0.6rem;
+  }
+
+  .form-grid {
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .form-label {
+    font-size: 0.7rem;
+  }
+
+  .form-input {
+    padding: 0.4rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .btn-edit,
+  .btn-save,
+  .btn-cancel-edit {
+    font-size: 0.7rem;
+    padding: 0.35rem 0.6rem;
+  }
+
+  .stats-card {
+    padding: 0.75rem;
+  }
+
+  .stat-item {
+    padding: 0.4rem 0;
+  }
+
+  .stat-label {
+    font-size: 0.65rem;
+  }
+
+  .stat-value {
+    font-size: 0.8rem;
+  }
+}
+
 .profile-container {
   max-width: 1100px;
   margin: 0 auto;
@@ -209,6 +362,22 @@
   grid-template-columns: 1fr 1fr;
   gap: 1.25rem;
   padding: 1.5rem;
+}
+
+@media (max-width: 640px) {
+  .profile-container {
+    padding: 1.5rem 1rem;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
 }
 
 .form-group {

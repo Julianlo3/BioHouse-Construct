@@ -23,6 +23,8 @@ public class ReportesController {
         ProyectosStatsDTO dto = ProyectosStatsDTO.builder()
                 .totalProyectos(totalProyectos)
                 .regionTop(regionTop)
+                .promedioArea(model3DRepositoryPort.getPromedioArea())
+                .promedioPrecio(model3DRepositoryPort.getPromedioPrecio())
                 .build();
 
         return ResponseEntity.ok(dto);

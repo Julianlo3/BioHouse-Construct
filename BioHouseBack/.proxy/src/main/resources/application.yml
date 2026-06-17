@@ -6,8 +6,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: https://dev-vq65v0hxzkvb44f0.us.auth0.com/
-          jwk-set-uri: https://dev-vq65v0hxzkvb44f0.us.auth0.com/.well-known/jwks.json
+          issuer-uri: ${AUTH0_ISSUER_URI}
+          jwk-set-uri: ${AUTH0_JWKS_URI}
 
   cloud:
     gateway:
@@ -15,20 +15,20 @@ spring:
         webflux:
           routes:
             - id: microUsuarios
-              uri: http://localhost:5000
+              uri: ${USUARIOS_URL}
               predicates:
                 - Path=/api/v1/usuarios/**
             - id: microAsesores
-              uri: http://localhost:5001
+              uri: ${ASESORES_URL}
               predicates:
                 - Path=/api/v1/asesores/**
             - id: microMonolito
-              uri: http://localhost:5002
+              uri: ${MONOLITO_URL}
               predicates:
                 - Path=/api/v1/models/**,/api/v1/proyectos/**,/api/v1/cotizaciones/**,/api/v1/materials/**,/api/v1/reportes/**
 
 auth0:
-  audience: https://BioHouse.com
+  audience: ${AUTH0_AUDIENCE}
 
 logging:
   level:

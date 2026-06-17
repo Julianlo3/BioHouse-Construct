@@ -124,7 +124,7 @@
       <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
 
         <!-- Nombre y Apellido — siempre visibles, deshabilitados si es Google -->
-        <div class="grid grid-cols-1 gap-4 mb-4" style="grid-template-columns: 1fr 1fr">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
 
           <!-- Nombre -->
           <div>
@@ -278,6 +278,107 @@
           }
         </div>
 
+        <!-- Departamento -->
+        <div class="mb-4">
+          <label class="block mb-2" style="
+              font-size: 12px;
+              font-weight: 700;
+              color: #2d9547;
+              letter-spacing: 0.5px;
+              text-transform: uppercase;
+            ">
+            Departamento <span style="color: #ef4444">*</span>
+          </label>
+
+          <div class="flex items-center input-field"
+              [class.input-error]="registerForm.get('departamento')?.invalid && registerForm.get('departamento')?.touched"
+              style="
+                border: 1.5px solid #c8e6c8;
+                border-radius: 14px;
+                padding: 0 16px;
+                height: 48px;
+                background: #f4fbf4;
+                gap: 10px;
+              ">
+
+            <svg width="14" height="14" fill="none" stroke="#34a853" stroke-width="2" viewBox="0 0 24 24"
+              style="flex-shrink: 0">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3 21h18M4 21V7l8-4 8 4v14M9 21v-8h6v8" />
+            </svg>
+
+            <select
+              formControlName="departamento"
+              (change)="onDepartamentoChange($event)"
+              class="w-full bg-transparent outline-none text-gray-700"
+              style="font-size: 14px; border: none; background: transparent;">
+
+              <option value="">Seleccione departamento</option>
+
+              <option *ngFor="let d of departamentos" [value]="d.name">
+                {{ d.name }}
+              </option>
+
+            </select>
+          </div>
+
+          @if (registerForm.get('departamento')?.invalid && registerForm.get('departamento')?.touched) {
+            <div class="mt-1">
+              <p class="error-msg">✕ El departamento es obligatorio</p>
+            </div>
+          }
+        </div>
+
+        <!-- Municipio -->
+        <div class="mb-4">
+          <label class="block mb-2" style="
+              font-size: 12px;
+              font-weight: 700;
+              color: #2d9547;
+              letter-spacing: 0.5px;
+              text-transform: uppercase;
+            ">
+            Municipio <span style="color: #ef4444">*</span>
+          </label>
+
+          <div class="flex items-center input-field"
+              [class.input-error]="registerForm.get('municipio')?.invalid && registerForm.get('municipio')?.touched"
+              style="
+                border: 1.5px solid #c8e6c8;
+                border-radius: 14px;
+                padding: 0 16px;
+                height: 48px;
+                background: #f4fbf4;
+                gap: 10px;
+              ">
+
+            <svg width="14" height="14" fill="none" stroke="#34a853" stroke-width="2" viewBox="0 0 24 24"
+              style="flex-shrink: 0">
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z" />
+            </svg>
+
+            <select
+              formControlName="municipio"
+              class="w-full bg-transparent outline-none text-gray-700"
+              style="font-size: 14px; border: none; background: transparent;">
+
+              <option value="">Seleccione municipio</option>
+
+              <option *ngFor="let m of municipiosDisponibles" [value]="m.name">
+                {{ m.name }}
+              </option>
+
+            </select>
+          </div>
+
+          @if (registerForm.get('municipio')?.invalid && registerForm.get('municipio')?.touched) {
+            <div class="mt-1">
+              <p class="error-msg">✕ El municipio es obligatorio</p>
+            </div>
+          }
+        </div>
+
         <!-- Términos -->
         <div class="mb-4 flex items-start gap-3" style="
             background: #f8fdf8;
@@ -300,9 +401,9 @@
               line-height: 1.5;
             ">
             Acepto los
-            <span style="color: #34a853; font-weight: 700; cursor: pointer">términos y condiciones</span>
+            <span (click)="openTermsPolicy()" style="color: #34a853; font-weight: 700; cursor: pointer; text-decoration: underline;">términos y condiciones</span>
             y la
-            <span style="color: #34a853; font-weight: 700; cursor: pointer">política de privacidad</span>
+            <span (click)="openTermsPolicy()" style="color: #34a853; font-weight: 700; cursor: pointer; text-decoration: underline;">política de privacidad</span>
             de BIO HOUSE
           </label>
         </div>
@@ -423,5 +524,13 @@
       (accepted)="onDataPolicyAccepted()"
       (closed)="closeDataPolicy()">
     </app-data-policy>
+  }
+
+  <!-- Modal de Términos y Condiciones -->
+  @if (showTermsPolicy) {
+    <app-terms-policy
+      (accepted)="onTermsPolicyAccepted()"
+      (closed)="closeTermsPolicy()">
+    </app-terms-policy>
   }
 </div>

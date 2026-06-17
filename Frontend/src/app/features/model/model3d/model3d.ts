@@ -8,6 +8,7 @@ import {
   OnDestroy,
   Input
 } from '@angular/core';
+import { Router } from '@angular/router';
 import * as THREE from 'three';
 import { CommonModule } from '@angular/common';
 import { ActionsModel } from '../actions-model/actions-model';
@@ -24,6 +25,7 @@ import { OverlayService } from '../../../services/overlay';
 import { ModelStateService } from '../../../services/ModelStateService';
 import { FloorManagerService } from '../../../services/floor-manager';
 import { Model3dService } from '../../../services/api-services';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-model3d',
@@ -31,15 +33,23 @@ import { Model3dService } from '../../../services/api-services';
   templateUrl: './model3d.html',
   styleUrl: './model3d.css',
 })
+/** Componente orquestador del editor 3D.
+ *  Coordina todos los servicios del motor (Scene, BlockBuilder, Selection,
+ *  Decoration, Overlay, FloorManager, DeleteService, ModelState) y conecta
+ *  los eventos de UI (CubeSelectionService) con las acciones del motor.
+ *
+ *  Ciclo de vida:
+ *  1. ngAfterViewInit -> initializeEngine -> carga GLB, setupSubscriptions, animate
+ *  2. Eventos de mouse: click (seleccion/construccion), contextmenu (eliminar)
+ *  3. Eventos de teclado: D para confirmar eliminacion multiple */
 export class Model3d implements AfterViewInit, OnInit, OnDestroy {
+  /** ID del modelo a cargar (null para modelo nuevo). */
   @Input() modelId: number | null = null;
 
-  // ─── Referencia al contenedor DOM ────────────────────────────────────────
+  /** Referencia al contenedor DOM donde se renderiza la escena Three.js. */
   @ViewChild('modelado', { static: false })
   private container!: ElementRef;
 
-
-  // ─── Inyección de servicios ──────────────────────────────────────────────
   constructor(
     private cdr: ChangeDetectorRef,
     private cubeSelectionService: CubeSelectionService,
@@ -51,25 +61,31 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     private overlayService: OverlayService,
     private modelStateService: ModelStateService,
     private floorManager: FloorManagerService,
-    private model3dService: Model3dService
+    private model3dService: Model3dService,
+    private router: Router,
+    private authService: AuthService,
+
   ) { }
 
-  // ─── Estado general ───────────────────────────────────────────────────────
+  /** Suscripcion global al event bus de CubeSelectionService. */
   private subscription: Subscription = new Subscription();
 
-  // ─── Propiedades públicas para el template ───────────────────────────────
+  /** Botones flotantes activos (proyectados desde OverlayService). */
  get activeButtons() {
   return this.overlayService.getActiveButtons();
   }
 
-  // ─── Menú contextual (clic derecho) ───────────────────────────
+  /** Menu contextual del clic derecho sobre un bloque (Eliminar). */
   showContextMenu = false;
   contextMenuX = 0;
   contextMenuY = 0;
   private contextMenuBlock: THREE.Object3D | null = null;
 
-  // ─── Eliminación multiple ───────────────────────────
+  /** Listener de teclado para confirmar eliminacion multiple (tecla D). */
   private keydownListener!: (e: KeyboardEvent) => void;
+
+  // ─── Evento para botón atrás del navegador ──────────────────────────────
+  private popstateListener!: () => void;
 
   // =========================================================================
   // CICLO DE VIDA
@@ -86,12 +102,22 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     this.subscription.unsubscribe();
     this.sceneService.dispose();
     document.removeEventListener('keydown', this.keydownListener);
+    window.removeEventListener('popstate', this.popstateListener);
   }
 
   // =========================================================================
-  // INICIALIZACIÓN DEL MOTOR
+  // INICIALIZACION DEL MOTOR
   // =========================================================================
 
+  /** Inicializa todos los servicios del motor 3D en orden:
+   *  1. SceneService (escena, camara, renderer, entorno)
+   *  2. OverlayService
+   *  3. SelectionService (eventos de mouse)
+   *  4. Evento contextmenu en canvas
+   *  5. Carga el modelo GLB del bloque via BlockBuilderService
+   *  6. Si hay modelId, carga modelo guardado; si no, coloca bloque inicial
+   *  7. Conecta subscripciones al event bus (setupSubscriptions)
+   *  8. Inicia el loop de animacion (animate) */
   private initializeEngine(): void {
     // Inicializar servicios temáticos
     this.sceneService.initialize(this.container, () =>
@@ -132,6 +158,13 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
 };
 document.addEventListener('keydown', this.keydownListener);
 
+    // ─── Listener para detectar botón atrás del navegador ──────────────────
+    this.popstateListener = () => {
+      console.warn('⬅️ Botón atrás detectado, guardando modelo...');
+      this.saveModelAndGoBack();
+    };
+    window.addEventListener('popstate', this.popstateListener);
+
     // Cargar el modelo del bloque
     this.blockBuilder.loadBlockModel(() => {
       // Si hay un modelId, cargar modelo guardado; si no, empezar vacío
@@ -146,9 +179,16 @@ document.addEventListener('keydown', this.keydownListener);
     });
   }
 
-  /**
-   * Configura los observables del servicio de acciones
-   */
+  /** Conecta las subscripciones a los observables de CubeSelectionService.
+   *  Cada accion de la toolbar (ActionsModel) dispara un evento a traves del
+   *  event bus que es manejado aqui:
+   *  - selectCube$ -> activa raycaster
+   *  - construirMuro$ -> buildWalls()
+   *  - addDecoration$ -> startAddingDecoration()
+   *  - opacity$ -> setOpacity()
+   *  - saveModel$ -> saveModel()
+   *  - loadModel$ -> loadModel()
+   *  - addFloor$ -> handleAddFloor() */
   private setupSubscriptions(): void {
     this.subscription.add(
       this.cubeSelectionService.selectCube$.subscribe(() => {
@@ -200,9 +240,14 @@ document.addEventListener('keydown', this.keydownListener);
   // =========================================================================
 
   private handleMouseMove(event: MouseEvent): void {
-    // Este evento ya es manejado por SelectionService
   }
 
+  /** Maneja el clic izquierdo en el canvas 3D.
+   *  Dependiendo del modo activo:
+   *  - Delete mode: selecciona/deselecciona elementos para eliminacion
+   *  - Raycaster mode: selecciona el bloque para construccion
+   *  - Decoration mode: actualiza target de decoracion
+   *  - Default: deselecciona bloque y oculta botones flotantes */
   private handleClick(intersects: THREE.Intersection<THREE.Object3D>[]): void {
     if (!this.cubeSelectionService.isRaycasterActive()) {
       const selectedCube = this.selectionService.getSelectedCube();
@@ -325,21 +370,20 @@ document.addEventListener('keydown', this.keydownListener);
   }
 
   // =========================================================================
-  // CONSTRUCCIÓN DE BLOQUES
+  // CONSTRUCCION DE BLOQUES
   // =========================================================================
 
+  /** Construye muros completos sobre el piso activo: 16 niveles (17 filas total). */
   buildWalls(): void {
-    // Como ya existe 1 bloque base, construimos 16 niveles adicionales para llegar a 17 en total.
     this.blockBuilder.buildFloors(16);
     this.updateButtonPosition();
   }
 
-  /**
-   * Agrega un nuevo piso:
-   * 1. Llama a FloorManager para crear la losa del nuevo nivel.
-   * 2. Coloca un bloque inicial en el borde de la estructura como guía.
-   * 3. Selecciona ese bloque para que el usuario pueda empezar a construir desde él.
-   */
+  /** Agrega un nuevo piso al modelo.
+   *  1. Recolecta muros del piso actual.
+   *  2. FloorManager.addFloor() crea la losa del nuevo nivel.
+   *  3. Coloca un bloque inicial en el borde de la estructura como guia.
+   *  4. Selecciona automaticamente ese bloque para empezar a construir. */
   handleAddFloor(): void {
     // Recolectar muros del piso activo ANTES de cambiar de nivel
     const currentLevel = this.floorManager.getActiveFloorLevel();
@@ -381,14 +425,17 @@ document.addEventListener('keydown', this.keydownListener);
   // BOTONES FLOTANTES
   // =========================================================================
 
+  /** Actualiza la posicion de los botones flotantes 3D proyectados a 2D
+   *  basado en el bloque actualmente seleccionado. */
   private updateButtonPosition(): void {
     const selectedCube = this.selectionService.getSelectedCube();
     this.overlayService.updateButtonPosition(selectedCube);
   }
 
-  /**
-   * Maneja el click en un botón flotante
-   */
+  /** Maneja el clic en un boton flotante 3D.
+   *  Construye un nuevo bloque en la direccion indicada,
+   *  marca el slot como ocupado en el bloque actual
+   *  y selecciona automaticamente el nuevo bloque. */
   onFloatingButtonClick(config: {
     label: string;
     obj: string;
@@ -417,7 +464,7 @@ document.addEventListener('keydown', this.keydownListener);
           selectedCube.userData['ocupados'] = [];
         }
         selectedCube.userData['ocupados'].push(config.label);
-        
+
         // Se selecciona automáticamente el bloque recién creado para optimizar el flujo de trabajo
         // y permitir la construcción continua de muros sin requerir clics adicionales para la re-selección.
         this.selectionService.selectCube(newCube);
@@ -430,6 +477,9 @@ document.addEventListener('keydown', this.keydownListener);
   // DECORACIONES
   // =========================================================================
 
+  /** Inicia el modo de colocacion de decoracion (puerta/ventana).
+   *  Activa el modo decoracion en CubeSelectionService, limpia botones
+   *  flotantes y delega en DecorationService. */
   private startAddingDecoration(modelType: string): void {
     const selectedCube = this.selectionService.getSelectedCube();
     this.overlayService.clearButtons();
@@ -451,6 +501,8 @@ document.addEventListener('keydown', this.keydownListener);
     (this as any).decorationKeyListener = keyListener;
   }
 
+  /** Confirma la colocacion de la decoracion en la escena.
+   *  Delega en DecorationService y limpia el modo de decoracion. */
   private addDecorationToScene(modelType: string): void {
     const selectedCube = this.selectionService.getSelectedCube();
     this.overlayService.clearButtons();
@@ -469,9 +521,11 @@ document.addEventListener('keydown', this.keydownListener);
   }
 
   // =========================================================================
-  // LOOP DE ANIMACIÓN
+  // LOOP DE ANIMACION
   // =========================================================================
 
+  /** Bucle principal de renderizado usando requestAnimationFrame.
+   *  Actualiza los controles de orbita y renderiza la escena en cada frame. */
   private animate = (): void => {
     requestAnimationFrame(this.animate);
     this.sceneService.getControls()?.update();
@@ -479,9 +533,11 @@ document.addEventListener('keydown', this.keydownListener);
   };
 
   // =========================================================================
-  // Guardado del modelo
+  // GUARDADO DEL MODELO
   // =========================================================================
 
+  /** Guarda el modelo actual llamando a ModelStateService.save().
+   *  Si el modelo es nuevo (id=0), actualiza el id con la respuesta. */
   saveModel() {
     const houseElements = this.sceneService.getScene().children.filter(
       obj => obj.userData['isModelElement'] === true
@@ -499,10 +555,60 @@ document.addEventListener('keydown', this.keydownListener);
     });
   }
 
+  /**
+   * Guarda el modelo y vuelve a la lista de proyectos según el rol del usuario
+   */
+  saveModelAndGoBack() {
+    const houseElements = this.sceneService.getScene().children.filter(
+      obj => obj.userData['isModelElement'] === true
+    );
+
+    this.modelStateService.save(houseElements).subscribe({
+      next: (response) => {
+        console.log('✅ Modelo guardado. Volviendo a proyectos...');
+        if (this.modelStateService.getCurrentModel().id === 0 && response.id) {
+          this.modelStateService.getCurrentModel().id = response.id;
+        }
+        // ─── Obtener rol del usuario y navegar a la ruta correcta ────────
+        const user = this.authService.getUser();
+        let projectsRoute = '/client/projects'; // Ruta por defecto para clientes
+
+        if (user?.role === 'ADMIN') {
+          projectsRoute = '/admin/proyectos';
+        } else if (user?.role === 'ASESOR') {
+          projectsRoute = '/asesor/proyectos';
+        } else if (user?.role === 'CLIENTE') {
+          projectsRoute = '/client/projects';
+        }
+
+        console.warn('🔙 Navegando a:', projectsRoute, '(rol del usuario:', user?.role, ')');
+        this.router.navigate([projectsRoute]);
+      },
+      error: (err) => {
+        console.error('❌ Error al guardar antes de volver:', err);
+        // Aún así vuelve, aunque hubo error
+        const user = this.authService.getUser();
+        let projectsRoute = '/client/projects'; // Ruta por defecto
+
+        if (user?.role === 'ADMIN') {
+          projectsRoute = '/admin/proyectos';
+        } else if (user?.role === 'ASESOR') {
+          projectsRoute = '/asesor/proyectos';
+        } else if (user?.role === 'CLIENTE') {
+          projectsRoute = '/client/projects';
+        }
+
+        this.router.navigate([projectsRoute]);
+      }
+    });
+  }
+
   // =========================================================================
   // CARGA DE MODELO
   // =========================================================================
 
+  /** Carga un modelo desde la API por su ID.
+   *  Busca el modelo en el backend y llama a loadModel(). */
   private loadModelById(id: number): void {
     this.model3dService.findModel({ id, title: '', description: '' }).subscribe({
       next: (modelData) => {
@@ -512,6 +618,11 @@ document.addEventListener('keydown', this.keydownListener);
     });
   }
 
+  /** Carga un modelo en la escena desde datos de la API.
+   *  Soportan ambos formatos:
+   *  - Nuevo formato compacto: wallSegments + modifications + floors
+   *  - Legacy: materials (lista plana de objetos)
+   *  Limpia la escena actual, resetea contadores y reconstruye. */
   loadModel(modelData: any): void {
     this.sceneService.clearModelElements();
     this.blockBuilder.resetBlockCount();

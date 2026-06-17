@@ -3,7 +3,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ClienteService } from '../../../../../core/services/cliente.service';
 import { AuthService } from '../../../../../core/services/auth.service';
+import {ProyectoService} from "../../../../../core/services/proyecto.service";
 import { Usuario } from '../../../../../core/models/usuario.model';
+import { HttpClient } from '@angular/common/http';
+import { AdminService } from '../../../../../core/services/admin.service';
 
 @Component({
   selector: 'app-profile',
@@ -14,22 +17,30 @@ import { Usuario } from '../../../../../core/models/usuario.model';
 export class ProfileComponent implements OnInit {
 
   editMode          = false;
-  passwordEmailSent = false; // 🔥 controla mensaje de confirmación
+  passwordEmailSent = false;
 
   user: Usuario | null = null;
+
+  departamentos: any[] = [];
+  municipiosDisponibles: any[] = [];
+  proyectosCount = 0;
 
   editData = {
     nombre:   '',
     apellido: '',
-    telefono: ''
-    // ✅ email eliminado — siempre readonly, viene de Auth0
+    telefono: '',
+    departamento: '',
+    municipio: ''
   };
 
   errors: { [key: string]: string } = {};
 
   constructor(
     private clienteService: ClienteService,
-    private authService: AuthService
+    private authService: AuthService,
+    private proyectoService: ProyectoService,
+    private adminService: AdminService,
+    private http: HttpClient,
   ) {}
 
   ngOnInit(): void {
@@ -43,15 +54,30 @@ export class ProfileComponent implements OnInit {
     this.clienteService.getPerfil(usuarioActual.id).subscribe({
       next: (cliente) => {
         this.user = cliente;
-        // 🔥 inicializa editData con datos reales (sin email)
+
         this.editData = {
-          nombre:   cliente.nombre,
-          apellido: cliente.apellido,
-          telefono: cliente.telefono
+          nombre:      cliente.nombre,
+          apellido:    cliente.apellido,
+          telefono:    cliente.telefono,
+          departamento: cliente.departamento || '',
+          municipio:   cliente.municipio || ''
         };
+
+        if (cliente.departamento) {
+          this.loadMunicipios(cliente.departamento);
+        }
       },
       error: (err) => console.error('❌ Error cargando perfil:', err)
     });
+
+    this.cargarDepartamentos();
+
+    if (usuarioActual.email) {
+      this.proyectoService.getMisProyectos(usuarioActual.id, usuarioActual.email).subscribe({
+        next: (proyectos) => this.proyectosCount = proyectos.length,
+        error: (err) => console.error('❌ Error cargando proyectos:', err)
+      });
+    }
   }
 
   // --------------------------------------------------
@@ -70,7 +96,9 @@ export class ProfileComponent implements OnInit {
     this.editData = {
       nombre:   this.user.nombre,
       apellido: this.user.apellido,
-      telefono: this.user.telefono
+      telefono: this.user.telefono,
+      departamento: this.user.departamento || '',
+      municipio: this.user.municipio || ''
     };
     this.errors   = {};
     this.editMode = true;
@@ -124,7 +152,9 @@ export class ProfileComponent implements OnInit {
         this.editData = {
           nombre:   updated.nombre,
           apellido: updated.apellido,
-          telefono: updated.telefono
+          telefono: updated.telefono,
+          departamento: updated.departamento || '',
+          municipio: updated.municipio || ''
         };
         this.editMode = false;
         this.errors   = {};
@@ -134,7 +164,7 @@ export class ProfileComponent implements OnInit {
   }
 
   // --------------------------------------------------
-  // 🔥 RECUPERACIÓN DE CONTRASEÑA — Opción A
+  // RECUPERACIÓN DE CONTRASEÑA — Opción A
   // Llama a Auth0 directamente desde el frontend
   // No necesita endpoint en el backend
   // --------------------------------------------------
@@ -147,5 +177,39 @@ export class ProfileComponent implements OnInit {
       },
       error: (err) => console.error('Error enviando reset:', err)
     });
+  }
+
+  cargarDepartamentos(): void {
+    this.adminService.getDepartamentos().subscribe({
+      next: (data) => this.departamentos = data,
+      error: (err) => console.error('Error cargando departamentos', err)
+    });
+  }
+
+  onDepartamentoChange(event: any): void {
+    const depto = event.target.value;
+
+    this.editData.municipio = '';
+
+    this.loadMunicipios(depto);
+  }
+
+  loadMunicipios(departamentoName: string): void {
+    const departamento = this.departamentos.find(
+      d => d.name === departamentoName
+    );
+
+    if (!departamento) {
+      this.municipiosDisponibles = [];
+      return;
+    }
+
+    this.http
+      .get<any[]>(`https://api-colombia.com/api/v1/Department/${departamento.id}/cities`)
+      .subscribe({
+        next: (cities) => {
+          this.municipiosDisponibles = cities;
+        }
+      });
   }
 }

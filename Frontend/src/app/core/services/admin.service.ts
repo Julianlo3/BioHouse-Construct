@@ -1,20 +1,25 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { Usuario } from '../models/usuario.model';
 import { Cotizacion } from '../models/cotizacion.model';
-import { Material } from '../models/material.model';
-import { Proyecto } from '../models/proyecto.model';
+import { MaterialPrice } from '../models/material.model';
+import { Model3DResponseUnique } from '../../features/model/DTO/dto';
+import { Observable, of } from 'rxjs';
+import { tap } from 'rxjs/operators';
+import { environment } from '../../../../environment/environment';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
 
-  private apiUrl = 'http://localhost:8081/api/v1/usuarios';
-  private apiUrlAsesor = 'http://localhost:8081/api/v1/asesores';
-  private apiUrlCotizaciones = 'http://localhost:8081/api/v1/cotizaciones';
-  private apiUrlMaterials = 'http://localhost:8081/api/v1/materials';
-  private apiUrlReportes = 'http://localhost:8081/api/v1/reportes';
-  private apiUrlProyectos = 'http://localhost:8081/api/v1/proyectos'; // Placeholder para endpoint de proyectos
+  private apiUrl = `${environment.apiUrl}/v1/usuarios`;
+  private apiUrlAsesor = `${environment.apiUrl}/v1/asesores`;
+  private apiUrlCotizaciones = `${environment.apiUrl}/v1/models/price`;
+  private apiUrlMaterials = `${environment.apiUrl}/v1/materials`;
+  private apiUrlReportes = `${environment.apiUrl}/v1/reportes`;
+  private apiUrlModels = `${environment.apiUrl}/v1/models`;
+
+  private departamentosCache: any[] | null = null;
 
   constructor(private http: HttpClient) { }
 
@@ -38,20 +43,40 @@ export class AdminService {
 
   // COTIZACIONES
   getAllCotizaciones(): Observable<Cotizacion[]> {
-    return this.http.get<Cotizacion[]>(`${this.apiUrlCotizaciones}`);
+    return this.http.get<any[]>(`${this.apiUrlCotizaciones}`).pipe(
+      map(responses => responses.map(res => this.mapToCotizacion(res)))
+    );
   }
 
   getRecentQuotations(): Observable<Cotizacion[]> {
-    return this.http.get<Cotizacion[]>(`${this.apiUrlCotizaciones}/recientes`);
+    // Currently backend doesn't have /recientes, so we fetch all and let components slice it
+    return this.getAllCotizaciones();
   }
 
-  // MATERIALES / PRECIOS
-  getMateriales(): Observable<Material[]> {
-    return this.http.get<Material[]>(`${this.apiUrlMaterials}`);
+  private mapToCotizacion(res: any): Cotizacion {
+    // Definir un enum temporal si no está importado o mapear directamente
+    return {
+      id: res.idPrice,
+      estructuraId: res.idModel,
+      usuarioId: res.idClient,
+      totalMateriales: res.areas ? res.areas.length : 0,
+      costoTotal: res.priceTotal,
+      fecha: res.createdAt ? res.createdAt.toString() : new Date().toISOString(),
+      estado: res.estado || 'Pendiente'
+    } as Cotizacion;
   }
 
-  actualizarPrecio(id: number, precio: number): Observable<Material> {
-    return this.http.put<Material>(`${this.apiUrlMaterials}/${id}`, { precio });
+  // MATERIALES / PRECIOS (monolito → material_price)
+  getPreciosMateriales(): Observable<MaterialPrice[]> {
+    return this.http.get<MaterialPrice[]>(`${this.apiUrlMaterials}`);
+  }
+
+  getPrecioPorTipo(type: string): Observable<MaterialPrice> {
+    return this.http.get<MaterialPrice>(`${this.apiUrlMaterials}/${type}`);
+  }
+
+  actualizarPrecio(uuid: string, body: { typeMaterial: string; description: string; price: number }): Observable<MaterialPrice> {
+    return this.http.put<MaterialPrice>(`${this.apiUrlMaterials}/${uuid}`, body);
   }
 
   //ASESORES
@@ -59,17 +84,23 @@ export class AdminService {
     return this.http.get<Usuario[]>(`${this.apiUrlAsesor}/listarAsesores`);
   }
 
-  crearAsesor(data: { nombre: string; apellido: string; email: string; telefono: string }): Observable<Usuario> {
-    return this.http.post<Usuario>(`${this.apiUrl}/registro-asesor`, data);
+  crearAsesor(data: { nombre: string; apellido: string; email: string; telefono: string; departamento: string; municipio: string }): Observable<Usuario> {
+    return this.http.post<Usuario>(`${this.apiUrl}/registro-asesor`, data).pipe(
+    );
   }
 
   // PROYECTOS
-  getAllProyectos(): Observable<Proyecto[]> {
-    return this.http.get<Proyecto[]>(`${this.apiUrlProyectos}/all`);
+  getAllProyectos(): Observable<Model3DResponseUnique[]> {
+    return this.http.get<Model3DResponseUnique[]>(`${this.apiUrlModels}/all`);
   }
 
-  asignarAsesorAProyecto(proyectoId: number, asesorId: number): Observable<Proyecto> {
-    // Ajustar este endpoint cuando el backend lo tenga listo
-    return this.http.put<Proyecto>(`${this.apiUrlProyectos}/${proyectoId}/asesor/${asesorId}`, {});
+  getDepartamentos(): Observable<any[]> {
+    if (this.departamentosCache) {
+      return of(this.departamentosCache);
+    }
+    return this.http
+      .get<any[]>('https://api-colombia.com/api/v1/Department')
+      .pipe(tap(data => this.departamentosCache = data));
   }
+
 }

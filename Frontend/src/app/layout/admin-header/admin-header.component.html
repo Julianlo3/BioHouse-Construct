@@ -99,28 +99,44 @@
 <!-- MODAL LOGOUT -->
 <div *ngIf="showLogoutModal"
      class="fixed inset-0 flex items-center justify-center z-50">
+
+  <!-- Overlay -->
   <div class="absolute inset-0 bg-black/40 backdrop-blur-sm"
        (click)="cancelLogout()"></div>
+
+  <!-- Card -->
   <div class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 animate-fadeIn">
+
+    <!-- Header verde -->
     <div class="bg-gradient-to-r from-[#34a853] to-[#b4d435]
                 rounded-xl p-4 text-white mb-4">
       <h2 class="text-lg font-bold">Cerrar sesión</h2>
     </div>
+
+    <!-- Texto -->
     <p class="text-gray-600 text-sm mb-6">
       ¿Estás seguro de que deseas cerrar sesión?
     </p>
+
+    <!-- Botones -->
     <div class="flex justify-end gap-3">
+
+      <!-- Cancelar -->
       <button (click)="cancelLogout()"
         class="px-4 py-2 rounded-lg border border-gray-200 text-gray-600
                hover:bg-gray-100 transition">
         No
       </button>
+
+      <!-- Confirmar -->
       <button (click)="confirmLogout()"
         class="px-4 py-2 rounded-lg text-white font-semibold
                bg-gradient-to-r from-[#34a853] to-[#b4d435]
                hover:brightness-110 transition shadow-md">
         Sí, salir
       </button>
+
     </div>
+
   </div>
 </div>

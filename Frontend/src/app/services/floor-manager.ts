@@ -3,17 +3,23 @@ import * as THREE from 'three';
 import { BehaviorSubject } from 'rxjs';
 import { SceneService } from './scene';
 
+/** Datos de un piso individual en el gestor de pisos. */
 export interface FloorData {
-  level: number;      // 1-based
-  baseY: number;      // Y base where blocks of this floor sit
-  opacity: number;    // 0.2 – 1.0
-  slab: THREE.Mesh | null; // losa mesh
-  area: number;       // m2 del piso
+  /** Numero de piso (1-based, maximo 5). */
+  level: number;
+  /** Altura base del piso en unidades del motor. */
+  baseY: number;
+  /** Opacidad del piso (0.2 - 1.0). */
+  opacity: number;
+  /** Mesh de la losa del piso (null si no se ha creado). */
+  slab: THREE.Mesh | null;
+  /** Area del piso en metros cuadrados reales. */
+  area: number;
 }
 
-/** Altura entre piso y piso (unidades del motor).
+/** Altura entre piso y piso en unidades del motor (~2.6m reales).
  *  Se actualiza con setFloorHeight() desde BlockBuilderService
- *  una vez que el modelo GLTF esté cargado. */
+ *  una vez que el modelo GLTF este cargado. */
 const DEFAULT_ALTURA_ENTREPISO = 10.4;
 
 @Injectable({ providedIn: 'root' })
@@ -24,16 +30,15 @@ export class FloorManagerService {
   private floors: FloorData[] = [];
   private currentFloor = 1;
 
-  /** Emite el número del piso activo al panel UI */
+  /** Observable que emite el numero del piso activo al panel UI. */
   private currentFloor$ = new BehaviorSubject<number>(1);
   activeFloor$ = this.currentFloor$.asObservable();
 
-  /** Emite el array completo de pisos (para refrescar tabs) */
+  /** Observable que emite el array completo de pisos (para refrescar tabs). */
   private floorsUpdated$ = new BehaviorSubject<FloorData[]>([]);
   floors$ = this.floorsUpdated$.asObservable();
 
   constructor(private sceneService: SceneService) {
-    // Piso 1 existe desde el inicio (el bloque inicial lo crea model3d.ts)
     this.floors.push({
       level: 1,
       baseY: 0,
@@ -44,21 +49,26 @@ export class FloorManagerService {
     this.floorsUpdated$.next([...this.floors]);
   }
 
-  /** Llamar desde BlockBuilderService cuando el modelo GLTF esté cargado */
+  /** Establece la altura de entrepiso. Llamar desde BlockBuilderService
+   *  cuando el modelo GLTF del bloque este cargado para sincronizar
+   *  la altura real del bloque con el sistema de pisos. */
   setFloorHeight(h: number): void {
     this.alturaEntrepiso = h;
   }
 
+  /** Altura actual de entrepiso en unidades del motor. */
   getFloorHeight(): number {
     return this.alturaEntrepiso;
   }
 
   // ─── Piso activo ──────────────────────────────────────────────────────────
 
+  /** Nivel del piso activo actualmente (1-based). */
   getActiveFloorLevel(): number {
     return this.currentFloor;
   }
 
+  /** Altura base (Y) del piso activo en unidades del motor. */
   getActiveFloorBaseY(): number {
     const f = this.floors.find(f => f.level === this.currentFloor);
     return f ? f.baseY : 0;
@@ -265,7 +275,9 @@ export class FloorManagerService {
 
   // ─── Marcado retroactivo del piso 1 ──────────────────────────────────────
 
-  /** Marca todos los muros sin floorLevel como pertenecientes al piso 1 */
+  /** Marca todos los muros sin floorLevel como pertenecientes al piso 1.
+   *  Se usa al crear un modelo nuevo para asegurar que los bloques iniciales
+   *  tengan asignado el nivel de piso correcto. */
   markExistingWallsAsFloor1(walls: THREE.Object3D[]): void {
     walls.forEach(w => {
       if (!w.userData['floorLevel']) {

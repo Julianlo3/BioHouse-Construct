@@ -1,10 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { AuthService } from '../../../../../core/services/auth.service';
 import { AsesorService } from '../../../../../core/services/asesor.service';
-import { AdminService } from '../../../../../core/services/admin.service';
-import { forkJoin } from 'rxjs';
+import { Proyecto } from '../../../../../core/models/proyecto.model';
 
 interface Cliente {
   id: number;
@@ -13,6 +14,7 @@ interface Cliente {
   correo: string;
   telefono: string;
   proyectosAsociados: number;
+  nombresProyectos: string[];
 }
 
 @Component({
@@ -24,64 +26,77 @@ interface Cliente {
 export class AsesorClientesComponent implements OnInit {
 
   searchTerm = '';
-
   clientes: Cliente[] = [];
   isLoading = true;
 
   constructor(
     private authService: AuthService,
-    private asesorService: AsesorService,
-    private adminService: AdminService
+    private asesorService: AsesorService
   ) {}
 
   ngOnInit(): void {
     const currentUser = this.authService.getUser();
-    if (currentUser && currentUser.id) {
-      forkJoin({
-        proyectos: this.asesorService.getProyectosAsignados(currentUser.id),
-        clientes: this.adminService.getClientes()
-      }).subscribe({
-        next: ({ proyectos, clientes }) => {
-          // Extraer IDs únicos de clientes a partir de los proyectos y contar proyectos
-          const clientProjectsCount: { [key: number]: number } = {};
-          (proyectos || []).forEach(p => {
-            clientProjectsCount[p.usuarioId] = (clientProjectsCount[p.usuarioId] || 0) + 1;
-          });
-
-          const uniqueClientIds = Object.keys(clientProjectsCount).map(id => parseInt(id, 10));
-
-          this.clientes = (clientes || [])
-            .filter(c => uniqueClientIds.includes(c.id))
-            .map(c => ({
-              id: c.id,
-              nombre: c.nombre,
-              apellido: c.apellido,
-              correo: c.email,
-              telefono: c.telefono,
-              proyectosAsociados: clientProjectsCount[c.id]
-            }));
-
-          this.isLoading = false;
-        },
-        error: (err) => {
-          console.error('Error cargando clientes de proyectos:', err);
-          this.isLoading = false;
-        }
-      });
-    } else {
+    if (!currentUser?.id) {
       this.isLoading = false;
+      return;
     }
+
+    this.asesorService.getProyectosAsignadosConClientes(currentUser.id).pipe(
+      catchError(() => of([]))
+    ).subscribe(proyectos => {
+      this.clientes = this.buildClientesFromProyectos(proyectos);
+      this.isLoading = false;
+    });
+  }
+
+  private buildClientesFromProyectos(proyectos: Proyecto[]): Cliente[] {
+    const clientesMap = new Map<number, Cliente>();
+
+    for (const proyecto of proyectos) {
+      const clientId = proyecto.usuarioId && proyecto.usuarioId > 0 ? proyecto.usuarioId : null;
+
+      if (!clientId && !proyecto.clienteNombre) {
+        continue;
+      }
+
+      const key = clientId ?? -(proyecto.id);
+
+      const existente = clientesMap.get(key);
+      if (existente) {
+        existente.proyectosAsociados += 1;
+        existente.nombresProyectos.push(proyecto.nombre);
+        continue;
+      }
+
+      clientesMap.set(key, {
+        id: clientId ?? 0,
+        nombre: proyecto.clienteNombre || 'Cliente',
+        apellido: proyecto.clienteApellido || '',
+        correo: proyecto.clienteEmail || '—',
+        telefono: proyecto.clienteTelefono || '—',
+        proyectosAsociados: 1,
+        nombresProyectos: [proyecto.nombre]
+      });
+    }
+
+    return Array.from(clientesMap.values()).sort((a, b) =>
+      `${a.nombre} ${a.apellido}`.localeCompare(`${b.nombre} ${b.apellido}`)
+    );
   }
 
   get filteredClientes(): Cliente[] {
     return this.clientes.filter(c => {
-      return c.nombre.toLowerCase().includes(this.searchTerm.toLowerCase())   ||
-             c.apellido.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-             c.correo.toLowerCase().includes(this.searchTerm.toLowerCase());
+      const term = this.searchTerm.toLowerCase();
+      return (
+        c.nombre.toLowerCase().includes(term) ||
+        c.apellido.toLowerCase().includes(term) ||
+        c.correo.toLowerCase().includes(term) ||
+        c.nombresProyectos.some(p => p.toLowerCase().includes(term))
+      );
     });
   }
 
   getInitials(nombre: string, apellido: string): string {
     return `${nombre?.[0] || ''}${apellido?.[0] || ''}`.toUpperCase();
   }
-}
+}

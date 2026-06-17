@@ -3,7 +3,10 @@
   <div class="page-header">
     <div>
       <h1 class="page-title">Cotizaciones</h1>
-      <p class="page-subtitle">Gestiona y actualiza el estado de las cotizaciones</p>
+      <p class="page-subtitle" *ngIf="!proyectoIdFiltro">Consulta las cotizaciones generadas por tus clientes desde el modelado 3D</p>
+      <p class="page-subtitle" *ngIf="proyectoIdFiltro">
+        Cotización del proyecto <strong>#{{ proyectoIdFiltro }}</strong> (generada por el cliente)
+      </p>
     </div>
     <div class="header-stat">
       <span class="header-stat-value">{{ cotizaciones.length }}</span>
@@ -30,11 +33,30 @@
     </div>
   </div>
 
-  <div class="table-card">
+  <!-- FEEDBACK MESSAGE -->
+  <div class="feedback-message" 
+       *ngIf="showFeedback" 
+       [ngClass]="feedbackType === 'success' ? 'feedback-success' : 'feedback-error'">
+    {{ feedbackMessage }}
+  </div>
+
+  <!-- LOADING -->
+  <div class="table-card" *ngIf="isLoading">
+    <div class="empty-state">
+      <div class="loading-spinner"></div>
+      <p class="empty-text">Cargando cotizaciones...</p>
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <div class="table-card" *ngIf="!isLoading">
 
     <div class="empty-state" *ngIf="filteredCotizaciones.length === 0">
       <p class="empty-icon">📄</p>
-      <p class="empty-text">No se encontraron cotizaciones.</p>
+      <p class="empty-text" *ngIf="proyectoIdFiltro">
+        El cliente aún no ha generado una cotización para este proyecto desde el modelado 3D.
+      </p>
+      <p class="empty-text" *ngIf="!proyectoIdFiltro">No se encontraron cotizaciones.</p>
     </div>
 
     <div class="table-wrapper" *ngIf="filteredCotizaciones.length > 0">
@@ -64,7 +86,7 @@
             </td>
             <td><span class="project-name">{{ cot.proyecto }}</span></td>
             <td><span class="costo-value">${{ cot.costoTotal | number }}</span></td>
-            <td><span class="fecha-text">{{ cot.fecha }}</span></td>
+            <td><span class="fecha-text">{{ cot.fecha | date: 'short' }}</span></td>
             <td>
               <span class="badge" [ngClass]="getBadgeClass(cot.estado)">
                 {{ cot.estado }}
@@ -72,7 +94,7 @@
             </td>
             <td>
               <button class="btn-action btn-estado"
-                      (click)="openEstadoModal(cot)"
+                      (click)="openEstadoModal(cot, $event)"
                       title="Cambiar estado">
                 ✏️
               </button>
@@ -87,7 +109,15 @@
   <!-- MODAL CAMBIAR ESTADO -->
   <div class="modal-overlay" *ngIf="showEstadoModal">
     <div class="modal-backdrop" (click)="closeEstadoModal()"></div>
-    <div class="modal-card animate-fade">
+    <div class="modal-card animate-fade" 
+         [ngStyle]="modalPosition ? {
+           'position': 'fixed',
+           'top.px': modalPosition.top,
+           'left.px': modalPosition.left,
+           'margin': '0',
+           'width': 'auto',
+           'min-width': '400px'
+         } : {}">
 
       <div class="modal-header-green">
         <h2 class="modal-title">Cambiar estado</h2>

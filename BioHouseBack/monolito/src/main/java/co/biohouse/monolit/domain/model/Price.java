@@ -9,6 +9,7 @@ public class Price {
     private int idModel;
     private float[] areas;
     private float price;
+    private String estado;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -16,21 +17,23 @@ public class Price {
     }
 
 
-    public Price(int id, int idClient, int idModel, float[] areas, float price, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Price(int id, int idClient, int idModel, float[] areas, float price, String estado, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.idClient = idClient;
         this.idModel = idModel;
         this.areas = areas;
         this.price = price;
+        this.estado = estado;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
 
-    public Price(int idClient, int idModel, float[] areas, float price, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public Price(int idClient, int idModel, float[] areas, float price, String estado, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.idClient = idClient;
         this.idModel = idModel;
         this.areas = areas;
         this.price = price;
+        this.estado = estado;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -89,5 +92,13 @@ public class Price {
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
     }
 }

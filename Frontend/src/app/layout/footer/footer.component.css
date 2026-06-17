@@ -1,3 +1,56 @@
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .footer-link {
+    font-size: 0.8rem !important;
+  }
+
+  .footer-link-sm {
+    font-size: 0.75rem !important;
+  }
+
+  .social-icon-sq {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .contact-icon-box {
+    width: 28px !important;
+    height: 28px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .footer-link {
+    font-size: 0.7rem !important;
+  }
+
+  .footer-link-sm {
+    font-size: 0.65rem !important;
+  }
+
+  .social-icon-sq {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  footer {
+    padding: 1.5rem 1rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  footer {
+    padding: 1rem !important;
+    flex-direction: column !important;
+    gap: 1rem !important;
+  }
+
+  .footer-link,
+  .footer-link-sm {
+    font-size: 0.6rem !important;
+  }
+}
+
 .footer-link {
   font-size: 13.5px;
   color: #9ca3af;

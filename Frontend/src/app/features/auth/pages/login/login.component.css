@@ -1,3 +1,63 @@
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .dashboard-card {
+    padding: 1.5rem !important;
+  }
+
+  .step-item {
+    gap: 1rem !important;
+  }
+
+  .icon-container {
+    width: 2.5rem !important;
+    height: 2.5rem !important;
+    font-size: 1.5rem !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard-card {
+    padding: 1rem !important;
+  }
+
+  .btn-login {
+    width: 100% !important;
+    font-size: 0.9rem !important;
+    padding: 0.75rem 1.25rem !important;
+  }
+
+  .input-field {
+    font-size: 1rem !important;
+    padding: 0.75rem !important;
+  }
+
+  .step-item {
+    padding: 0.75rem !important;
+    gap: 0.75rem !important;
+  }
+
+  main {
+    padding: 1rem !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-card {
+    padding: 0.75rem !important;
+  }
+
+  button {
+    font-size: 0.8rem !important;
+    padding: 0.65rem 1rem !important;
+  }
+
+  .step-badge {
+    width: 2rem !important;
+    height: 2rem !important;
+    font-size: 0.75rem !important;
+  }
+}
+
 /* Estilos Globales y Cards */
 .dashboard-card {
   @apply bg-white p-8 rounded-2xl cursor-pointer transition-all duration-300 

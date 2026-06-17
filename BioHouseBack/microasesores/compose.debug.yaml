@@ -1,0 +1,11 @@
+services:
+  microasesores:
+    image: microasesores
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    environment:
+      JAVA_OPTS: -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005,quiet=y
+    ports:
+      - 5001:5001
+      - 5005:5005

@@ -29,7 +29,7 @@ export class AdminCotizacionesComponent implements OnInit {
     private pdfService: PdfService,
     private cotizacionService: CotizacionService,
     private adminService: AdminService
-  ) {}
+  ) { }
 
   searchTerm = '';
   selectedEstado = '';
@@ -44,6 +44,13 @@ export class AdminCotizacionesComponent implements OnInit {
   showEstadoModal = false;
   cotizacionToEdit: CotizacionUI | null = null;
   newEstado = '';
+  modalPosition: { top: number; left: number } | null = null;
+
+  // FEEDBACK
+  showFeedback = false;
+  feedbackMessage = '';
+  feedbackType: 'success' | 'error' = 'success';
+  private feedbackTimeout?: ReturnType<typeof setTimeout>;
 
   ngOnInit(): void {
     this.cargarCotizaciones();
@@ -51,26 +58,36 @@ export class AdminCotizacionesComponent implements OnInit {
 
   cargarCotizaciones(): void {
     this.isLoading = true;
-    this.adminService.getAllCotizaciones().subscribe({
-      next: (cotizaciones: Cotizacion[]) => {
-        // Mapear modelo a UI
-        this.cotizaciones = cotizaciones.map(c => ({
-          id: c.id,
-          cliente: '', // Se obtendría del detalle de usuario
-          correo: '',
-          proyecto: '',
-          totalMateriales: c.totalMateriales || 0,
-          costoTotal: c.costoTotal,
-          fecha: c.fecha,
-          estado: c.estado
-        }));
-        this.isLoading = false;
-      },
-      error: (err: any) => {
-        console.error('Error cargando cotizaciones:', err);
-        this.cotizaciones = [];
-        this.isLoading = false;
-      }
+    import('rxjs').then(({ forkJoin }) => {
+      forkJoin({
+        cotizaciones: this.adminService.getAllCotizaciones(),
+        clientes: this.adminService.getClientes(),
+        proyectos: this.adminService.getAllProyectos()
+      }).subscribe({
+        next: ({ cotizaciones, clientes, proyectos }) => {
+          this.cotizaciones = cotizaciones.map(c => {
+            const clienteObj = clientes.find((user: any) => Number(user.id) === Number(c.usuarioId));
+            const proyectoObj = proyectos.find((p: any) => Number(p.id) === Number(c.estructuraId));
+            
+            return {
+              id: c.id,
+              cliente: clienteObj ? `${clienteObj.nombre} ${clienteObj.apellido}`.trim() : `Cliente #${c.usuarioId}`,
+              correo: clienteObj ? clienteObj.email : 'Sin correo',
+              proyecto: proyectoObj ? proyectoObj.title : (Number(c.estructuraId) === 0 ? 'Modelo sin guardar' : `Proyecto #${c.estructuraId}`),
+              totalMateriales: c.totalMateriales || 0,
+              costoTotal: c.costoTotal,
+              fecha: c.fecha,
+              estado: c.estado
+            };
+          });
+          this.isLoading = false;
+        },
+        error: (err: any) => {
+          console.error('Error cargando cotizaciones o detalles:', err);
+          this.cotizaciones = [];
+          this.isLoading = false;
+        }
+      });
     });
   }
 
@@ -91,12 +108,12 @@ export class AdminCotizacionesComponent implements OnInit {
 
   getBadgeClass(estado: string): string {
     switch (estado) {
-      case 'Pendiente':      return 'badge-pendiente';
-      case 'En contacto':    return 'badge-contacto';
+      case 'Pendiente': return 'badge-pendiente';
+      case 'En contacto': return 'badge-contacto';
       case 'En negociación': return 'badge-negociacion';
-      case 'Cerrado':        return 'badge-cerrado';
-      case 'Rechazado':      return 'badge-rechazado';
-      default:               return '';
+      case 'Cerrado': return 'badge-cerrado';
+      case 'Rechazado': return 'badge-rechazado';
+      default: return '';
     }
   }
 
@@ -119,9 +136,30 @@ export class AdminCotizacionesComponent implements OnInit {
   }
 
   // CAMBIAR ESTADO
-  openEstadoModal(cotizacion: CotizacionUI): void {
+  openEstadoModal(cotizacion: CotizacionUI, event?: MouseEvent): void {
     this.cotizacionToEdit = cotizacion;
     this.newEstado = cotizacion.estado;
+    
+    // Capturar posición del botón si existe el evento
+    if (event && event.target) {
+      const button = event.target as HTMLElement;
+      const rect = button.getBoundingClientRect();
+      const tableWrapper = document.querySelector('.table-wrapper') as HTMLElement;
+      
+      if (tableWrapper) {
+        const tableRect = tableWrapper.getBoundingClientRect();
+        this.modalPosition = {
+          top: Math.max(0, rect.top - tableRect.top + tableWrapper.scrollTop - 50),
+          left: Math.max(0, window.innerWidth / 2 - 200)
+        };
+      } else {
+        this.modalPosition = {
+          top: Math.max(0, rect.top - 50),
+          left: Math.max(0, rect.left - 200)
+        };
+      }
+    }
+    
     this.showEstadoModal = true;
   }
 
@@ -137,13 +175,28 @@ export class AdminCotizacionesComponent implements OnInit {
         next: () => {
           this.cotizacionToEdit!.estado = this.newEstado;
           this.closeEstadoModal();
+          this.mostrarFeedback('Estado actualizado correctamente', 'success');
         },
         error: (err: any) => {
           console.error('Error al cambiar estado:', err);
-          alert('Error al cambiar el estado de la cotización');
+          this.mostrarFeedback('Error al cambiar el estado de la cotización', 'error');
         }
       });
     }
+  }
+
+  private mostrarFeedback(mensaje: string, tipo: 'success' | 'error'): void {
+    this.feedbackMessage = mensaje;
+    this.feedbackType = tipo;
+    this.showFeedback = true;
+
+    if (this.feedbackTimeout) {
+      clearTimeout(this.feedbackTimeout);
+    }
+
+    this.feedbackTimeout = setTimeout(() => {
+      this.showFeedback = false;
+    }, 3000);
   }
 
   // EXPORTAR A PDF

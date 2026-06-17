@@ -1,4 +1,5 @@
 import { Injectable, ChangeDetectorRef } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
 import * as THREE from 'three';
 import { SceneService } from './scene';
 
@@ -17,6 +18,7 @@ export class SelectionService {
   private mouse!: THREE.Vector2;
   private selectedCube: THREE.Object3D | null = null;
   private cdr!: ChangeDetectorRef;
+  public selectedCube$ = new BehaviorSubject<THREE.Object3D | null>(null);
 
   constructor(private sceneService: SceneService) {
     this.raycaster = new THREE.Raycaster();
@@ -76,6 +78,7 @@ export class SelectionService {
     }
 
     this.selectedCube = grupo;
+    this.selectedCube$.next(this.selectedCube);
 
     // Se aplica el resaltado visual al nuevo bloque seleccionado clonando su material
     // y estableciendo el color en rojo.
@@ -103,6 +106,7 @@ export class SelectionService {
         }
       });
       this.selectedCube = null;
+      this.selectedCube$.next(null);
       this.cdr.detectChanges();
     }
   }

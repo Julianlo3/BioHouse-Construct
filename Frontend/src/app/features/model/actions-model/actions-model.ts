@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import * as THREE from 'three';
 import { CubeSelectionService } from '../../../services/cube-selection.service';
 import { DeleteService } from '../../../services/delete-service';
 import { Subscription } from 'rxjs';
@@ -95,6 +96,7 @@ export class ActionsModel implements OnInit, OnDestroy {
   ]);
 
   private subscription: Subscription = new Subscription();
+  selectedBlockDimensions: { width: number; length: number } | null = null;
 
   constructor(
     private cdr: ChangeDetectorRef,
@@ -160,6 +162,15 @@ export class ActionsModel implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       }),
     );
+
+    this.subscription.add(
+      this.selectionService.selectedCube$.subscribe((selectedCube) => {
+        this.selectedBlockDimensions = this.computeSelectedBlockDimensions(
+          selectedCube,
+        );
+        this.cdr.detectChanges();
+      }),
+    );
   }
 
   ngOnDestroy(): void {
@@ -217,9 +228,45 @@ export class ActionsModel implements OnInit, OnDestroy {
     return this.blockBuilderService.getSecuenceBlocks();
   }
 
+  /** Calcula las dimensiones del bloque seleccionado en metros. */
+  private computeSelectedBlockDimensions(
+    selectedCube: THREE.Object3D | null,
+  ): { width: number; length: number } | null {
+    if (!selectedCube) {
+      return null;
+    }
+
+    const blockSize = selectedCube.userData['blockSize'];
+    const blockType = selectedCube.userData['typeMaterial'];
+    if (!blockSize || (blockType !== 'block-full' && blockType !== 'block-half')) {
+      return null;
+    }
+
+    const unitMeters = 0.25; // 1 unidad del motor = 0.25 metros
+    const lengthUnits = blockSize === 'half' ? 1.5 : 3.0;
+    const widthUnits = 0.4;
+
+    return {
+      width: widthUnits * unitMeters,
+      length: lengthUnits * unitMeters,
+    };
+  }
+
   /** Total de columnas colocadas en el modelo. */
   getColumnCount(): number {
     return this.blockBuilderService.getColumnCount();
+  }
+
+  /** Ancho total construido del proyecto en metros. */
+  getProjectWidth(): number {
+    const dims = this.sceneService.getBuiltProjectDimensions();
+    return dims ? dims.width : 0;
+  }
+
+  /** Largo total construido del proyecto en metros. */
+  getProjectLength(): number {
+    const dims = this.sceneService.getBuiltProjectDimensions();
+    return dims ? dims.length : 0;
   }
 
   // ─── Validaciones del Pipeline ───────────────────────────────────────────

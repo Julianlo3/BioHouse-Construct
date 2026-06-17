@@ -144,6 +144,17 @@ export class BlockBuilderService {
     return this.segmento?.contador ?? 0;
   }
 
+  /** Devuelve la longitud total del tramo recto actual en bloques completos.
+   *  Incluye el bloque origen del segmento y los bloques añadidos después. */
+  getCurrentSegmentLength(): number {
+    if (!this.segmento) {
+      return 0;
+    }
+
+    const originSize = this.segmento.origen.userData['blockSize'] === 'half' ? 0.5 : 1.0;
+    return originSize + this.segmento.contador;
+  }
+
   /** Construye el siguiente bloque a partir del seleccionado.
    *  Delega en colocarBloqueRecto o colocarBloqueEsquina segun el label.
    *

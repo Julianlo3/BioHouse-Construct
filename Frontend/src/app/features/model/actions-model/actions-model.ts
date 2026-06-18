@@ -31,6 +31,7 @@ import { TutorialService } from '../../../services/tutorial.service';
  *  - Decoracion (puertas/ventanas)
  *  - Eliminacion multiple
  *  - Gestion de pisos (niveles, opacidad, area)
+ *  - Creacion de techos (dos aguas)
  *  - Guias visuales (ejes, grid)
  *  - Guardado y generacion de reportes
  *
@@ -66,6 +67,8 @@ export class ActionsModel implements OnInit, OnDestroy {
   floorArea: number = 0;
   /** Modal de confirmacion de nuevo piso visible. */
   isFloorModalOpen = false;
+  /** Submenu del boton de piso: elige entre agregar piso o crear techo. */
+  isFloorSubMenuOpen = false;
   /** Modal de confirmacion de construccion de muros visible. */
   isWallModalOpen = false;
   /** Modal de guardado visible. */
@@ -200,7 +203,6 @@ export class ActionsModel implements OnInit, OnDestroy {
       document.body.classList.remove('mouse-red-cursor');
       this.isBlockSubMenuOpen = false;
     } else {
-      // Deactivate other modes before activating brick mode
       this.deactivateDecorationMode();
       this.deactivateDeleteMode();
 
@@ -242,7 +244,7 @@ export class ActionsModel implements OnInit, OnDestroy {
       return null;
     }
 
-    const unitMeters = 0.25; // 1 unidad del motor = 0.25 metros
+    const unitMeters = 0.25;
     const lengthUnits = blockSize === 'half' ? 1.5 : 3.0;
     const widthUnits = 0.4;
 
@@ -271,8 +273,7 @@ export class ActionsModel implements OnInit, OnDestroy {
 
   // ─── Validaciones del Pipeline ───────────────────────────────────────────
 
-  /** Verifica si los muros del piso activo ya han sido elevados
-   *  (existen bloques por encima del nivel base). */
+  /** Verifica si los muros del piso activo ya han sido elevados. */
   areWallsRaised(): boolean {
     if (!this.sceneService.getScene()) return false;
     const activeLevel = this.activeFloorLevel;
@@ -281,8 +282,7 @@ export class ActionsModel implements OnInit, OnDestroy {
     return walls.some((w) => w.position.y > baseY + 0.1);
   }
 
-  /** Verifica si hay al menos 3 bloques base en el piso activo
-   *  (requisito minimo para construir muros). */
+  /** Verifica si hay al menos 3 bloques base en el piso activo. */
   hasMinimumBricks(): boolean {
     if (!this.sceneService.getScene()) return false;
     const activeLevel = this.activeFloorLevel;
@@ -290,9 +290,7 @@ export class ActionsModel implements OnInit, OnDestroy {
     return walls.length >= 3;
   }
 
-  /** Inicia el proceso de construccion de muros.
-   *  Valida que los muros no esten ya elevados y que haya minimo 3 bloques.
-   *  Muestra un modal de confirmacion. */
+  /** Inicia el proceso de construccion de muros. */
   buildWall() {
     this.deactivateBlockMode();
     this.deactivateDecorationMode();
@@ -330,8 +328,12 @@ export class ActionsModel implements OnInit, OnDestroy {
     );
   }
 
-  /** Abre el modal para agregar un nuevo piso.
-   *  Valida que los muros del piso actual esten elevados. */
+  // ─── Gestion de pisos y techos ───────────────────────────────────────────
+
+  /**
+   * Abre el submenu de opciones de piso/techo en lugar del modal directo.
+   * Valida que los muros del piso actual estén elevados antes de mostrarlo.
+   */
   openAddFloorModal() {
     this.deactivateBlockMode();
     this.deactivateDecorationMode();
@@ -339,18 +341,38 @@ export class ActionsModel implements OnInit, OnDestroy {
 
     if (!this.areWallsRaised()) {
       window.alert(
-        'Debes alzar los muros del piso actual antes de agregar un nuevo piso.',
+        'Debes alzar los muros del piso actual antes de agregar un nuevo piso o techo.',
       );
       return;
     }
 
-    if (this.canAddFloor()) {
-      this.isFloorModalOpen = true;
-    } else {
+    this.isFloorSubMenuOpen = !this.isFloorSubMenuOpen;
+  }
+
+  /**
+   * Llamado desde el submenu: solicita agregar un piso normal.
+   * Muestra el modal de confirmacion estandar.
+   */
+  onAddFloor(): void {
+    this.isFloorSubMenuOpen = false;
+
+    if (!this.canAddFloor()) {
       window.alert(
-        'No se pueden agregar más pisos o debe estar en el último piso.',
+        'No se pueden agregar más pisos o debes estar en el último piso.',
       );
+      return;
     }
+
+    this.isFloorModalOpen = true;
+  }
+
+  /**
+   * Llamado desde el submenu: solicita crear un techo a dos aguas
+   * sobre el piso activo actual.
+   */
+  onAddDosAguas(): void {
+    this.isFloorSubMenuOpen = false;
+    this.cubeSelectionService.requestAddFloor('dos-aguas');
   }
 
   /** Confirma la adicion de un nuevo piso. */
@@ -358,8 +380,6 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.addFloor();
     this.isFloorModalOpen = false;
   }
-
-  // ─── Gestion de pisos ────────────────────────────────────────────────────
 
   /** Verifica si se puede agregar un nuevo piso (max 5 y estar en el ultimo). */
   canAddFloor(): boolean {
@@ -370,7 +390,7 @@ export class ActionsModel implements OnInit, OnDestroy {
 
   /** Solicita agregar un nuevo piso a traves del event bus. */
   addFloor(): void {
-    this.cubeSelectionService.requestAddFloor();
+    this.cubeSelectionService.requestAddFloor('floor');
   }
 
   /** Cambia al piso indicado y actualiza la UI. */
@@ -388,8 +408,7 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.floorManagerService.setFloorOpacity(this.activeFloorLevel, value);
   }
 
-  /** Abre/cierra el submenu de seleccion de decoracion.
-   *  Requiere que los muros del piso activo esten elevados. */
+  /** Abre/cierra el submenu de seleccion de decoracion. */
   toggleDecorationSubMenu() {
     if (!this.areWallsRaised()) {
       window.alert(
@@ -407,8 +426,6 @@ export class ActionsModel implements OnInit, OnDestroy {
 
   // ─── Decoraciones ────────────────────────────────────────────────────────
 
-  /** Activa/desactiva el modo de colocacion de decoracion.
-   *  @param decorationType - Tipo de decoracion: 'door' | 'window'. */
   onAddDecoration(decorationType: string) {
     if (!this.areWallsRaised()) {
       window.alert(
@@ -424,7 +441,6 @@ export class ActionsModel implements OnInit, OnDestroy {
       document.body.classList.remove('mouse-red-cursor');
       this.isDecorationSubMenuOpen = false;
     } else {
-      // Deactivate other modes before activating decoration mode
       this.deactivateBlockMode();
       this.deactivateDeleteMode();
 
@@ -437,22 +453,16 @@ export class ActionsModel implements OnInit, OnDestroy {
     }
   }
 
-  /** Activa/desactiva el modo de eliminacion multiple.
-   *  Al activarse, permite seleccionar elementos con clic.
-   *  Tecla D confirma la eliminacion de los seleccionados. */
   onDeleteMode(): void {
     if (this.isDeleteModeActive) {
-      // Cancelar modo de eliminación
       this.deleteService.cancelRemove();
       this.cubeSelectionService.setRaycasterActive(false);
       this.isDeleteModeActive = false;
       document.body.classList.remove('mouse-red-cursor');
     } else {
-      // Deactivate other modes before activating delete mode
       this.deactivateBlockMode();
       this.deactivateDecorationMode();
 
-      // Activar modo de eliminación
       this.deleteService.startRemove();
       this.cubeSelectionService.setRaycasterActive(true);
       this.isDeleteModeActive = true;
@@ -460,7 +470,6 @@ export class ActionsModel implements OnInit, OnDestroy {
     }
   }
 
-  /** Confirma la eliminacion de todos los elementos seleccionados. */
   confirmDelete(): void {
     this.deleteService.deleteAllPending();
     this.isDeleteModalOpen = false;
@@ -471,21 +480,17 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  /** Cancela el modo de eliminacion sin eliminar nada. */
   cancelDelete(): void {
     this.selectedElementForDelete = null;
     this.deleteService.clearPendingSelection();
     this.isDeleteModalOpen = false;
     this.isDeleteModeActive = false;
-
-    // Desactivar raycaster y modo de eliminación
     this.cubeSelectionService.setRaycasterActive(false);
     this.deleteService.cancelRemove();
     document.body.classList.remove('mouse-red-cursor');
     this.cdr.detectChanges();
   }
 
-  /** Cambia la opacidad global de los bloques desde el slider. */
   onOpacityChange(event: Event) {
     const input = event.target as HTMLInputElement;
     const value = parseFloat(input.value);
@@ -495,18 +500,15 @@ export class ActionsModel implements OnInit, OnDestroy {
 
   // ─── Area ────────────────────────────────────────────────────────────────
 
-  /** Area del piso activo en metros cuadrados. */
   getActiveFloorArea(): number {
     const floor = this.floors.find((f) => f.level === this.activeFloorLevel);
     return floor ? floor.area : 0;
   }
 
-  /** Area total de todos los pisos en metros cuadrados. */
   getTotalArea(): number {
     return this.floors.reduce((sum, floor) => sum + (floor.area || 0), 0);
   }
 
-  /** Recalcula el area del piso activo usando el algoritmo wall-follower. */
   calculateArea(): void {
     this.floorArea = this.blockBuilderService.buildGroundFloor();
     this.floorManagerService.setFloorArea(
@@ -515,7 +517,6 @@ export class ActionsModel implements OnInit, OnDestroy {
     );
   }
 
-  /** Mensaje contextual segun el modo activo para orientar al usuario. */
   getMessage(): string {
     if (this.isDeleteModeActive) {
       const count = this.deleteService.getPendingDeleteCount();
@@ -534,7 +535,6 @@ export class ActionsModel implements OnInit, OnDestroy {
     return '';
   }
 
-  /** Desactiva el raycaster para permitir la navegacion libre con la camara. */
   toggleCamera() {
     this.deactivateRaycaster();
   }
@@ -544,8 +544,6 @@ export class ActionsModel implements OnInit, OnDestroy {
     document.body.classList.remove('mouse-red-cursor');
   }
 
-  /** Desactiva el modo de colocacion de bloques si esta activo.
-   *  Mantiene la regla de modo unico activo a la vez. */
   private deactivateBlockMode(): void {
     if (this.isAddBrickActive) {
       this.cubeSelectionService.setRaycasterActive(false);
@@ -556,7 +554,6 @@ export class ActionsModel implements OnInit, OnDestroy {
     }
   }
 
-  /** Desactiva el modo de decoracion si esta activo. */
   private deactivateDecorationMode(): void {
     if (this.isDecorationsActive) {
       this.cubeSelectionService.setDecorationActive(false);
@@ -567,7 +564,6 @@ export class ActionsModel implements OnInit, OnDestroy {
     }
   }
 
-  /** Desactiva el modo de eliminacion si esta activo. */
   private deactivateDeleteMode(): void {
     if (this.isDeleteModeActive) {
       this.deleteService.cancelRemove();
@@ -581,7 +577,6 @@ export class ActionsModel implements OnInit, OnDestroy {
 
   // ─── Guardado ────────────────────────────────────────────────────────────
 
-  /** Abre el modal de guardado con los datos actuales del modelo. */
   saveModel() {
     this.deactivateBlockMode();
     this.deactivateDecorationMode();
@@ -592,7 +587,6 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.isSaveModalOpen = true;
   }
 
-  /** Confirma el guardado: valida titulo, actualiza datos y dispara el evento. */
   confirmSaveModel() {
     if (!this.saveTitle.trim()) {
       window.alert('Por favor ingresa un título para el modelo');
@@ -613,67 +607,31 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.isSaveModalOpen = false;
   }
 
-  /** Cierra el modal de guardado sin guardar. */
   cancelSaveModel() {
     this.isSaveModalOpen = false;
   }
 
-  /** Genera un reporte de precio enviando las areas de todos los pisos al backend.
-   *  Crea un PriceRequest con el cliente autenticado, el modelo actual y las areas. */
   generateReport() {
-    // ─── Validar si el modelo está guardado ──────────────────────────────────
     const modelId = this.modelStateService.getCurrentModel().id;
 
-    console.warn('🔴 DEBUG generateReport() - modelId:', modelId);
-    console.warn(
-      '🔴 DEBUG generateReport() - Full model:',
-      this.modelStateService.getCurrentModel(),
-    );
-
     if (modelId === 0) {
-      console.warn(
-        '❌ VALIDACIÓN: Modelo NO guardado (id=0), mostrando modal...',
-      );
-      // Mostrar modal de advertencia
       this.isUnsavedModalOpen = true;
       this.cdr.detectChanges();
-      console.warn(
-        'Modal isUnsavedModalOpen ahora es:',
-        this.isUnsavedModalOpen,
-      );
       return;
     }
 
-    // ─── Verificar si ya existe una cotización ──────────────────────────────
     const existingPriceId = this.modelStateService.getLastPriceId();
     const isUpdatingPrice = existingPriceId > 0;
 
-    console.warn('🟡 Verificación de cotización existente:');
-    console.warn('   - existingPriceId:', existingPriceId);
-    console.warn('   - isUpdatingPrice:', isUpdatingPrice);
-
     if (isUpdatingPrice) {
-      console.warn(
-        '✏️ Ya existe cotización previa (ID:',
-        existingPriceId,
-        ') - Se ACTUALIZARÁ',
-      );
       this.isUpdatePriceModalOpen = true;
       this.cdr.detectChanges();
       return;
     }
 
-    console.warn(
-      '✅ VALIDACIÓN: Modelo guardado (id=',
-      modelId,
-      '), generando cotización nueva...',
-    );
     this.proceedWithPriceGeneration();
   }
 
-  /**
-   * Lógica común para generar/actualizar la cotización
-   */
   private proceedWithPriceGeneration() {
     this.isLoadingPrice = true;
     this.cdr.detectChanges();
@@ -682,40 +640,19 @@ export class ActionsModel implements OnInit, OnDestroy {
     this.deactivateDecorationMode();
     this.deactivateDeleteMode();
 
-    let floors = this.floorManagerService.getFloors();
-    console.log('Calculando el precio para pisos #' + floors.length);
+    const floors = this.floorManagerService.getFloors();
+    const areas: number[] = floors.map(f => f.area);
 
-    let areas: number[] = [];
-    for (let index = 0; index < floors.length; index++) {
-      console.log('Area piso# ' + floors[index].area);
-      areas.push(floors[index].area);
-    }
-    console.log('Area total ' + areas);
-
-    // 1. Obtener ID del cliente autenticado (con fallback a 1)
     const user = this.authService.getUser();
     const clientId = user ? user.id : 1;
-
-    // 2. Obtener ID del modelo
     const modelId = this.modelStateService.getCurrentModel().id;
 
-    // 3. Crear el objeto DTO con los valores dinámicos
-    let report: PriceRequest = {
+    const report: PriceRequest = {
       idClient: clientId,
       idPModel: modelId,
-      areas: areas,
+      areas,
     };
 
-    console.log(
-      'Enviando datos - Cliente ID: ' +
-        report.idClient +
-        ', Modelo ID: ' +
-        report.idPModel +
-        ', Áreas: ' +
-        report.areas,
-    );
-
-    // ─── Verificar si es una creación o actualización ──────────────────────
     const existingPriceId = this.modelStateService.getLastPriceId();
     const isUpdating = existingPriceId > 0;
 
@@ -723,45 +660,22 @@ export class ActionsModel implements OnInit, OnDestroy {
       ? this.reportService.updateReport(existingPriceId, report)
       : this.reportService.generateReport(report);
 
-    console.log(
-      isUpdating
-        ? '✏️ ACTUALIZANDO cotización ID:' + existingPriceId
-        : '✨ CREANDO nueva cotización',
-    );
-
     priceObservable?.subscribe({
       next: (response) => {
-        console.log(
-          isUpdating
-            ? '✅ Cotización actualizada correctamente!'
-            : '✅ Cotización creada correctamente!',
-          response,
-        );
-
-        // ─── Guardar ID de cotización para futuras actualizaciones
         const priceId = response.idPrice;
         if (priceId) {
-          console.warn('💾 Guardando ID de cotización:', priceId);
           this.modelStateService.setLastPriceId(priceId);
         }
-
         this.reportData = response;
         this.isReportModalOpen = true;
         this.isLoadingPrice = false;
         this.cdr.detectChanges();
       },
       error: (error) => {
-        console.error(
-          'Error al ' + (isUpdating ? 'actualizar' : 'generar') + ' cotización',
-          error,
-        );
+        console.error('Error al generar/actualizar cotización', error);
         this.isLoadingPrice = false;
         this.cdr.detectChanges();
-        window.alert(
-          'Hubo un error al ' +
-            (isUpdating ? 'actualizar' : 'generar') +
-            ' la cotización.',
-        );
+        window.alert('Hubo un error al generar la cotización.');
       },
     });
   }
@@ -777,7 +691,6 @@ export class ActionsModel implements OnInit, OnDestroy {
   }
 
   confirmUpdatePrice() {
-    console.warn('✏️ Usuario confirmó actualizar cotización existente');
     this.isUpdatePriceModalOpen = false;
     this.proceedWithPriceGeneration();
   }

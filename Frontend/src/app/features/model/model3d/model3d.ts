@@ -26,6 +26,7 @@ import { ModelStateService } from '../../../services/ModelStateService';
 import { FloorManagerService } from '../../../services/floor-manager';
 import { Model3dService } from '../../../services/api-services';
 import { AuthService } from '../../../core/services/auth.service';
+import { RoofServiceService } from '../../../services/roof-service.service';
 
 @Component({
   selector: 'app-model3d',
@@ -61,6 +62,7 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     private overlayService: OverlayService,
     private modelStateService: ModelStateService,
     private floorManager: FloorManagerService,
+    private roofService: RoofServiceService,
     private model3dService: Model3dService,
     private router: Router,
     private authService: AuthService,
@@ -86,6 +88,10 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
 
   // ─── Evento para botón atrás del navegador ──────────────────────────────
   private popstateListener!: () => void;
+
+  // ______ Bandera para construcción de techos ___________
+
+  private construtRoof = false;
 
   // =========================================================================
   // CICLO DE VIDA
@@ -228,9 +234,13 @@ document.addEventListener('keydown', this.keydownListener);
       })
     );
 
-    this.subscription.add(
-      this.cubeSelectionService.addFloor$.subscribe(() => {
-        this.handleAddFloor();
+  this.subscription.add(
+      this.cubeSelectionService.addFloor$.subscribe((operation) => {
+        if (operation === 'dos-aguas') {
+          this.handleDosAguas();
+        } else {
+          this.handleAddFloor();
+        }
       })
     );
   }
@@ -402,8 +412,8 @@ document.addEventListener('keydown', this.keydownListener);
 
     // Sincronizar el nivel en CubeSelectionService
     this.cubeSelectionService.setFloorLevel(result.baseY === 0 ? 1 : this.floorManager.getActiveFloorLevel());
-
-    // Colocar bloque inicial del nuevo piso en el borde detectado
+    if(!this.construtRoof) {
+          // Colocar bloque inicial del nuevo piso en el borde detectado
     this.blockBuilder.buildCube(
       result.x,
       result.z,
@@ -419,6 +429,50 @@ document.addEventListener('keydown', this.keydownListener);
       this.selectionService.selectCube(starterBlock);
       this.updateButtonPosition();
     }
+  }
+  }
+
+  // =========================================================================
+  // GESTION DE TECHOS
+  // =========================================================================
+ 
+  /** Crea un techo a dos aguas sobre el piso activo.
+   *  1. Obtiene la losa del piso activo actual desde FloorManagerService.
+   *  2. Delega la construccion geometrica a RoofServiceService.dosAguas().
+   *  3. Si no existe losa, informa al usuario. */
+  handleDosAguas(): void {
+
+    this.construtRoof = true;
+    this.handleAddFloor(); // Primero se agrega un nuevo piso para que el techo quede sobre él
+    this.construtRoof = false;
+
+    const activeLevel = this.floorManager.getActiveFloorLevel();
+    const floors = this.floorManager.getFloors();
+    const currentFloor = floors.find(f => f.level === activeLevel);
+ 
+    if (!currentFloor) {
+      window.alert('No se encontró el piso activo.');
+      return;
+    }
+ 
+    if (!currentFloor.slab) {
+      window.alert(
+        'El piso activo no tiene losa. Agrega al menos un piso antes de crear un techo.'
+      );
+      return;
+    }
+ 
+    const roof = this.roofService.dosAguas(currentFloor.slab, activeLevel,"tejas_rojas.jpg");
+ 
+    if (!roof) {
+      window.alert('No se pudo crear el techo. Verifica que la losa tenga dimensiones válidas.');
+      return;
+    }
+ 
+    console.log(
+      `[Model3d] Techo dos aguas creado en piso ${activeLevel}.`,
+      `Paneles: ${roof.panels.length}`
+    );
   }
 
   // =========================================================================

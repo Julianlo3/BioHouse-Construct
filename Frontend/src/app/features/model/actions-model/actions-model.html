@@ -70,14 +70,39 @@
 
       <img class="separator" src="/assets/next-Icon.svg" alt="next" />
 
-      <button
-        id="tool4"
-        class="action-button main-dark"
-        [class.disabled-step]="!areWallsRaised()"
-        (click)="openAddFloorModal()"
-      >
-        <img src="/assets/floor-Icon.svg" alt="piso" />
-      </button>
+  <div class="has-submenu">
+        <button
+          id="tool4"
+          class="action-button main-dark"
+          [class.active]="isFloorSubMenuOpen"
+          [class.disabled-step]="!areWallsRaised()"
+          (click)="openAddFloorModal()"
+        >
+          <img src="/assets/floor-Icon.svg" alt="piso / techo" />
+        </button>
+        <ul
+          class="decoration-submenu floor-roof-submenu"
+          [class.open]="isFloorSubMenuOpen && areWallsRaised()"
+        >
+          <li>
+            <button
+              class="decoration-button floor-option"
+              [class.disabled-step]="!canAddFloor()"
+              (click)="onAddFloor()"
+            >
+              Agregar Piso
+            </button>
+          </li>
+          <li>
+            <button
+              class="decoration-button roof-option"
+              (click)="onAddDosAguas()"
+            >
+              Techo Dos Aguas
+            </button>
+          </li>
+        </ul>
+      </div>
 
       <img class="separator" src="/assets/next-Icon.svg" alt="next" />
 

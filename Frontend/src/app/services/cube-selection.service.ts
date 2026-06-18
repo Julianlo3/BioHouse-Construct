@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Subject, BehaviorSubject } from 'rxjs';
 
+/** Tipo de operacion al agregar un piso o techo. */
+export type FloorOperation = 'floor' | 'dos-aguas';
+
 /** Event bus central del editor 3D basado en RxJS.
  *  Conecta la toolbar (ActionsModel) con el orquestador (Model3d)
  *  a traves de Subjects y BehaviorSubjects.
@@ -10,7 +13,7 @@ import { Subject, BehaviorSubject } from 'rxjs';
  *  - decorationActive / addDecoration: modo decoracion
  *  - deleteMode: modo eliminacion multiple
  *  - saveModel / loadModel: persistencia
- *  - addFloor / floorLevel: gestion de pisos
+ *  - addFloor / floorLevel: gestion de pisos y techos
  *  - blockSize: tamano de bloque actual
  *  - opacity: opacidad global */
 @Injectable({
@@ -48,7 +51,6 @@ export class CubeSelectionService {
   private deleteMode = new Subject<void>();
   deleteMode$ = this.deleteMode.asObservable();
 
-
   // Guardar y cargar modelo
   private saveModel = new Subject<void>();
   saveModel$ = this.saveModel.asObservable();
@@ -57,8 +59,12 @@ export class CubeSelectionService {
   private loadModel = new Subject<any>();
   loadModel$ = this.loadModel.asObservable();
 
-  // Agregar piso
-  private addFloorSubject = new Subject<void>();
+  /**
+   * Agrega piso o crea techo.
+   * Emite 'floor' para crear un piso normal
+   * o 'dos-aguas' para crear un techo a dos aguas.
+   */
+  private addFloorSubject = new Subject<FloorOperation>();
   addFloor$ = this.addFloorSubject.asObservable();
 
   // Nivel de piso actual
@@ -104,13 +110,13 @@ export class CubeSelectionService {
   requestAddDecoration(decorationType: string): void {
     this.addDecoration.next(decorationType);
   }
- // Solicita el modo eliminación
+
+  // Solicita el modo eliminación
   requestDeleteMode(): void {
     this.deleteMode.next();
   }
 
-
- // Establece el tamaño del bloque (full o half)
+  // Establece el tamaño del bloque (full o half)
   setBlockSize(size: 'full' | 'half'): void {
     this.blockSizeSubject.next(size);
   }
@@ -125,9 +131,13 @@ export class CubeSelectionService {
     this.saveModel.next();
   }
 
-  // Solicita agregar un nuevo piso
-  requestAddFloor(): void {
-    this.addFloorSubject.next();
+  /**
+   * Solicita agregar un piso normal ('floor')
+   * o crear un techo a dos aguas ('dos-aguas').
+   * @param operation Tipo de operacion de piso/techo.
+   */
+  requestAddFloor(operation: FloorOperation = 'floor'): void {
+    this.addFloorSubject.next(operation);
   }
 
   // Solicita cargar un modelo con datos específicos

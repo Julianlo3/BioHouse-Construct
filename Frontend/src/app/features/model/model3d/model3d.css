@@ -41,6 +41,11 @@ app-actions-model {
   color: white;
 }
 
+.fps-counter {
+  z-index: 3000 !important;
+  pointer-events: none;
+}
+
 .floatingButton {
   position: fixed;
   transform: translate(-50%, -50%);

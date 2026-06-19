@@ -4,6 +4,7 @@ import {
   ElementRef,
   ViewChild,
   ChangeDetectorRef,
+  NgZone,
   OnInit,
   OnDestroy,
   Input
@@ -15,6 +16,7 @@ import { ActionsModel } from '../actions-model/actions-model';
 import { CubeSelectionService } from '../../../services/cube-selection.service';
 import { DeleteService } from '../../../services/delete-service';
 import { Subscription } from 'rxjs';
+import Stats from 'stats.js';
 
 // Servicios temáticos
 import { SceneService } from '../../../services/scene';
@@ -64,6 +66,7 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     private model3dService: Model3dService,
     private router: Router,
     private authService: AuthService,
+    private ngZone: NgZone,
 
   ) { }
 
@@ -71,8 +74,8 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   private subscription: Subscription = new Subscription();
 
   /** Botones flotantes activos (proyectados desde OverlayService). */
- get activeButtons() {
-  return this.overlayService.getActiveButtons();
+  get activeButtons() {
+    return this.overlayService.getActiveButtons();
   }
 
   /** Menu contextual del clic derecho sobre un bloque (Eliminar). */
@@ -83,6 +86,8 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
 
   /** Listener de teclado para confirmar eliminacion multiple (tecla D). */
   private keydownListener!: (e: KeyboardEvent) => void;
+  private animationFrameId: number | null = null;
+  private stats: Stats | null = null;
 
   // ─── Evento para botón atrás del navegador ──────────────────────────────
   private popstateListener!: () => void;
@@ -99,6 +104,12 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.animationFrameId !== null) {
+      cancelAnimationFrame(this.animationFrameId);
+      this.animationFrameId = null;
+    }
+    this.stats?.dom.remove();
+    this.stats = null;
     this.subscription.unsubscribe();
     this.sceneService.dispose();
     document.removeEventListener('keydown', this.keydownListener);
@@ -123,6 +134,7 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     this.sceneService.initialize(this.container, () =>
       this.updateButtonPosition()
     );
+    this.initializeStats();
 
     this.overlayService.initialize(this.cdr);
 
@@ -152,11 +164,11 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     });
 
     this.keydownListener = (e: KeyboardEvent) => {
-  if ((e.key === 'd' || e.key === 'D') && this.deleteService.isRemoveActive()) {
-    this.deleteService.requestDeleteConfirmation();
-  }
-};
-document.addEventListener('keydown', this.keydownListener);
+      if ((e.key === 'd' || e.key === 'D') && this.deleteService.isRemoveActive()) {
+        this.deleteService.requestDeleteConfirmation();
+      }
+    };
+    document.addEventListener('keydown', this.keydownListener);
 
     // ─── Listener para detectar botón atrás del navegador ──────────────────
     this.popstateListener = () => {
@@ -175,7 +187,7 @@ document.addEventListener('keydown', this.keydownListener);
         this.floorManager.markExistingWallsAsFloor1(this.sceneService.getWalls());
       }
       this.setupSubscriptions();
-      this.animate();
+      this.ngZone.runOutsideAngular(() => this.animate());
     });
   }
 
@@ -258,18 +270,18 @@ document.addEventListener('keydown', this.keydownListener);
       return;
     }
 
-  if (this.deleteService.isRemoveActive()) {
-  const hit = this.selectionService.findIntersectionByTypeMaterial(
-    intersects, 'door', 'window', 'column'
-  );
-  if (hit) {
-    const root = this.selectionService.getRootByTypeMaterial(
-      hit.object, 'door', 'window', 'column'
-    );
-    this.deleteService.toggleElementSelection(root);
-    return;
-  }
-}
+    if (this.deleteService.isRemoveActive()) {
+      const hit = this.selectionService.findIntersectionByTypeMaterial(
+        intersects, 'door', 'window', 'column'
+      );
+      if (hit) {
+        const root = this.selectionService.getRootByTypeMaterial(
+          hit.object, 'door', 'window', 'column'
+        );
+        this.deleteService.toggleElementSelection(root);
+        return;
+      }
+    }
     const cubeHit = this.selectionService.findIntersectionByUserData(
       intersects,
       'isMuro',
@@ -305,20 +317,12 @@ document.addEventListener('keydown', this.keydownListener);
    * Hace raycasting para encontrar el bloque bajo el cursor y muestra el menú contextual.
    */
   private handleRightClick(event: MouseEvent): void {
-    const renderer = this.sceneService.getRenderer();
     const camera = this.sceneService.getCamera();
-    const rect = renderer.domElement.getBoundingClientRect();
-
-    const mouse = new THREE.Vector2(
-      ((event.clientX - rect.left) / rect.width) * 2 - 1,
-      -((event.clientY - rect.top) / rect.height) * 2 + 1
-    );
-
-    const raycaster = new THREE.Raycaster();
-    raycaster.setFromCamera(mouse, camera);
-    const intersects = raycaster.intersectObjects(
-      this.sceneService.getScene().children,
-      true
+    const renderer = this.sceneService.getRenderer();
+    const intersects = this.selectionService.getIntersectionsFromPointer(
+      event,
+      camera,
+      renderer.domElement
     );
 
     const hit = this.selectionService.findIntersectionByUserData(
@@ -527,10 +531,25 @@ document.addEventListener('keydown', this.keydownListener);
   /** Bucle principal de renderizado usando requestAnimationFrame.
    *  Actualiza los controles de orbita y renderiza la escena en cada frame. */
   private animate = (): void => {
-    requestAnimationFrame(this.animate);
+    this.animationFrameId = requestAnimationFrame(this.animate);
+    this.stats?.begin();
     this.sceneService.getControls()?.update();
     this.sceneService.render();
+    this.stats?.end();
   };
+
+  private initializeStats(): void {
+    this.stats = new Stats();
+    this.stats.showPanel(0);
+    const statsElement = this.stats.dom;
+    statsElement.classList.add('fps-counter');
+    statsElement.style.position = 'absolute';
+    statsElement.style.left = '12px';
+    statsElement.style.top = '12px';
+    statsElement.style.zIndex = '3000';
+    statsElement.style.pointerEvents = 'none';
+    this.container.nativeElement.appendChild(statsElement);
+  }
 
   // =========================================================================
   // GUARDADO DEL MODELO

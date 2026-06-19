@@ -1,4 +1,4 @@
-import { Injectable, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Injectable, ElementRef } from '@angular/core';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { AssetLoaderService } from './asset-loader';
@@ -18,6 +18,7 @@ export class SceneService {
   private renderer!: THREE.WebGLRenderer;
   private controls!: OrbitControls;
   private container!: ElementRef;
+  private resizeListener = (): void => this.adjustRenderer();
 
   constructor(private assetLoader: AssetLoaderService) { }
 
@@ -28,11 +29,14 @@ export class SceneService {
     this.container = container;
 
     // ── Renderer ──────────────────────────────────────────────────────────
-    this.renderer = new THREE.WebGLRenderer({ antialias: true });
-    this.renderer.shadowMap.enabled = true;
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+    this.renderer.shadowMap.enabled = false;
     this.container.nativeElement.appendChild(this.renderer.domElement);
     this.adjustRenderer();
-    window.addEventListener('resize', () => this.adjustRenderer());
+    window.addEventListener('resize', this.resizeListener);
 
     // ── Cámara ────────────────────────────────────────────────────────────
     this.camera = new THREE.PerspectiveCamera(
@@ -140,7 +144,7 @@ export class SceneService {
     });
 
     // 4. Geometría subdividida para que se vea el relieve (aunque no uses displacement)
-    const groundGeometry = new THREE.PlaneGeometry(400, 400, 256, 256);
+    const groundGeometry = new THREE.PlaneGeometry(400, 400, 96, 96);
 
     const ground = new THREE.Mesh(groundGeometry, groundMaterial);
     ground.rotation.x = -Math.PI / 2;
@@ -156,7 +160,7 @@ export class SceneService {
 
     // 1. Crea un plano mucho más grande que tu suelo actual
     // Si tu suelo mide 100x100, haz este de 500x500
-    const geometry = new THREE.PlaneGeometry(900, 900, 128, 128);
+    const geometry = new THREE.PlaneGeometry(900, 900, 64, 64);
 
     const material = new THREE.MeshStandardMaterial({
       map: textureMap,
@@ -183,7 +187,7 @@ export class SceneService {
 
       // 2. Creamos la geometría del cubo (grande, para que encierre todo)
       // 1000 unidades de lado suele ser suficiente
-      const geometry = new THREE.SphereGeometry(500, 60, 40);
+      const geometry = new THREE.SphereGeometry(500, 32, 16);
 
       // 3. Creamos el material que usará el HDR
       const material = new THREE.MeshBasicMaterial({
@@ -222,8 +226,8 @@ export class SceneService {
     const el: HTMLElement = this.container.nativeElement;
     const w = el.clientWidth || 1200;
     const h = el.clientHeight || 700;
-    this.renderer.setSize(w, h);
-    this.renderer.setPixelRatio(window.devicePixelRatio);
+    this.renderer.setSize(w, h, false);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     if (this.camera) {
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
@@ -262,6 +266,7 @@ export class SceneService {
       if (obj.name === 'muro' && obj.userData['floorLevel'] === level) {
         obj.traverse(child => {
           if (child instanceof THREE.Mesh) {
+            this.ensureUniqueMaterial(child);
             const mat = child.material as THREE.MeshStandardMaterial;
             mat.transparent = true;
             mat.opacity = opacity;
@@ -275,6 +280,7 @@ export class SceneService {
         obj.name === 'columna' &&
         obj.userData['floorLevel'] === level
       ) {
+        this.ensureUniqueMaterial(obj);
         const mat = obj.material as THREE.MeshStandardMaterial;
         mat.transparent = true;
         mat.opacity = opacity;
@@ -375,16 +381,7 @@ export class SceneService {
   clearScene(): void {
     const objectsToRemove = [...this.scene.children];
     objectsToRemove.forEach((obj) => {
-      obj.traverse((child) => {
-        if (child instanceof THREE.Mesh) {
-          child.geometry?.dispose();
-          if (Array.isArray(child.material)) {
-            child.material.forEach((m) => m.dispose());
-          } else {
-            child.material?.dispose();
-          }
-        }
-      });
+      this.disposeObjectResources(obj);
       this.scene.remove(obj);
     });
   }
@@ -399,16 +396,7 @@ export class SceneService {
     );
 
     elementsToRemove.forEach((obj) => {
-      obj.traverse((child) => {
-        if (child instanceof THREE.Mesh) {
-          child.geometry?.dispose();
-          if (Array.isArray(child.material)) {
-            child.material.forEach((m) => m.dispose());
-          } else {
-            child.material?.dispose();
-          }
-        }
-      });
+      this.disposeModelElementResources(obj);
       this.scene.remove(obj);
     });
   }
@@ -420,7 +408,46 @@ export class SceneService {
     this.controls?.dispose();
     this.renderer?.dispose();
 
-    this.scene?.traverse((obj) => {
+    this.scene?.children.forEach((obj) => this.disposeObjectResources(obj));
+
+    window.removeEventListener('resize', this.resizeListener);
+  }
+
+  private ensureUniqueMaterial(mesh: THREE.Mesh): void {
+    if (mesh.userData['hasUniqueMaterial']) return;
+
+    if (Array.isArray(mesh.material)) {
+      mesh.material = mesh.material.map((material) => material.clone());
+    } else {
+      mesh.material = mesh.material.clone();
+    }
+
+    mesh.userData['hasUniqueMaterial'] = true;
+  }
+
+  private disposeModelElementResources(object: THREE.Object3D): void {
+    if (object.name === 'muro' || object.userData['typeMaterial']?.includes?.('block')) {
+      this.disposeUniqueMaterials(object);
+      return;
+    }
+
+    this.disposeObjectResources(object);
+  }
+
+  private disposeUniqueMaterials(object: THREE.Object3D): void {
+    object.traverse((obj) => {
+      if (obj instanceof THREE.Mesh && obj.userData['hasUniqueMaterial']) {
+        if (Array.isArray(obj.material)) {
+          obj.material.forEach((material) => material.dispose());
+        } else {
+          obj.material.dispose();
+        }
+      }
+    });
+  }
+
+  private disposeObjectResources(object: THREE.Object3D): void {
+    object.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         obj.geometry?.dispose();
         if (Array.isArray(obj.material)) {
@@ -430,7 +457,5 @@ export class SceneService {
         }
       }
     });
-
-    window.removeEventListener('resize', () => this.adjustRenderer());
   }
 }

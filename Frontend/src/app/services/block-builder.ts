@@ -88,7 +88,8 @@ export class BlockBuilderService {
         this.moldeBloque.traverse(h => {
           if (h instanceof THREE.Mesh) {
             h.material = mat;
-            h.castShadow = h.receiveShadow = true;
+            h.castShadow = false;
+            h.receiveShadow = false;
             h.userData['isMuro'] = true;
           }
         });
@@ -418,7 +419,44 @@ export class BlockBuilderService {
    *  su posicion Y en (alturaBloque + 0.2) por nivel.
    *  @param niveles - Numero de niveles a construir (tipicamente 16). */
   buildFloors(niveles: number): void {
-    for (let i = 0; i < niveles; i++) this.buildFloor();
+    if (!this.moldeBloque) return;
+
+    const activeLevel = this.floorManager.getActiveFloorLevel();
+    const stepY = this.alturaBloque + 0.2;
+    const walls = [...this.sceneService.getWalls(activeLevel)];
+    const occupied = new Set(walls.map((wall) => this.getWallPositionKey(wall)));
+    const nuevos: THREE.Object3D[] = [];
+
+    for (let levelOffset = 0; levelOffset < niveles; levelOffset++) {
+      const snapshotLength = walls.length;
+
+      for (let index = 0; index < snapshotLength; index++) {
+        const bloque = walls[index];
+        const nextY = bloque.position.y + stepY;
+        const nextKey = this.getPositionKey(bloque.position.x, nextY, bloque.position.z);
+
+        if (occupied.has(nextKey)) {
+          continue;
+        }
+
+        const blockSize = bloque.userData['blockSize'] === 'half' ? 'half' : 'full';
+        const muro = this.cloneWall(blockSize);
+        muro.position.copy(bloque.position);
+        muro.rotation.copy(bloque.rotation);
+        muro.position.y = nextY;
+        muro.userData['floorLevel'] = activeLevel;
+        muro.userData['isModelElement'] = true;
+        muro.userData['typeMaterial'] = blockSize === 'half' ? 'block-half' : 'block-full';
+        muro.userData['assetPath'] = 'buildBlock';
+
+        occupied.add(nextKey);
+        walls.push(muro);
+        nuevos.push(muro);
+      }
+    }
+
+    nuevos.forEach(m => this.sceneService.add(m));
+    this.numBlocks += nuevos.length;
   }
 
   private buildFloor(): void {
@@ -668,16 +706,25 @@ export class BlockBuilderService {
 
     clone.traverse(h => {
       if (h instanceof THREE.Mesh) {
-        const mat = (h.material as THREE.MeshStandardMaterial).clone();
+        const mat = h.material as THREE.MeshStandardMaterial;
         mat.transparent = true;
         mat.opacity = this.opacity;
         mat.needsUpdate = true;
         h.material = mat;
-        h.castShadow = h.receiveShadow = true;
+        h.castShadow = false;
+        h.receiveShadow = false;
         h.userData['isMuro'] = true;
       }
     });
     return clone;
+  }
+
+  private getWallPositionKey(wall: THREE.Object3D): string {
+    return this.getPositionKey(wall.position.x, wall.position.y, wall.position.z);
+  }
+
+  private getPositionKey(x: number, y: number, z: number): string {
+    return `${Math.round(x * 100)},${Math.round(y * 100)},${Math.round(z * 100)}`;
   }
 
   /** Establece la opacidad global de todos los bloques en la escena. */
@@ -878,11 +925,15 @@ export class BlockBuilderService {
       }
     });
 
-    // 4. Eliminar de la escena y liberar recursos
+    // 4. Eliminar de la escena. Las geometrías/materiales del bloque vienen del molde GLB
+    // y son compartidos entre clones, así que no se disponen aquí.
+    this.disposeUniqueWallMaterials(block);
     this.sceneService.remove(block);
+  }
+
+  private disposeUniqueWallMaterials(block: THREE.Object3D): void {
     block.traverse(child => {
-      if (child instanceof THREE.Mesh) {
-        child.geometry?.dispose();
+      if (child instanceof THREE.Mesh && child.userData['hasUniqueMaterial']) {
         const mat = child.material;
         if (Array.isArray(mat)) {
           mat.forEach(m => m.dispose());
@@ -1448,17 +1499,17 @@ export class BlockBuilderService {
 
     console.log(`[rebuildSegment] Floor ${seg.floorLevel}: start(${seg.startX},${seg.startZ}) dir=${seg.direction} count=${seg.blockCount} baseY=${baseY} step=${step}`);
 
+    const existingPositions = new Set(
+      this.sceneService.getWalls(seg.floorLevel).map((wall) => this.getWallPositionKey(wall))
+    );
     let placed = 0;
     for (let i = 0; i < seg.blockCount; i++) {
       const x = seg.startX + i * dx;
       const z = seg.startZ + i * dz;
+      const key = this.getPositionKey(x, baseY, z);
 
       // Verificar si ya existe un bloque en esta posición
-      const existing = this.sceneService.getWalls(seg.floorLevel).some(w =>
-        Math.abs(w.position.x - x) < 0.1 && Math.abs(w.position.z - z) < 0.1 &&
-        Math.abs(w.position.y - baseY) < 0.1
-      );
-      if (existing) {
+      if (existingPositions.has(key)) {
         console.log(`[rebuildSegment] Skipping duplicate at (${x}, ${baseY}, ${z})`);
         continue;
       }
@@ -1473,6 +1524,7 @@ export class BlockBuilderService {
       cube.userData['blockSize'] = seg.blockSize;
       cube.userData['isStarterBlock'] = i === 0;
       this.sceneService.add(cube);
+      existingPositions.add(key);
       this.numBlocks++;
       placed++;
     }

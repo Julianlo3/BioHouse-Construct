@@ -65,12 +65,31 @@ export class OverlayService {
     const halfW = W / 2;  // 0.2m
 
     // Offsets para encaje perfecto de caras
-    const offEsquinaX = halfL + halfW; 
-    const offEsquinaZ = halfL - halfW; 
+    const offEsquinaX = halfL + halfW;
+    const offEsquinaZ = halfL - halfW;
 
-    // Separación visual de los botones respecto al modelo
-    const sepX = 0.5;
-    const sepZ = 0.5;
+    // ── Escala dinámica por distancia de cámara ───────────────────────────
+    // Cuando la cámara se aleja, los botones proyectados en 2D se comprimen.
+    // Escalamos el radio visual de los botones para que siempre mantengan
+    // separación suficiente en pantalla. Solo afecta a btnPos (visual),
+    // nunca a offsetX/offsetZ (posicionamiento de bloques nuevos).
+    const cameraPos = this.sceneService.getCamera().position;
+    const camDist = cameraPos.distanceTo(pos);
+
+    // Factor de escala: a distancia de referencia (8 unidades) scale=1.
+    // Crece linealmente con la distancia, limitado a un máximo razonable.
+    const REF_DIST = 8;
+    const MIN_SCALE = 1.0;
+    const MAX_SCALE = 6.0;
+    const distScale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, camDist / REF_DIST));
+
+    // Separaciones base (distancia mínima en unidades 3D a distancia de referencia)
+    const sepX = 0.5 * distScale;
+    const sepZ = 0.5 * distScale;
+
+    // Para las esquinas también escalamos el offset visual (solo el visual)
+    const visMX = halfW * distScale;
+    const visMZ = halfL * distScale;
 
     let buttonConfigs: any[] = [];
 
@@ -78,26 +97,38 @@ export class OverlayService {
     if (!isRotated) {
       // --- Bloque en eje Z (Recto) ---
       buttonConfigs = [
-        { label: 'adelante', obj: "none", offsetX: 0, offsetZ: L, rotateY: false, btnPos: new THREE.Vector3(pos.x, pos.y, pos.z + halfL + sepZ) },
-        { label: 'atras',    obj: "none", offsetX: 0, offsetZ: -L, rotateY: false, btnPos: new THREE.Vector3(pos.x, pos.y, pos.z - halfL - sepZ) },
+        { label: 'adelante', obj: "none", offsetX: 0, offsetZ: L, rotateY: false,
+          btnPos: new THREE.Vector3(pos.x, pos.y, pos.z + halfL * distScale + sepZ) },
+        { label: 'atras', obj: "none", offsetX: 0, offsetZ: -L, rotateY: false,
+          btnPos: new THREE.Vector3(pos.x, pos.y, pos.z - halfL * distScale - sepZ) },
 
-        { label: 'esquina-der-frontal', obj: "none", offsetX: offEsquinaX,  offsetZ: offEsquinaZ,  rotateY: true, btnPos: new THREE.Vector3(pos.x + halfW + sepX, pos.y, pos.z + halfL) },
-        { label: 'esquina-der-trasera', obj: "none", offsetX: offEsquinaX,  offsetZ: -offEsquinaZ, rotateY: true, btnPos: new THREE.Vector3(pos.x + halfW + sepX, pos.y, pos.z - halfL) },
+        { label: 'esquina-der-frontal', obj: "none", offsetX: offEsquinaX, offsetZ: offEsquinaZ, rotateY: true,
+          btnPos: new THREE.Vector3(pos.x + visMX + sepX, pos.y, pos.z + visMZ) },
+        { label: 'esquina-der-trasera', obj: "none", offsetX: offEsquinaX, offsetZ: -offEsquinaZ, rotateY: true,
+          btnPos: new THREE.Vector3(pos.x + visMX + sepX, pos.y, pos.z - visMZ) },
 
-        { label: 'esquina-izq-frontal', obj: "none", offsetX: -offEsquinaX, offsetZ: offEsquinaZ,  rotateY: true, btnPos: new THREE.Vector3(pos.x - halfW - sepX, pos.y, pos.z + halfL) },
-        { label: 'esquina-izq-trasera', obj: "none", offsetX: -offEsquinaX, offsetZ: -offEsquinaZ, rotateY: true, btnPos: new THREE.Vector3(pos.x - halfW - sepX, pos.y, pos.z - halfL) },
+        { label: 'esquina-izq-frontal', obj: "none", offsetX: -offEsquinaX, offsetZ: offEsquinaZ, rotateY: true,
+          btnPos: new THREE.Vector3(pos.x - visMX - sepX, pos.y, pos.z + visMZ) },
+        { label: 'esquina-izq-trasera', obj: "none", offsetX: -offEsquinaX, offsetZ: -offEsquinaZ, rotateY: true,
+          btnPos: new THREE.Vector3(pos.x - visMX - sepX, pos.y, pos.z - visMZ) },
       ];
     } else {
       // --- Bloque en eje X (Rotado) ---
       buttonConfigs = [
-        { label: 'derecha',   obj: "none", offsetX: L,  offsetZ: 0, rotateY: true, btnPos: new THREE.Vector3(pos.x + halfL + sepX, pos.y, pos.z) },
-        { label: 'izquierda', obj: "none", offsetX: -L, offsetZ: 0, rotateY: true, btnPos: new THREE.Vector3(pos.x - halfL - sepX, pos.y, pos.z) },
+        { label: 'derecha', obj: "none", offsetX: L, offsetZ: 0, rotateY: true,
+          btnPos: new THREE.Vector3(pos.x + halfL * distScale + sepX, pos.y, pos.z) },
+        { label: 'izquierda', obj: "none", offsetX: -L, offsetZ: 0, rotateY: true,
+          btnPos: new THREE.Vector3(pos.x - halfL * distScale - sepX, pos.y, pos.z) },
 
-        { label: 'frontal-der', obj: "none", offsetX: offEsquinaZ,  offsetZ: offEsquinaX,  rotateY: false, btnPos: new THREE.Vector3(pos.x + halfL, pos.y, pos.z + halfW + sepZ) },
-        { label: 'frontal-izq', obj: "none", offsetX: -offEsquinaZ, offsetZ: offEsquinaX,  rotateY: false, btnPos: new THREE.Vector3(pos.x - halfL, pos.y, pos.z + halfW + sepZ) },
+        { label: 'frontal-der', obj: "none", offsetX: offEsquinaZ, offsetZ: offEsquinaX, rotateY: false,
+          btnPos: new THREE.Vector3(pos.x + visMZ, pos.y, pos.z + visMX + sepZ) },
+        { label: 'frontal-izq', obj: "none", offsetX: -offEsquinaZ, offsetZ: offEsquinaX, rotateY: false,
+          btnPos: new THREE.Vector3(pos.x - visMZ, pos.y, pos.z + visMX + sepZ) },
 
-        { label: 'trasera-der', obj: "none", offsetX: offEsquinaZ,  offsetZ: -offEsquinaX, rotateY: false, btnPos: new THREE.Vector3(pos.x + halfL, pos.y, pos.z - halfW - sepZ) },
-        { label: 'trasera-izq', obj: "none", offsetX: -offEsquinaZ, offsetZ: -offEsquinaX, rotateY: false, btnPos: new THREE.Vector3(pos.x - halfL, pos.y, pos.z - halfW - sepZ) },
+        { label: 'trasera-der', obj: "none", offsetX: offEsquinaZ, offsetZ: -offEsquinaX, rotateY: false,
+          btnPos: new THREE.Vector3(pos.x + visMZ, pos.y, pos.z - visMX - sepZ) },
+        { label: 'trasera-izq', obj: "none", offsetX: -offEsquinaZ, offsetZ: -offEsquinaX, rotateY: false,
+          btnPos: new THREE.Vector3(pos.x - visMZ, pos.y, pos.z - visMX - sepZ) },
       ];
     }
 

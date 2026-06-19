@@ -11,6 +11,7 @@
   height: 100vh;
   overflow: hidden;
   display: block;
+  cursor: default;
 }
 
 #divModelado canvas {
@@ -20,6 +21,11 @@
   width: 100%;
   height: 100%;
   z-index: 0;
+  /* El canvas hereda el cursor del contenedor padre.
+     Esto es clave porque OrbitControls sobreescribe canvas.style.cursor,
+     pero al tener 'inherit', el cursor del #divModelado (padre) prevalece
+     visualmente cuando usamos clases con cursor !important en el padre. */
+  cursor: inherit !important;
 }
 
 app-actions-model {
@@ -39,6 +45,11 @@ app-actions-model {
   left: 0;
   z-index: 10;
   color: white;
+}
+
+.fps-counter {
+  z-index: 3000 !important;
+  pointer-events: none;
 }
 
 .floatingButton {
@@ -63,6 +74,20 @@ app-actions-model {
 .floatingButton button:hover {
   background: #32cd32;
   transform: scale(1.15);
+}
+
+/* ─── Cursores de cámara aplicados en el contenedor, no en el canvas ────
+   OrbitControls sobreescribe canvas.style.cursor, así que las clases
+   se aplican en #divModelado y el canvas hereda con cursor: inherit. */
+
+#divModelado.camera-rotate-cursor,
+#divModelado.camera-rotate-cursor * {
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24"><path fill="white" stroke="%23333" stroke-width="0.5" d="M12 2L8 6h3v4h2V6h3l-4-4Zm0 20l4-4h-3v-4h-2v4H8l4 4Zm10-10l-4 4v-3H14v-2h4V8l4 4ZM2 12l4-4v3h4v2H6v3L2 12Z"/></svg>') 14 14, crosshair !important;
+}
+
+#divModelado.camera-pan-cursor,
+#divModelado.camera-pan-cursor * {
+  cursor: grabbing !important;
 }
 
 /* ─── Menú Contextual (clic derecho) ──────────────────────────── */

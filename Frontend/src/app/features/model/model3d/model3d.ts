@@ -88,6 +88,8 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   private keydownListener!: (e: KeyboardEvent) => void;
   private animationFrameId: number | null = null;
   private stats: Stats | null = null;
+  private canvasMouseDownListener!: (e: MouseEvent) => void;
+  private windowMouseUpListener!: (e: MouseEvent) => void;
 
   // ─── Evento para botón atrás del navegador ──────────────────────────────
   private popstateListener!: () => void;
@@ -111,6 +113,9 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
     this.stats?.dom.remove();
     this.stats = null;
     this.subscription.unsubscribe();
+    const renderer = this.sceneService.getRenderer();
+    renderer.domElement.removeEventListener('mousedown', this.canvasMouseDownListener);
+    window.removeEventListener('mouseup', this.windowMouseUpListener);
     this.sceneService.dispose();
     document.removeEventListener('keydown', this.keydownListener);
     window.removeEventListener('popstate', this.popstateListener);
@@ -151,6 +156,11 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
       event.preventDefault();
       this.handleRightClick(event);
     });
+
+    this.canvasMouseDownListener = (event: MouseEvent) => this.handleCanvasMouseDown(event);
+    canvas.addEventListener('mousedown', this.canvasMouseDownListener);
+    this.windowMouseUpListener = (event: MouseEvent) => this.handleCanvasMouseUp(event);
+    window.addEventListener('mouseup', this.windowMouseUpListener);
 
     // Cerrar menú al hacer clic izquierdo en cualquier sitio (con delay para permitir el click del botón)
     window.addEventListener('mousedown', (e: MouseEvent) => {
@@ -252,6 +262,26 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
   // =========================================================================
 
   private handleMouseMove(event: MouseEvent): void {
+  }
+
+  private handleCanvasMouseDown(event: MouseEvent): void {
+    // Aplicamos el cursor en el div contenedor, NO en el canvas.
+    // OrbitControls sobreescribe canvas.style.cursor en cada evento de movimiento,
+    // pero no tiene acceso al elemento padre, por lo que el cursor definido aquí
+    // tiene prioridad visual a través de la herencia CSS con pointer-events.
+    const container = this.container.nativeElement as HTMLElement;
+    if (event.button === 0) {
+      container.classList.remove('camera-pan-cursor');
+      container.classList.add('camera-rotate-cursor');
+    } else if (event.button === 2) {
+      container.classList.remove('camera-rotate-cursor');
+      container.classList.add('camera-pan-cursor');
+    }
+  }
+
+  private handleCanvasMouseUp(event: MouseEvent): void {
+    const container = this.container.nativeElement as HTMLElement;
+    container.classList.remove('camera-rotate-cursor', 'camera-pan-cursor');
   }
 
   /** Maneja el clic izquierdo en el canvas 3D.

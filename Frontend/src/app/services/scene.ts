@@ -64,7 +64,7 @@ export class SceneService {
     this.controls.minDistance = 2;
 
     // Qué tanto se puede ALEJAR (distancia máxima para que no se vea el borde de la esfera)
-    this.controls.maxDistance = 60;
+    this.controls.maxDistance = 120;
 
     // Limita que la cámara no baje más allá del horizonte (el suelo)
     this.controls.maxPolarAngle = Math.PI / 2.1; // Un poco más de 90 grados

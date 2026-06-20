@@ -38,6 +38,8 @@ export class MyProjectsComponent implements OnInit {
   projectToDelete: Model3DResponseUnique | null = null;
 
   showEditModal = false;
+  showMobileWarning = false;
+  pendingModelId: number | null = null;
   editId: number = 0;
   editTitle: string = '';
   editDescription: string = '';
@@ -53,6 +55,15 @@ export class MyProjectsComponent implements OnInit {
 
   projects: Model3DResponseUnique[] = [];
   isLoading = true;
+
+  isMobileDevice(): boolean {
+    if (typeof window !== 'undefined') {
+      const userAgentCheck = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      const widthCheck = window.innerWidth < 1024;
+      return userAgentCheck || widthCheck;
+    }
+    return false;
+  }
 
   loadProjects(): void {
     const user = this.authService.getUser();
@@ -82,9 +93,29 @@ export class MyProjectsComponent implements OnInit {
   }
 
   openModel(modelId: number): void {
-    this.router.navigate(['/new-project/start'], {
-      queryParams: { modelId }
-    });
+    if (this.isMobileDevice()) {
+      this.pendingModelId = modelId;
+      this.showMobileWarning = true;
+    } else {
+      this.router.navigate(['/new-project/start'], {
+        queryParams: { modelId }
+      });
+    }
+  }
+
+  continueToModel(): void {
+    if (this.pendingModelId) {
+      this.router.navigate(['/new-project/start'], {
+        queryParams: { modelId: this.pendingModelId }
+      });
+    }
+    this.showMobileWarning = false;
+    this.pendingModelId = null;
+  }
+
+  cancelMobileWarning(): void {
+    this.showMobileWarning = false;
+    this.pendingModelId = null;
   }
 
   getBadgeClass(_status: string): string {

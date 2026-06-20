@@ -55,7 +55,7 @@ export class SelectionService {
 
       this.raycaster.setFromCamera(this.mouse, camera);
       const intersects = this.raycaster.intersectObjects(
-        this.sceneService.getScene().children,
+        this.getInteractiveObjects(),
         true
       );
 
@@ -89,6 +89,7 @@ export class SelectionService {
         const mat = (obj.material as THREE.MeshStandardMaterial).clone();
         mat.color.set(0xff0000);
         obj.material = mat;
+        obj.userData['hasUniqueMaterial'] = true;
       }
     });
 
@@ -226,6 +227,33 @@ getDecorationRoot(obj: THREE.Object3D): THREE.Object3D {
     scene: THREE.Scene
   ): THREE.Intersection<THREE.Object3D>[] {
     this.raycaster.setFromCamera(this.mouse, camera);
-    return this.raycaster.intersectObjects(scene.children, true);
+    return this.raycaster.intersectObjects(
+      scene.children.filter((obj) => this.isInteractiveObject(obj)),
+      true
+    );
+  }
+
+  getIntersectionsFromPointer(
+    event: MouseEvent,
+    camera: THREE.PerspectiveCamera,
+    domElement: HTMLElement
+  ): THREE.Intersection<THREE.Object3D>[] {
+    const rect = domElement.getBoundingClientRect();
+    this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera(this.mouse, camera);
+    return this.raycaster.intersectObjects(this.getInteractiveObjects(), true);
+  }
+
+  private getInteractiveObjects(): THREE.Object3D[] {
+    return this.sceneService.getScene().children.filter((obj) =>
+      this.isInteractiveObject(obj)
+    );
+  }
+
+  private isInteractiveObject(obj: THREE.Object3D): boolean {
+    return obj.userData['isModelElement'] === true ||
+      obj.name === 'muro' ||
+      obj.name === 'columna';
   }
 }

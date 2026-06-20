@@ -105,10 +105,14 @@
         ">
         <!-- Ícono Google -->
         <svg width="20" height="20" viewBox="0 0 48 48" style="flex-shrink:0">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          <path fill="#EA4335"
+            d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+          <path fill="#4285F4"
+            d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+          <path fill="#FBBC05"
+            d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+          <path fill="#34A853"
+            d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
         </svg>
         <div>
           <p style="font-size:13px;font-weight:700;color:#2d9547;margin:0;">
@@ -150,10 +154,8 @@
                   letter-spacing: 0;
                 ">📌 Google</span>
             </label>
-            <div class="flex items-center input-field"
-              [class.input-error]="nombre?.invalid && nombre?.touched"
-              [style.opacity]="isGoogle ? '0.65' : '1'"
-              style="
+            <div class="flex items-center input-field" [class.input-error]="nombre?.invalid && nombre?.touched"
+              [style.opacity]="isGoogle ? '0.65' : '1'" style="
                 border: 1.5px solid #c8e6c8;
                 border-radius: 14px;
                 padding: 0 14px;
@@ -167,18 +169,17 @@
                 <circle cx="12" cy="7" r="4" />
               </svg>
               <input type="text" formControlName="nombre" placeholder="Juan"
-                class="w-full bg-transparent outline-none text-gray-700"
-                style="font-size: 14px; border: none;" />
+                class="w-full bg-transparent outline-none text-gray-700" style="font-size: 14px; border: none;" />
             </div>
             @if (nombre?.invalid && nombre?.touched) {
-              <div class="mt-1">
-                @if (nombre?.errors?.["required"]) {
-                  <p class="error-msg">✕ El nombre es obligatorio</p>
-                }
-                @if (nombre?.errors?.["minlength"]) {
-                  <p class="error-msg">✕ Mínimo 2 caracteres</p>
-                }
-              </div>
+            <div class="mt-1">
+              @if (nombre?.errors?.["required"]) {
+              <p class="error-msg">✕ El nombre es obligatorio</p>
+              }
+              @if (nombre?.errors?.["minlength"]) {
+              <p class="error-msg">✕ Mínimo 2 caracteres</p>
+              }
+            </div>
             }
           </div>
 
@@ -206,10 +207,8 @@
                   letter-spacing: 0;
                 ">📌 Google</span>
             </label>
-            <div class="flex items-center input-field"
-              [class.input-error]="apellido?.invalid && apellido?.touched"
-              [style.opacity]="isGoogle ? '0.65' : '1'"
-              style="
+            <div class="flex items-center input-field" [class.input-error]="apellido?.invalid && apellido?.touched"
+              [style.opacity]="isGoogle ? '0.65' : '1'" style="
                 border: 1.5px solid #c8e6c8;
                 border-radius: 14px;
                 padding: 0 14px;
@@ -223,18 +222,17 @@
                 <circle cx="12" cy="7" r="4" />
               </svg>
               <input type="text" formControlName="apellido" placeholder="Pérez"
-                class="w-full bg-transparent outline-none text-gray-700"
-                style="font-size: 14px; border: none;" />
+                class="w-full bg-transparent outline-none text-gray-700" style="font-size: 14px; border: none;" />
             </div>
             @if (apellido?.invalid && apellido?.touched) {
-              <div class="mt-1">
-                @if (apellido?.errors?.["required"]) {
-                  <p class="error-msg">✕ El apellido es obligatorio</p>
-                }
-                @if (apellido?.errors?.["minlength"]) {
-                  <p class="error-msg">✕ Mínimo 2 caracteres</p>
-                }
-              </div>
+            <div class="mt-1">
+              @if (apellido?.errors?.["required"]) {
+              <p class="error-msg">✕ El apellido es obligatorio</p>
+              }
+              @if (apellido?.errors?.["minlength"]) {
+              <p class="error-msg">✕ Mínimo 2 caracteres</p>
+              }
+            </div>
             }
           </div>
         </div>
@@ -263,18 +261,18 @@
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.74a16 16 0 006.29 6.29l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
             </svg>
-            <input type="tel" formControlName="telefono" placeholder="+57 300 123 4567"
+            <input type="tel" formControlName="telefono" placeholder="3001234567" maxlength="10"
               class="w-full bg-transparent outline-none text-gray-700" style="font-size: 14px; border: none" />
           </div>
           @if (telefono?.invalid && telefono?.touched) {
-            <div class="mt-1">
-              @if (telefono?.errors?.["required"]) {
-                <p class="error-msg">✕ El teléfono es obligatorio</p>
-              }
-              @if (telefono?.errors?.["pattern"]) {
-                <p class="error-msg">✕ Ingresa un teléfono válido</p>
-              }
-            </div>
+          <div class="mt-1">
+            @if (telefono?.errors?.["required"]) {
+            <p class="error-msg">✕ El teléfono es obligatorio</p>
+            }
+            @if (telefono?.errors?.["pattern"]) {
+            <p class="error-msg">✕ El teléfono debe tener exactamente 10 dígitos</p>
+            }
+          </div>
           }
         </div>
 
@@ -291,8 +289,8 @@
           </label>
 
           <div class="flex items-center input-field"
-              [class.input-error]="registerForm.get('departamento')?.invalid && registerForm.get('departamento')?.touched"
-              style="
+            [class.input-error]="registerForm.get('departamento')?.invalid && registerForm.get('departamento')?.touched"
+            style="
                 border: 1.5px solid #c8e6c8;
                 border-radius: 14px;
                 padding: 0 16px;
@@ -303,13 +301,10 @@
 
             <svg width="14" height="14" fill="none" stroke="#34a853" stroke-width="2" viewBox="0 0 24 24"
               style="flex-shrink: 0">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M3 21h18M4 21V7l8-4 8 4v14M9 21v-8h6v8" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M4 21V7l8-4 8 4v14M9 21v-8h6v8" />
             </svg>
 
-            <select
-              formControlName="departamento"
-              (change)="onDepartamentoChange($event)"
+            <select formControlName="departamento" (change)="onDepartamentoChange($event)"
               class="w-full bg-transparent outline-none text-gray-700"
               style="font-size: 14px; border: none; background: transparent;">
 
@@ -323,9 +318,9 @@
           </div>
 
           @if (registerForm.get('departamento')?.invalid && registerForm.get('departamento')?.touched) {
-            <div class="mt-1">
-              <p class="error-msg">✕ El departamento es obligatorio</p>
-            </div>
+          <div class="mt-1">
+            <p class="error-msg">✕ El departamento es obligatorio</p>
+          </div>
           }
         </div>
 
@@ -342,8 +337,8 @@
           </label>
 
           <div class="flex items-center input-field"
-              [class.input-error]="registerForm.get('municipio')?.invalid && registerForm.get('municipio')?.touched"
-              style="
+            [class.input-error]="registerForm.get('municipio')?.invalid && registerForm.get('municipio')?.touched"
+            style="
                 border: 1.5px solid #c8e6c8;
                 border-radius: 14px;
                 padding: 0 16px;
@@ -358,9 +353,7 @@
                 d="M12 2C8 2 5 5 5 9c0 5 7 13 7 13s7-8 7-13c0-4-3-7-7-7z" />
             </svg>
 
-            <select
-              formControlName="municipio"
-              class="w-full bg-transparent outline-none text-gray-700"
+            <select formControlName="municipio" class="w-full bg-transparent outline-none text-gray-700"
               style="font-size: 14px; border: none; background: transparent;">
 
               <option value="">Seleccione municipio</option>
@@ -373,9 +366,9 @@
           </div>
 
           @if (registerForm.get('municipio')?.invalid && registerForm.get('municipio')?.touched) {
-            <div class="mt-1">
-              <p class="error-msg">✕ El municipio es obligatorio</p>
-            </div>
+          <div class="mt-1">
+            <p class="error-msg">✕ El municipio es obligatorio</p>
+          </div>
           }
         </div>
 
@@ -401,16 +394,20 @@
               line-height: 1.5;
             ">
             Acepto los
-            <span (click)="openTermsPolicy()" style="color: #34a853; font-weight: 700; cursor: pointer; text-decoration: underline;">términos y condiciones</span>
+            <span (click)="openTermsPolicy()"
+              style="color: #34a853; font-weight: 700; cursor: pointer; text-decoration: underline;">términos y
+              condiciones</span>
             y la
-            <span (click)="openTermsPolicy()" style="color: #34a853; font-weight: 700; cursor: pointer; text-decoration: underline;">política de privacidad</span>
+            <span (click)="openTermsPolicy()"
+              style="color: #34a853; font-weight: 700; cursor: pointer; text-decoration: underline;">política de
+              privacidad</span>
             de BIO HOUSE
           </label>
         </div>
         @if (terms?.invalid && terms?.touched) {
-          <div class="mb-4" style="margin-top: -8px">
-            <p class="error-msg">✕ Debes aceptar los términos y condiciones</p>
-          </div>
+        <div class="mb-4" style="margin-top: -8px">
+          <p class="error-msg">✕ Debes aceptar los términos y condiciones</p>
+        </div>
         }
 
         <!-- Política de Tratamiento de Datos -->
@@ -435,16 +432,17 @@
               line-height: 1.5;
             ">
             Acepto la
-            <span (click)="openDataPolicy()" style="color: #3b82f6; font-weight: 700; cursor: pointer; text-decoration: underline;">
+            <span (click)="openDataPolicy()"
+              style="color: #3b82f6; font-weight: 700; cursor: pointer; text-decoration: underline;">
               Política de Tratamiento de Datos Personales
             </span>
             de BIOHOUSE, conforme a la Ley 1581 de 2012 de Colombia
           </label>
         </div>
         @if (dataPolicy?.invalid && dataPolicy?.touched) {
-          <div class="mb-4" style="margin-top: -8px">
-            <p class="error-msg">✕ Debes aceptar la política de tratamiento de datos</p>
-          </div>
+        <div class="mb-4" style="margin-top: -8px">
+          <p class="error-msg">✕ Debes aceptar la política de tratamiento de datos</p>
+        </div>
         }
 
         <!-- Beneficios -->
@@ -508,7 +506,7 @@
             background: linear-gradient(to right, #34a853, #b4d435);
             box-shadow: 0 6px 24px rgba(52, 168, 83, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
           ">
-          {{ isGoogle ? 'Guardar teléfono' : 'Crear Cuenta' }}
+          {{ isGoogle ? 'Completar Pefil' : 'Crear Cuenta' }}
         </button>
       </form>
 
@@ -520,17 +518,13 @@
 
   <!-- Modal de Política de Datos -->
   @if (showDataPolicy) {
-    <app-data-policy
-      (accepted)="onDataPolicyAccepted()"
-      (closed)="closeDataPolicy()">
-    </app-data-policy>
+  <app-data-policy (accepted)="onDataPolicyAccepted()" (closed)="closeDataPolicy()">
+  </app-data-policy>
   }
 
   <!-- Modal de Términos y Condiciones -->
   @if (showTermsPolicy) {
-    <app-terms-policy
-      (accepted)="onTermsPolicyAccepted()"
-      (closed)="closeTermsPolicy()">
-    </app-terms-policy>
+  <app-terms-policy (accepted)="onTermsPolicyAccepted()" (closed)="closeTermsPolicy()">
+  </app-terms-policy>
   }
 </div>

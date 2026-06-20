@@ -76,8 +76,11 @@
           <button routerLink="/admin/cotizaciones" class="menu-item">
             <span>📄 Cotizaciones</span>
           </button>
-          <button routerLink="/admin/precios" class="menu-item">
+          <button routerLink="/admin/precios" class="menu-item" (click)="menuOpen = false">
             <span>💲 Precios</span>
+          </button>
+          <button routerLink="/admin/ayuda" class="menu-item" (click)="menuOpen = false">
+            <span>❓ Ayuda</span>
           </button>
         </div>
 

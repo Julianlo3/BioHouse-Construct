@@ -28,11 +28,13 @@ export class AdminProyectosComponent implements OnInit {
   proyectoToAssignAsesor: Model3DResponseUnique | null = null;
   selectedAsesorId: number | null = null;
   cargandoAsesores = false;
+  modalPosition: { top: number; left: number } | null = null;
 
   feedbackMessage = '';
   feedbackType: 'success' | 'error' = 'success';
   showFeedback = false;
   private feedbackTimeout?: ReturnType<typeof setTimeout>;
+  private guardSaving = false;
 
   constructor(
     private proyectoService: ProyectoService,
@@ -94,9 +96,30 @@ export class AdminProyectosComponent implements OnInit {
     return asesor ? `${asesor.nombre} ${asesor.apellido}` : `Asesor #${asesorId}`;
   }
 
-  openAsesorModal(proyecto: Model3DResponseUnique): void {
+  openAsesorModal(proyecto: Model3DResponseUnique, event?: MouseEvent): void {
     this.proyectoToAssignAsesor = proyecto;
     this.selectedAsesorId = this.asignacionesPorProyecto.get(proyecto.id) ?? null;
+    
+    // Capturar posición del botón si existe el evento
+    if (event && event.target) {
+      const button = event.target as HTMLElement;
+      const rect = button.getBoundingClientRect();
+      const tableWrapper = document.querySelector('.table-wrapper') as HTMLElement;
+      
+      if (tableWrapper) {
+        const tableRect = tableWrapper.getBoundingClientRect();
+        this.modalPosition = {
+          top: Math.max(0, rect.top - tableRect.top + tableWrapper.scrollTop - 50),
+          left: Math.max(0, window.innerWidth / 2 - 200)
+        };
+      } else {
+        this.modalPosition = {
+          top: Math.max(0, rect.top - 50),
+          left: Math.max(0, rect.left - 200)
+        };
+      }
+    }
+
     this.showAsesorModal = true;
 
     if (this.asesores.length === 0) {
@@ -121,6 +144,8 @@ export class AdminProyectosComponent implements OnInit {
     this.showAsesorModal = false;
     this.proyectoToAssignAsesor = null;
     this.selectedAsesorId = null;
+    this.modalPosition = null;
+    this.guardSaving = false;   // reset para la próxima operación
   }
 
   getAsesorIdProyecto(proyectoId: number): number | null {
@@ -128,6 +153,7 @@ export class AdminProyectosComponent implements OnInit {
   }
 
   saveAsesor(): void {
+    if (this.guardSaving) return;   // evita doble llamada
     if (!this.proyectoToAssignAsesor) {
       this.closeAsesorModal();
       return;
@@ -141,6 +167,7 @@ export class AdminProyectosComponent implements OnInit {
         this.closeAsesorModal();
         return;
       }
+      this.guardSaving = true;
       this.asesorService.desasignarAsesorDeProyecto(proyecto.id).subscribe({
         next: () => {
           this.asignacionesPorProyecto.delete(proyecto.id);
@@ -161,6 +188,7 @@ export class AdminProyectosComponent implements OnInit {
       return;
     }
 
+    this.guardSaving = true;
     this.asesorService.asignarAsesorAProyecto(
       this.buildAsignacionPayload(proyecto, this.selectedAsesorId)
     ).subscribe({

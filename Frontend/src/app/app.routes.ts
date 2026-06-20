@@ -15,9 +15,10 @@ import { RegisterComponent } from './features/auth/pages/register/register.compo
 import { ClientDashboardComponent } from './features/dashboard/pages/client/home/client-dashboard.component';
 import { MyProjectsComponent } from './features/dashboard/pages/client/my-projects/my-projects.component';
 import { ProfileComponent } from './features/dashboard/pages/client/profile/profile.component';
+import { HelpClientComponent } from './features/dashboard/pages/client/ayuda/ayuda.component';
 import { AdminDashboardComponent } from './features/dashboard/pages/admin/admin-dashboard/admin-dashboard.component';
 import { AdminLayoutComponent } from './layout/admin-layout/admin-layout.component';
-
+import { HelpAdminComponent } from './features/dashboard/pages/admin/ayuda/ayuda.component';
 
 // Admin
 import { AdminUsuariosComponent } from './features/dashboard/pages/admin/admin-usuarios/admin-usuarios.component';
@@ -32,6 +33,7 @@ import { AsesorClientesComponent } from './features/dashboard/pages/asesor/aseso
 import { AsesorDashboardComponent } from './features/dashboard/pages/asesor/asesor-dashboard/asesor-dashboard.component';
 import { AsesorProyectosComponent } from './features/dashboard/pages/asesor/asesor-proyectos/asesor-proyectos.component';
 import { AsesorLayoutComponent } from './layout/asesor-layout/asesor-layout.component';
+import { HelpAsesorComponent } from './features/dashboard/pages/asesor/ayuda/ayuda.component';
 import { Start } from './features/model/pages/start/start';
 import { PageWelcome } from './features/model/pages/page-welcome/page-welcome';
 export const routes: Routes = [
@@ -59,6 +61,7 @@ export const routes: Routes = [
       { path: 'projects', component: MyProjectsComponent },
       { path: 'profile', component: ProfileComponent },
       { path: 'new-project', component: PageWelcome  },
+      { path: 'ayuda', component: HelpClientComponent },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
@@ -78,6 +81,7 @@ export const routes: Routes = [
        { path: 'reportes', component: AdminReportesComponent },
        { path: 'precios', component: AdminPreciosComponent },
        { path: 'proyectos', component: AdminProyectosComponent },
+       { path: 'ayuda', component: HelpAdminComponent },
     { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
   ]
 },
@@ -90,6 +94,7 @@ export const routes: Routes = [
     { path: 'proyectos',    component: AsesorProyectosComponent    },
     { path: 'clientes',     component: AsesorClientesComponent     },
     { path: 'cotizaciones', component: AsesorCotizacionesComponent },
+    { path: 'ayuda',        component: HelpAsesorComponent },
 
     { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
   ]

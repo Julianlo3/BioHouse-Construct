@@ -111,12 +111,12 @@
             <td>
               <div class="actions">
                 <button class="btn-action btn-detail"
-                        (click)="openDetail(cliente)"
+                        (click)="openDetail(cliente, $event)"
                         title="Ver detalle">
                   👁️
                 </button>
                 <button class="btn-action btn-estado"
-                        (click)="openEstadoModal(cliente)"
+                        (click)="openEstadoModal(cliente, $event)"
                         title="Cambiar estado">
                   ✏️
                 </button>
@@ -132,7 +132,15 @@
   <!-- MODAL DETALLE -->
   <div class="modal-overlay" *ngIf="showDetailModal">
     <div class="modal-backdrop" (click)="closeDetail()"></div>
-    <div class="modal-card animate-fade">
+    <div class="modal-card animate-fade"
+         [ngStyle]="modalPosition ? {
+           'position': 'fixed',
+           'top.px': modalPosition.top,
+           'left.px': modalPosition.left,
+           'margin': '0',
+           'width': 'auto',
+           'min-width': '400px'
+         } : {}">
 
       <div class="modal-header-green">
         <h2 class="modal-title">Detalle del cliente</h2>
@@ -188,7 +196,15 @@
   <!-- MODAL CAMBIAR ESTADO -->
   <div class="modal-overlay" *ngIf="showEstadoModal">
     <div class="modal-backdrop" (click)="closeEstadoModal()"></div>
-    <div class="modal-card animate-fade">
+    <div class="modal-card animate-fade"
+         [ngStyle]="modalPosition ? {
+           'position': 'fixed',
+           'top.px': modalPosition.top,
+           'left.px': modalPosition.left,
+           'margin': '0',
+           'width': 'auto',
+           'min-width': '400px'
+         } : {}">
 
       <div class="modal-header-green">
         <h2 class="modal-title">Cambiar estado</h2>

@@ -44,27 +44,29 @@ export class RoofServiceService {
    * @param textureName Nombre del archivo de textura (ej: 'tejas_rojas.jpg').
    * @returns THREE.Texture lista para asignar a un material.
    */
-  loadTexture(textureName: string): THREE.Texture {
-    if (this.textureCache.has(textureName)) {
-      return this.textureCache.get(textureName)!;
-    }
-
-    const path = `/assets/textures/${textureName}`;
-    const texture = this.textureLoader.load(
-      path,
-      () => console.log(`[RoofService] Textura cargada: ${path}`),
-      undefined,
-      (err) => console.error(`[RoofService] Error al cargar textura: ${path}`, err)
-    );
-
-    // Configuración estándar para texturas de techo
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.wrapT = THREE.RepeatWrapping;
-    texture.repeat.set(2, 2);
-
-    this.textureCache.set(textureName, texture);
-    return texture;
+loadTexture(textureName: string): THREE.Texture {
+  if (this.textureCache.has(textureName)) {
+    return this.textureCache.get(textureName)!;
   }
+
+  const path = `/assets/textures/${textureName}`;
+  const texture = this.textureLoader.load(
+    path,
+    (loadedTexture) => {
+      // Configurar DENTRO del callback, cuando la imagen ya está disponible
+      loadedTexture.wrapS = THREE.RepeatWrapping;
+      loadedTexture.wrapT = THREE.RepeatWrapping;
+      loadedTexture.repeat.set(2, 2);
+      loadedTexture.needsUpdate = true;
+      console.log(`[RoofService] Textura cargada: ${path}`);
+    },
+    undefined,
+    (err) => console.error(`[RoofService] Error al cargar textura: ${path}`, err)
+  );
+
+  this.textureCache.set(textureName, texture);
+  return texture;
+}
 
   /**
    * Aplica una textura (por nombre de archivo) a un array de meshes.
@@ -108,8 +110,13 @@ export class RoofServiceService {
     const bbox = slab.geometry.boundingBox!;
 
     // Dimensiones reales del bounding box de la geometría (espacio local)
-    const slabW = bbox.max.x - bbox.min.x; // ancho  (eje X)
-    const slabL = bbox.max.z - bbox.min.z; // largo  (eje Z)
+    let slabW = bbox.max.x - bbox.min.x;
+    let slabL = bbox.max.z - bbox.min.z;
+
+    const needsRotation = slabW > slabL;
+    if (needsRotation) {
+      [slabW, slabL] = [slabL, slabW];
+  }
 
     if (slabW < 0.1 || slabL < 0.1) {
       console.warn('[RoofService] La losa no tiene dimensiones válidas para crear el techo.');
@@ -138,18 +145,33 @@ export class RoofServiceService {
     const ridgeHeight = halfW * Math.tan(this.PITCH_ANGLE); // = halfW para 45°
 
     // ── 3. Material ────────────────────────────────────────────────────────
-    const makeMaterial = (): THREE.MeshStandardMaterial => {
-      const mat = new THREE.MeshStandardMaterial({
-        color: 0xb04030,
-        roughness: 0.8,
-        side: THREE.DoubleSide,
-      });
-      if (textureName) {
-        mat.map = this.loadTexture(textureName);
+const makeMaterial = (): THREE.MeshStandardMaterial => {
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xffffff, // Blanco neutro para no teñir la textura
+    roughness: 0.8,
+    side: THREE.DoubleSide,
+  });
+
+  if (textureName) {
+    const path = `/assets/textures/${textureName}`;
+    this.textureLoader.load(
+      path,
+      (loadedTexture) => {
+        loadedTexture.wrapS = THREE.RepeatWrapping;
+        loadedTexture.wrapT = THREE.RepeatWrapping;
+        loadedTexture.repeat.set(2, 2);
+        loadedTexture.needsUpdate = true;
+        mat.map = loadedTexture;
+        mat.color.set(0xffffff);
         mat.needsUpdate = true;
-      }
-      return mat;
-    };
+      },
+      undefined,
+      (err) => console.error(`[RoofService] Error cargando textura: ${path}`, err)
+    );
+  }
+
+  return mat;
+};
 
     // ── 4. Crear los dos paneles ───────────────────────────────────────────
     const panels: THREE.Mesh[] = [];
@@ -193,7 +215,78 @@ export class RoofServiceService {
       centerZ
     );
 
-    panels.push(panelLeft, panelRight);
+    // ── Tímpanos: tapan los extremos abiertos del techo ───────────────────
+    // Geometría: ancho = slabW (base del triángulo), alto = ridgeHeight (cumbrera)
+    // Se posicionan en los extremos Z de la losa, rotados 90° en X para quedar parados
+    const timpanosGeometry = new THREE.BufferGeometry();
+
+    // Triángulo isósceles: base = slabW, altura = ridgeHeight
+    const halfSlabW = slabW / 2;
+    const vertices = new Float32Array([
+      -halfSlabW, 0,           0,  // vértice inferior izquierdo
+      halfSlabW, 0,           0,  // vértice inferior derecho
+      0,          ridgeHeight, 0,  // vértice superior (cumbrera)
+    ]);
+    timpanosGeometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+    timpanosGeometry.setIndex([0, 1, 2]);
+    timpanosGeometry.computeVertexNormals();
+
+    const timpanoMat = new THREE.MeshStandardMaterial({
+      color: 0x8899aa,
+      roughness: 0.7,
+      side: THREE.DoubleSide,
+    });
+
+    const halfL = slabL / 2;
+
+    // Tímpano frontal (extremo +Z)
+    const timpanoFront = new THREE.Mesh(timpanosGeometry, timpanoMat);
+    timpanoFront.name = `techo_timpano_front_piso_${floorLevel}`;
+
+    // Tímpano trasero (extremo -Z), rotado 180° en Y para que la normal mire hacia afuera
+    const timpanoBack = new THREE.Mesh(timpanosGeometry, timpanoMat);
+    timpanoBack.name = `techo_timpano_back_piso_${floorLevel}`;
+
+    if (needsRotation) {
+  // Paneles: inclinación en X, desplazamiento en Z
+panelLeft.rotation.set(-(Math.PI / 2 - this.PITCH_ANGLE), Math.PI / 2, 0);
+panelLeft.position.set(centerX, slabTopY + ridgeHeight / 2, centerZ - halfW / 2);
+
+panelRight.rotation.set(Math.PI / 2 - this.PITCH_ANGLE, Math.PI / 2, 0);
+panelRight.position.set(centerX, slabTopY + ridgeHeight / 2, centerZ + halfW / 2);
+
+  // Tímpanos: extremos en X
+  timpanoFront.rotation.y = Math.PI / 2;
+  timpanoFront.position.set(centerX + halfL, slabTopY, centerZ);
+
+  timpanoBack.rotation.y = -Math.PI / 2;
+  timpanoBack.position.set(centerX - halfL, slabTopY, centerZ);
+
+} else {
+  // Paneles: inclinación en Z, desplazamiento en X (comportamiento original)
+  panelLeft.rotation.z = this.PITCH_ANGLE;
+  panelLeft.position.set(
+    centerX - halfW / 2,
+    slabTopY + ridgeHeight / 2,
+    centerZ
+  );
+
+  panelRight.rotation.z = -this.PITCH_ANGLE;
+  panelRight.position.set(
+    centerX + halfW / 2,
+    slabTopY + ridgeHeight / 2,
+    centerZ
+  );
+
+  // Tímpanos: extremos en Z
+  timpanoFront.rotation.y = 0;
+  timpanoFront.position.set(centerX, slabTopY, centerZ + halfL);
+
+  timpanoBack.rotation.y = Math.PI;
+  timpanoBack.position.set(centerX, slabTopY, centerZ - halfL);
+}
+
+panels.push(timpanoFront, timpanoBack, panelLeft, panelRight);
 
     // ── 5. Agregar a la escena ─────────────────────────────────────────────
     panels.forEach(p => {
@@ -206,6 +299,7 @@ export class RoofServiceService {
       this.sceneService.add(p);
     });
 
+    slab.visible = false;
     console.log(
       `[RoofService] Techo dos aguas creado en piso ${floorLevel}.`,
       `Losa: W=${slabW.toFixed(2)} L=${slabL.toFixed(2)}`,

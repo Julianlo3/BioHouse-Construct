@@ -412,7 +412,7 @@ document.addEventListener('keydown', this.keydownListener);
 
     // Sincronizar el nivel en CubeSelectionService
     this.cubeSelectionService.setFloorLevel(result.baseY === 0 ? 1 : this.floorManager.getActiveFloorLevel());
-    if(!this.construtRoof) {
+    
           // Colocar bloque inicial del nuevo piso en el borde detectado
     this.blockBuilder.buildCube(
       result.x,
@@ -429,7 +429,7 @@ document.addEventListener('keydown', this.keydownListener);
       this.selectionService.selectCube(starterBlock);
       this.updateButtonPosition();
     }
-  }
+  
   }
 
   // =========================================================================
@@ -441,39 +441,40 @@ document.addEventListener('keydown', this.keydownListener);
    *  2. Delega la construccion geometrica a RoofServiceService.dosAguas().
    *  3. Si no existe losa, informa al usuario. */
   handleDosAguas(): void {
+  const levelBeforeAdd = this.floorManager.getActiveFloorLevel();
+  const currentWalls = this.sceneService.getWalls(levelBeforeAdd);
 
-    this.construtRoof = true;
-    this.handleAddFloor(); // Primero se agrega un nuevo piso para que el techo quede sobre él
-    this.construtRoof = false;
-
-    const activeLevel = this.floorManager.getActiveFloorLevel();
-    const floors = this.floorManager.getFloors();
-    const currentFloor = floors.find(f => f.level === activeLevel);
- 
-    if (!currentFloor) {
-      window.alert('No se encontró el piso activo.');
-      return;
-    }
- 
-    if (!currentFloor.slab) {
-      window.alert(
-        'El piso activo no tiene losa. Agrega al menos un piso antes de crear un techo.'
-      );
-      return;
-    }
- 
-    const roof = this.roofService.dosAguas(currentFloor.slab, activeLevel,"tejas_rojas.jpg");
- 
-    if (!roof) {
-      window.alert('No se pudo crear el techo. Verifica que la losa tenga dimensiones válidas.');
-      return;
-    }
- 
-    console.log(
-      `[Model3d] Techo dos aguas creado en piso ${activeLevel}.`,
-      `Paneles: ${roof.panels.length}`
-    );
+  if (currentWalls.length === 0) {
+    window.alert('El piso actual no tiene muros. Construye al menos un muro antes de crear el techo.');
+    return;
   }
+
+  // Crear losa sin colocar bloque inicial (pasamos flag interno)
+  const result = this.floorManager.addFloor(currentWalls);
+  if (!result) {
+    window.alert('No se pudo crear la losa base para el techo.');
+    return;
+  }
+
+  // La losa se asigna al NUEVO nivel creado por addFloor
+  const newLevel = this.floorManager.getActiveFloorLevel();
+  const floors = this.floorManager.getFloors();
+  const newFloor = floors.find(f => f.level === newLevel);
+
+  if (!newFloor?.slab) {
+    window.alert('No se pudo obtener la losa del nuevo nivel.');
+    return;
+  }
+
+  const roof = this.roofService.dosAguas(newFloor.slab, newLevel, 'tejas_rojas.jpg');
+
+  if (!roof) {
+    window.alert('No se pudo crear el techo. Verifica que la losa tenga dimensiones válidas.');
+    return;
+  }
+
+  console.log(`[Model3d] Techo dos aguas creado sobre piso ${levelBeforeAdd}, nivel losa: ${newLevel}. Paneles: ${roof.panels.length}`);
+}
 
   // =========================================================================
   // BOTONES FLOTANTES

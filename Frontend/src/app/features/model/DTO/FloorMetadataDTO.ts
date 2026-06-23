@@ -11,6 +11,8 @@ export interface FloorMetadataDTO {
   hasFloorSlab: boolean;
   /** Indica si existe losa de techo (entrepiso superior). */
   hasCeilingSlab: boolean;
+  /** Tipo de techo: 'dos-aguas' | null (null = techo plano/ninguno). */
+  roofType: string | null;
   /** Opacidad del piso (0.2 - 1.0). */
   opacity: number;
   /** Area en metros cuadrados reales. */

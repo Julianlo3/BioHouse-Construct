@@ -100,6 +100,7 @@ public class MapperEntity {
             e.setWallsBuilt(f.isWallsBuilt());
             e.setHasFloorSlab(f.isHasFloorSlab());
             e.setHasCeilingSlab(f.isHasCeilingSlab());
+            e.setRoofType(f.getRoofType());
             e.setOpacity(f.getOpacity());
             e.setArea(f.getArea());
             e.setModel(modelEntity);
@@ -115,6 +116,7 @@ public class MapperEntity {
             f.setWallsBuilt(e.isWallsBuilt());
             f.setHasFloorSlab(e.isHasFloorSlab());
             f.setHasCeilingSlab(e.isHasCeilingSlab());
+            f.setRoofType(e.getRoofType());
             f.setOpacity(e.getOpacity());
             f.setArea(e.getArea());
             return f;

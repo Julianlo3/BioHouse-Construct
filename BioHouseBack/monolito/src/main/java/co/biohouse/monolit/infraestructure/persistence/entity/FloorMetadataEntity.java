@@ -22,6 +22,9 @@ public class FloorMetadataEntity {
     @Column(name = "has_ceiling_slab", nullable = false)
     private boolean hasCeilingSlab;
 
+    @Column(name = "roof_type")
+    private String roofType;
+
     @Column(name = "opacity", nullable = false)
     private double opacity;
 
@@ -46,6 +49,8 @@ public class FloorMetadataEntity {
     public void setHasFloorSlab(boolean hasFloorSlab) { this.hasFloorSlab = hasFloorSlab; }
     public boolean isHasCeilingSlab() { return hasCeilingSlab; }
     public void setHasCeilingSlab(boolean hasCeilingSlab) { this.hasCeilingSlab = hasCeilingSlab; }
+    public String getRoofType() { return roofType; }
+    public void setRoofType(String roofType) { this.roofType = roofType; }
     public double getOpacity() { return opacity; }
     public void setOpacity(double opacity) { this.opacity = opacity; }
     public double getArea() { return area; }

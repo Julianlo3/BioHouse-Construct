@@ -166,6 +166,7 @@ public class MapperDTO {
             fm.setWallsBuilt(d.isWallsBuilt());
             fm.setHasFloorSlab(d.isHasFloorSlab());
             fm.setHasCeilingSlab(d.isHasCeilingSlab());
+            fm.setRoofType(d.getRoofType());
             fm.setOpacity(d.getOpacity());
             fm.setArea(d.getArea());
             return fm;
@@ -180,6 +181,7 @@ public class MapperDTO {
             dto.setWallsBuilt(f.isWallsBuilt());
             dto.setHasFloorSlab(f.isHasFloorSlab());
             dto.setHasCeilingSlab(f.isHasCeilingSlab());
+            dto.setRoofType(f.getRoofType());
             dto.setOpacity(f.getOpacity());
             dto.setArea(f.getArea());
             return dto;

@@ -755,6 +755,20 @@ export class Model3d implements AfterViewInit, OnInit, OnDestroy {
       this.floorManager.loadFloorsFromData(modelData.materials);
     }
 
+    // Reconstruir techos desde metadatos (aplica a ambos formatos)
+    if (modelData.floors) {
+      for (const fm of modelData.floors) {
+        if (fm.hasCeilingSlab && fm.roofType === 'dos-aguas') {
+          const slabName = `techo_piso_${fm.level}`;
+          const slab = this.sceneService.getScene().getObjectByName(slabName) as THREE.Mesh;
+          if (slab) {
+            console.log(`[Model3d] Reconstruyendo techo dos aguas para piso ${fm.level} (legacy/new)`);
+            this.roofService.dosAguas(slab, fm.level + 1, 'tejas_rojas.jpg');
+          }
+        }
+      }
+    }
+
     if (this.sceneService.getWalls(1).length >= 3) {
       this.blockBuilder.buildGroundFloor();
     }

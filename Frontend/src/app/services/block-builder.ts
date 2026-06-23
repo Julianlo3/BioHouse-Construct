@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { SceneService } from './scene';
 import { AssetLoaderService } from './asset-loader';
 import { FloorManagerService } from './floor-manager';
+import { RoofServiceService } from './roof-service.service';
 import { WallSegmentDTO, BlockModificationDTO, FloorMetadataDTO, MaterialsResponse } from '../features/model/DTO/dto';
 
 /** Largo del bloque completo en unidades del motor (3.0 = 0.75m reales). */
@@ -53,7 +54,8 @@ export class BlockBuilderService {
   constructor(
     private sceneService: SceneService,
     private assetLoader: AssetLoaderService,
-    private floorManager: FloorManagerService
+    private floorManager: FloorManagerService,
+    private roofService: RoofServiceService
   ) { }
 
   // ─── Carga del modelo ──────────────────────────────────────────────────────
@@ -994,16 +996,27 @@ export class BlockBuilderService {
       const sueloExists = !!this.sceneService.getScene().getObjectByName(`suelo_piso_${level}`);
       const techoExists = !!this.sceneService.getScene().getObjectByName(`techo_piso_${level}`);
 
+      let roofType: string | null = null;
+      if (techoExists) {
+        const roofPanel = this.sceneService.getScene().children.find(
+          obj => obj.userData['roofType'] && obj.userData['floorLevel'] === level + 1
+        );
+        if (roofPanel) {
+          roofType = roofPanel.userData['roofType'] as string;
+        }
+      }
+
       floors.push({
         level,
         wallsBuilt: result.wallsBuilt,
         hasFloorSlab: sueloExists,
         hasCeilingSlab: techoExists,
+        roofType,
         opacity: this.floorManager.getFloorOpacity(level),
         area: this.floorManager.getFloors().find(f => f.level === level)?.area || 0,
       });
 
-      console.log(`[extractAllFloorsData] Floor ${level}: ${result.segments.length} segments, ${result.addedBlocks.length} added, wallsBuilt=${result.wallsBuilt}, suelo=${sueloExists}, techo=${techoExists}`);
+      console.log(`[extractAllFloorsData] Floor ${level}: ${result.segments.length} segments, ${result.addedBlocks.length} added, wallsBuilt=${result.wallsBuilt}, suelo=${sueloExists}, techo=${techoExists}, roofType=${roofType}`);
     }
 
     // Detectar bloques raised eliminados por el usuario
@@ -1434,6 +1447,18 @@ export class BlockBuilderService {
           console.log(`[loadFromSegments] Auto-generating ceiling slab between floor ${currentLevel} and ${nextLevel}`);
           const baseY = (nextLevel - 1) * alturaEntrepiso;
           this.floorManager['buildSlab'](wallsBelow, baseY);
+        }
+      }
+    }
+
+    // 6c. Reconstruir techos desde metadatos (ej: dos aguas)
+    for (const fm of floors) {
+      if (fm.hasCeilingSlab && fm.roofType === 'dos-aguas') {
+        const slabName = `techo_piso_${fm.level}`;
+        const slab = this.sceneService.getScene().getObjectByName(slabName) as THREE.Mesh;
+        if (slab) {
+          console.log(`[loadFromSegments] Reconstruyendo techo dos aguas para piso ${fm.level}`);
+          this.roofService.dosAguas(slab, fm.level + 1, 'tejas_rojas.jpg');
         }
       }
     }

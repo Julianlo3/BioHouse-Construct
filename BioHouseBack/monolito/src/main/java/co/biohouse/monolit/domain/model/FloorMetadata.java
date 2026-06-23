@@ -7,6 +7,7 @@ public class FloorMetadata {
     private boolean wallsBuilt;
     private boolean hasFloorSlab;
     private boolean hasCeilingSlab;
+    private String roofType;
     private double opacity;
     private double area;
 
@@ -31,6 +32,8 @@ public class FloorMetadata {
     public void setHasFloorSlab(boolean hasFloorSlab) { this.hasFloorSlab = hasFloorSlab; }
     public boolean isHasCeilingSlab() { return hasCeilingSlab; }
     public void setHasCeilingSlab(boolean hasCeilingSlab) { this.hasCeilingSlab = hasCeilingSlab; }
+    public String getRoofType() { return roofType; }
+    public void setRoofType(String roofType) { this.roofType = roofType; }
     public double getOpacity() { return opacity; }
     public void setOpacity(double opacity) { this.opacity = opacity; }
     public double getArea() { return area; }

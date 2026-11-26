@@ -1,6 +1,13 @@
+**Este repositorio ya no recibe actualizaciones ni soporte técnico. El código permanece disponible únicamente como referencia y en modo de solo lectura.**
+
+[![Estado](https://img.shields.io/badge/Estado-Archivado-B45309?style=for-the-badge)](https://github.com/Julianlo3/BioHouse-Construct)
+
 <div align="center">
 
+# Proyecto 
 # BioHouse Construct
+
+
 
 **Plataforma Web Interactiva de Configuración 3D y Cotización Estructural para el Sistema Modular Bloqueplas**
 
